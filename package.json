@@ -1,0 +1,18 @@
+{
+  "name": "kerno",
+  "version": "0.1.0",
+  "description": "Notes that help you remember. Fast, private, minimalist notes with built-in spaced repetition.",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "repository": { "type": "git", "url": "https://github.com/spfdz/kerno.git" },
+  "homepage": "https://spfdz.github.io/kerno/",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
