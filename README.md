@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/size-~100%20KB%20gzipped-lightgrey" alt="About 100 KB gzipped">
+  <img src="https://img.shields.io/badge/size-340%20KB-lightgrey" alt="About 340 KB">
   <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -65,7 +65,7 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Private and portable**
 - Works fully offline. Optional password lock with AES-256-GCM.
 - Encrypted backups, export to Markdown, PDF or a `.zip` of all notes, import from Obsidian.
-- The whole app is a single HTML file of about 100 KB gzipped.
+- The whole app is a single HTML file of about 340 KB (around 110 KB when the browser downloads it compressed).
 
 ## Try it
 
@@ -120,7 +120,8 @@ src/fonts/times-metrics.json   font metrics used by the PDF export
 scripts/build.mjs              builds the single-file app
 scripts/check.mjs              checks that the JavaScript parses
 tests/                         browser tests (Playwright)
-docs/                          GitHub Pages: the web demo lives in docs/app/
+docs/index.html                the project website (GitHub Pages)
+docs/app/                      the web demo
 assets/                        logo, screenshots and demo GIF
 ```
 
