@@ -329,10 +329,19 @@ impl Ai {
             .args(["--api-key", &key])
             .args(["-c", &m.ctx.to_string(), "-t", &threads, "-ngl", "0"])
             .args(["--no-webui", "--jinja", "--reasoning", "off"])
-            .args(["--log-disable", "--parallel", "1"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
+            .args(["--parallel", "1"])
+            .stdin(Stdio::null());
+        // The engine's own messages go to a log file, to explain any failure.
+        match std::fs::File::create(self.models_dir.join("engine.log")) {
+            Ok(f) => {
+                let f2 = f.try_clone().ok();
+                cmd.stderr(Stdio::from(f));
+                cmd.stdout(f2.map(Stdio::from).unwrap_or_else(Stdio::null));
+            }
+            Err(_) => {
+                cmd.stdout(Stdio::null()).stderr(Stdio::null());
+            }
+        }
         if let Some(dir) = self.server_bin.parent() {
             cmd.current_dir(dir);
         }
@@ -354,7 +363,10 @@ impl Ai {
                     Some(Ok(None)) => {}
                     _ => {
                         g.take();
-                        return Err("La IA se cerró al arrancar. Puede que falte memoria: prueba el modelo ligero.".into());
+                        return Err(format!(
+                            "La IA se cerró al arrancar. Puede que falte memoria: prueba el modelo ligero.{}",
+                            self.log_tail()
+                        ));
                     }
                 }
             }
@@ -371,8 +383,20 @@ impl Ai {
             }
             if t0.elapsed() > Duration::from_secs(180) {
                 self.stop();
-                return Err("La IA tardó demasiado en arrancar".into());
+                return Err(format!("La IA tardó demasiado en arrancar.{}", self.log_tail()));
             }
+        }
+    }
+
+    /// The last useful lines of the engine log, for error messages.
+    fn log_tail(&self) -> String {
+        let Ok(t) = std::fs::read_to_string(self.models_dir.join("engine.log")) else { return String::new() };
+        let lines: Vec<&str> = t.lines().filter(|l| !l.trim().is_empty()).collect();
+        let tail = lines[lines.len().saturating_sub(4)..].join("\n");
+        if tail.is_empty() {
+            String::new()
+        } else {
+            format!("\n\nDetalle: {}", tail.chars().take(400).collect::<String>())
         }
     }
 

@@ -76,6 +76,39 @@ async fn save_as(app: AppHandle, name: String, b64: String) -> Result<bool, Stri
     Ok(true)
 }
 
+/// Picks a PDF and returns its text, for turning class notes into cards.
+#[tauri::command]
+async fn pdf_pick_text(app: AppHandle) -> Result<Option<Value>, String> {
+    let Some(p) = app
+        .dialog()
+        .file()
+        .set_title("PDF con tus apuntes")
+        .add_filter("PDF", &["pdf"])
+        .blocking_pick_file()
+    else {
+        return Ok(None);
+    };
+    let path = p.into_path().map_err(|e| e.to_string())?;
+    let meta = std::fs::metadata(&path).map_err(|e| e.to_string())?;
+    if meta.len() > 80 * 1024 * 1024 {
+        return Err("El PDF es demasiado grande (máximo 80 MB)".into());
+    }
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+    let name = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "PDF".into());
+    // pdf-extract can panic on unusual files: keep the app alive.
+    let text = tokio::task::spawn_blocking(move || {
+        std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(&bytes))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|_| "No se pudo leer este PDF".to_string())?
+    .map_err(|_| "No se pudo leer el texto de este PDF".to_string())?;
+    Ok(Some(json!({"name": name, "text": text})))
+}
+
 // ---------- storage ----------
 
 #[tauri::command]
@@ -324,6 +357,7 @@ pub fn run() {
             open_external,
             reveal,
             save_as,
+            pdf_pick_text,
             kv_get,
             kv_set,
             kv_del,
@@ -364,4 +398,14 @@ pub fn run() {
                 st.sync.stop();
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn pdf_text_is_extracted() {
+        let Ok(bytes) = std::fs::read("/tmp/kerno-test.pdf") else { return };
+        let t = pdf_extract::extract_text_from_mem(&bytes).unwrap();
+        assert!(t.contains("mitocondria"), "{t}");
+    }
 }
