@@ -1,0 +1,367 @@
+//! Kerno desktop: the Kerno app in a native window, with real files on disk,
+//! a Markdown folder, local AI and device-to-device sync.
+
+mod ai;
+mod files;
+mod store;
+mod sync;
+
+use base64::Engine;
+use serde_json::{json, Value};
+use std::path::PathBuf;
+use std::sync::Arc;
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_opener::OpenerExt;
+
+struct App {
+    store: store::Store,
+    files: files::Files,
+    ai: Arc<ai::Ai>,
+    sync: Arc<sync::Sync>,
+    data_dir: PathBuf,
+}
+
+type S<'a> = State<'a, App>;
+
+// ---------- app ----------
+
+#[tauri::command]
+fn app_info(app: AppHandle, st: S) -> Value {
+    json!({
+        "version": app.package_info().version.to_string(),
+        "os": std::env::consts::OS,
+        "arch": std::env::consts::ARCH,
+        "ram": ai::ram_gb(),
+        "dataDir": st.data_dir.to_string_lossy(),
+        "mdRoot": st.files.root().map(|p| p.to_string_lossy().into_owned()),
+    })
+}
+
+#[tauri::command]
+fn open_external(app: AppHandle, url: String) -> Result<(), String> {
+    let ok = url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:");
+    if !ok {
+        return Err("Enlace no permitido".into());
+    }
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Opens one of Kerno's own folders in the file explorer.
+#[tauri::command]
+fn reveal(app: AppHandle, st: S, what: String) -> Result<(), String> {
+    let p = match what.as_str() {
+        "data" => st.data_dir.clone(),
+        "backups" => st.store.backups_dir(),
+        "models" => st.ai.models_dir.clone(),
+        "md" => st.files.root().ok_or("No hay carpeta elegida")?,
+        _ => return Err("?".into()),
+    };
+    let _ = std::fs::create_dir_all(&p);
+    app.opener().open_path(p.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Native "Save as" for exports. Data comes base64-encoded.
+#[tauri::command]
+async fn save_as(app: AppHandle, name: String, b64: String) -> Result<bool, String> {
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
+    let ext = name.rsplit('.').next().unwrap_or("").to_string();
+    let mut d = app.dialog().file().set_file_name(&name);
+    if !ext.is_empty() && ext.len() <= 6 {
+        d = d.add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    }
+    let Some(path) = d.blocking_save_file() else { return Ok(false) };
+    let path = path.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(path, bytes).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+// ---------- storage ----------
+
+#[tauri::command]
+fn kv_get(st: S, key: String) -> Result<Option<String>, String> {
+    st.store.get(&key)
+}
+
+#[tauri::command]
+fn kv_set(st: S, key: String, value: String) -> Result<(), String> {
+    st.store.set(&key, &value)
+}
+
+#[tauri::command]
+fn kv_del(st: S, key: String) -> Result<(), String> {
+    st.store.del(&key)
+}
+
+// ---------- Markdown folder ----------
+
+#[tauri::command]
+async fn md_choose(app: AppHandle) -> Result<Option<String>, String> {
+    let Some(p) = app.dialog().file().set_title("Carpeta para tus notas").blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let p = p.into_path().map_err(|e| e.to_string())?;
+    let st = app.state::<App>();
+    st.files.set_root(Some(p.clone()))?;
+    Ok(Some(p.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+fn md_clear(st: S) -> Result<(), String> {
+    st.files.set_root(None)
+}
+
+#[tauri::command]
+fn md_write(st: S, rel: String, content: String) -> Result<u64, String> {
+    files::write_text(&st.files, &rel, &content)
+}
+
+#[tauri::command]
+fn md_write_b64(st: S, rel: String, b64: String) -> Result<u64, String> {
+    files::write_b64(&st.files, &rel, &b64)
+}
+
+#[tauri::command]
+fn md_read(st: S, rel: String) -> Result<String, String> {
+    files::read_text(&st.files, &rel)
+}
+
+#[tauri::command]
+fn md_read_b64(st: S, rel: String) -> Result<String, String> {
+    files::read_b64(&st.files, &rel)
+}
+
+#[tauri::command]
+fn md_remove(st: S, rel: String) -> Result<(), String> {
+    files::remove(&st.files, &rel)
+}
+
+#[tauri::command]
+fn md_scan(st: S) -> Result<Vec<files::Entry>, String> {
+    files::scan(&st.files)
+}
+
+// ---------- local AI ----------
+
+#[tauri::command]
+fn ai_status(st: S) -> ai::Status {
+    st.ai.status()
+}
+
+#[tauri::command]
+async fn ai_download(app: AppHandle, id: String) -> Result<(), String> {
+    let a = app.state::<App>().ai.clone();
+    a.download(&app, &id).await
+}
+
+#[tauri::command]
+fn ai_cancel(st: S) {
+    st.ai.cancel_download()
+}
+
+#[tauri::command]
+fn ai_delete(st: S, id: String) -> Result<(), String> {
+    st.ai.delete(&id)
+}
+
+/// The model picked in the installer, if it still has to be set up.
+#[tauri::command]
+fn ai_pending(st: S) -> Option<String> {
+    let p = st.ai.models_dir.join("choice.txt");
+    let id = std::fs::read_to_string(p).ok()?.trim().to_string();
+    ai::model(&id).map(|m| m.id.to_string())
+}
+
+#[tauri::command]
+fn ai_pending_clear(st: S) {
+    let _ = std::fs::remove_file(st.ai.models_dir.join("choice.txt"));
+}
+
+#[tauri::command]
+fn ai_unload(st: S) {
+    st.ai.stop()
+}
+
+#[tauri::command]
+fn ai_stop(st: S, req: String) {
+    st.ai.request_stop(&req)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn ai_chat(
+    app: AppHandle,
+    model: String,
+    req: String,
+    messages: Value,
+    max_tokens: Option<u32>,
+    temperature: Option<f32>,
+    json: Option<bool>,
+) -> Result<String, String> {
+    let a = app.state::<App>().ai.clone();
+    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false))
+        .await
+}
+
+// ---------- sync ----------
+
+#[tauri::command]
+fn sync_status(st: S) -> Value {
+    st.sync.status()
+}
+
+#[tauri::command]
+fn sync_enable(app: AppHandle, st: S, on: bool) -> Result<Value, String> {
+    st.sync.set_enabled(&app, on)?;
+    Ok(st.sync.status())
+}
+
+#[tauri::command]
+fn sync_rename(st: S, name: String) -> Result<(), String> {
+    st.sync.set_name(&name)
+}
+
+#[tauri::command]
+fn sync_pair_start(app: AppHandle, st: S) -> Result<Value, String> {
+    st.sync.pair_start(&app)
+}
+
+#[tauri::command]
+fn sync_pair_cancel(st: S) {
+    st.sync.pair_cancel()
+}
+
+#[tauri::command]
+async fn sync_pair_join(app: AppHandle, code: String) -> Result<Value, String> {
+    let s = app.state::<App>().sync.clone();
+    s.pair_join(&app, &code).await
+}
+
+#[tauri::command]
+fn sync_forget(st: S, id: String) -> Result<(), String> {
+    st.sync.forget(&id)
+}
+
+#[tauri::command]
+fn sync_mark(st: S, id: String, t: i64) -> Result<(), String> {
+    st.sync.mark(&id, t)
+}
+
+#[tauri::command]
+async fn sync_call(app: AppHandle, peer: String, op: String, data: Value) -> Result<Value, String> {
+    let s = app.state::<App>().sync.clone();
+    s.call(&peer, &op, data).await
+}
+
+#[tauri::command]
+fn sync_reply(st: S, rid: String, data: Value) {
+    st.sync.reply(&rid, data)
+}
+
+fn llama_server(app: &AppHandle) -> PathBuf {
+    let exe = if cfg!(windows) { "llama-server.exe" } else { "llama-server" };
+    if let Ok(p) = std::env::var("KERNO_LLAMA_SERVER") {
+        return PathBuf::from(p);
+    }
+    app.path()
+        .resource_dir()
+        .map(|d| d.join("resources").join("llama").join(exe))
+        .unwrap_or_else(|_| PathBuf::from(exe))
+}
+
+pub fn run() {
+    let mut builder = tauri::Builder::default();
+    // KERNO_MULTI lets the tests run two copies side by side.
+    if std::env::var_os("KERNO_MULTI").is_none() {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }));
+    }
+    builder
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            let data_dir = std::env::var("KERNO_DATA_DIR")
+                .map(PathBuf::from)
+                .or_else(|_| app.path().app_data_dir())
+                .expect("no data dir");
+            std::fs::create_dir_all(&data_dir)?;
+            let sync = sync::Sync::new(data_dir.join("sync.json"));
+            if sync.cfg.lock().unwrap().enabled {
+                let _ = sync.start(&handle);
+            }
+            if let Some(w) = app.get_webview_window("main") {
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    let _ = w.show();
+                });
+            }
+            app.manage(App {
+                store: store::Store::new(data_dir.join("notes")),
+                files: files::Files::new(&data_dir),
+                // Models are big: they live in the local (non-roaming) data folder,
+                // where the installer also downloads the one chosen during setup.
+                ai: ai::Ai::new(
+                    std::env::var("KERNO_DATA_DIR")
+                        .map(|d| PathBuf::from(d).join("models"))
+                        .or_else(|_| app.path().app_local_data_dir().map(|d| d.join("models")))
+                        .unwrap_or_else(|_| data_dir.join("models")),
+                    llama_server(&handle),
+                ),
+                sync,
+                data_dir,
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            open_external,
+            reveal,
+            save_as,
+            kv_get,
+            kv_set,
+            kv_del,
+            md_choose,
+            md_clear,
+            md_write,
+            md_write_b64,
+            md_read,
+            md_read_b64,
+            md_remove,
+            md_scan,
+            ai_status,
+            ai_download,
+            ai_cancel,
+            ai_delete,
+            ai_unload,
+            ai_pending,
+            ai_pending_clear,
+            ai_stop,
+            ai_chat,
+            sync_status,
+            sync_enable,
+            sync_rename,
+            sync_pair_start,
+            sync_pair_cancel,
+            sync_pair_join,
+            sync_forget,
+            sync_mark,
+            sync_call,
+            sync_reply
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while running Kerno")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                let st = app.state::<App>();
+                st.ai.stop();
+                st.sync.stop();
+            }
+        });
+}

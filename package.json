@@ -5,7 +5,10 @@
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
-  "repository": { "type": "git", "url": "https://github.com/spfdz/kerno.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/spfdz/kerno.git"
+  },
   "homepage": "https://spfdz.github.io/kerno/",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -13,6 +16,7 @@
     "test": "npm run build && playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.49.0",
+    "@tauri-apps/cli": "2.13.1"
   }
 }

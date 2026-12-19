@@ -1,0 +1,125 @@
+name: Desktop app
+
+# Builds the Kerno installer for Windows and publishes it as a GitHub Release.
+# Runs on every push to main that touches the app, and on demand from the
+# Actions tab ("Run workflow").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'scripts/build.mjs'
+      - 'package.json'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # llama.cpp release used for the local AI engine (MIT licence).
+  LLAMA_TAG: v1.2.0
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Check the app
+        run: |
+          npm run check
+          npm run build
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      # The AI engine: llama.cpp's server, CPU only, with one backend per CPU
+      # generation (old Celerons without AVX2 included) picked at run time.
+      # Built with the static MSVC runtime and no OpenMP, so it needs no
+      # Visual C++ redistributable.
+      - name: Cache AI engine
+        id: llama-cache
+        uses: actions/cache@v4
+        with:
+          path: llama-bin
+          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-static-v1
+
+      - name: Build AI engine
+        if: steps.llama-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch $env:LLAMA_TAG https://github.com/ggml-org/llama.cpp.git llama
+          cmake -S llama -B llama/build -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
+            -DBUILD_SHARED_LIBS=ON `
+            -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF `
+            -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF `
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF
+          cmake --build llama/build --config Release --target llama-server -j 4
+          New-Item -ItemType Directory -Force llama-bin | Out-Null
+          Copy-Item llama/build/bin/Release/llama-server.exe llama-bin/
+          Copy-Item llama/build/bin/Release/*.dll llama-bin/
+          Copy-Item llama/LICENSE llama-bin/LICENSE-llama.cpp.txt
+          Get-ChildItem llama-bin | Format-Table Name, Length
+
+      - name: Add AI engine to the app
+        shell: pwsh
+        run: |
+          Copy-Item llama-bin/* src-tauri/resources/llama/
+          & src-tauri/resources/llama/llama-server.exe --version
+
+      - name: Read version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build installer and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Kerno __VERSION__
+          releaseBody: |
+            **Windows:** download `Kerno_${{ steps.ver.outputs.version }}_x64-setup.exe` and open it.
+
+            Windows may show "Windows protected your PC" because the installer is not signed yet: click **More info → Run anyway**.
+
+            Español: descarga `Kerno_${{ steps.ver.outputs.version }}_x64-setup.exe` y ábrelo. Si Windows muestra «Windows protegió tu PC», pulsa **Más información → Ejecutar de todas formas**.
+          releaseDraft: false
+          prerelease: false
+          args: --bundles nsis
+
+      - name: Keep the installer as a workflow file too
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kerno-Windows-installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

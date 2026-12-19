@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/web%20demo-340%20KB-lightgrey" alt="Web demo: about 340 KB">
+  <img src="https://img.shields.io/badge/web%20demo-440%20KB-lightgrey" alt="Web demo: about 440 KB">
   <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -65,14 +65,14 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Private and portable**
 - Works fully offline. Optional password lock with AES-256-GCM.
 - Encrypted backups, export to Markdown, PDF or a `.zip` of all notes, import from Obsidian.
-- The web demo is a single HTML file of about 340 KB (around 110 KB when the browser downloads it compressed). The desktop and mobile apps will be native apps built with Tauri, so they will be larger and include features the browser cannot offer, like QR sync between devices.
+- The web demo is a single HTML file of about 440 KB (around 140 KB when the browser downloads it compressed). The desktop and mobile apps will be native apps built with Tauri, so they will be larger and include features the browser cannot offer, like QR sync between devices.
 
 ## Try it
 
 - **Web demo:** <https://spfdz.github.io/kerno/>. Your notes are stored in your browser, on your device.
 - **Offline copy:** download `index.html` from the [latest release](https://github.com/spfdz/kerno/releases) and open it in any modern browser. It works from a USB stick too.
 
-> The desktop apps for Windows, macOS and Linux are on the roadmap. They will save each note as a real Markdown file in a folder you choose.
+> **Desktop app (Windows, beta):** download `Kerno_x.y.z_x64-setup.exe` from the [latest release](https://github.com/spfdz/kerno/releases). It saves your notes as files on your computer with a daily backup, can mirror every note as a Markdown file in a folder you choose, includes a local AI (Qwen3, runs offline) that you can install from the setup wizard, and syncs between your computers over wifi, end-to-end encrypted. macOS and Linux are next.
 
 ## Keyboard shortcuts
 
@@ -127,7 +127,8 @@ assets/                        logo, screenshots and demo GIF
 
 ## Roadmap
 
-- [ ] Desktop apps (Windows, macOS, Linux) with notes stored as Markdown files
+- [x] Windows desktop app: files on disk, Markdown folder, local AI, wifi sync
+- [ ] macOS and Linux desktop apps
 - [ ] Sync between your devices over your own Wi-Fi, end-to-end encrypted, with no servers
 - [ ] Mobile apps
 - [ ] Split the source into modules

@@ -10,7 +10,12 @@ const end = html.indexOf('</script>', start);
 if (start < 0 || end < 0) { console.error('module script not found'); process.exit(1); }
 
 const code = html.slice(start + '<script type="module">'.length, end).replace('__AFM__', '{}');
-const file = join(mkdtempSync(join(tmpdir(), 'kerno-')), 'app.mjs');
-writeFileSync(file, code);
-execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+const desktop = readFileSync('src/desktop.js', 'utf8');
+const dir = mkdtempSync(join(tmpdir(), 'kerno-'));
+// The web app, and the desktop app with src/desktop.js in its slot.
+for (const [name, js] of [['app.mjs', code.replace('/*__DESKTOP__*/', '')], ['desktop.mjs', code.replace('/*__DESKTOP__*/', () => desktop)]]) {
+  const file = join(dir, name);
+  writeFileSync(file, js);
+  execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+}
 console.log('syntax OK');

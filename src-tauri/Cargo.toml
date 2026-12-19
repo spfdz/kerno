@@ -1,0 +1,45 @@
+[package]
+name = "kerno"
+version = "0.1.0"
+description = "Kerno: notes that help you remember"
+authors = ["spfdz"]
+license = "GPL-3.0-only"
+repository = "https://github.com/spfdz/kerno"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "kerno_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "io-util", "sync", "net"] }
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+aes-gcm = "0.10"
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.8"
+base64 = "0.22"
+tiny_http = "0.12"
+local-ip-address = "0.6"
+dirs = "5"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

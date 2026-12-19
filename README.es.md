@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-blue" alt="Licencia: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/funciona-sin%20conexi%C3%B3n-success" alt="Funciona sin conexión">
-  <img src="https://img.shields.io/badge/demo%20web-340%20KB-lightgrey" alt="Demo web: unos 340 KB">
+  <img src="https://img.shields.io/badge/demo%20web-440%20KB-lightgrey" alt="Demo web: unos 440 KB">
 </p>
 
 <p align="center">
@@ -60,14 +60,14 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 **Privado y portátil**
 - Funciona totalmente sin conexión. Bloqueo opcional con contraseña y AES-256-GCM.
 - Copias cifradas, exportación a Markdown, PDF o un `.zip` con todas las notas, e importación desde Obsidian.
-- La demo web es un único archivo HTML de unos 340 KB (unos 110 KB cuando el navegador lo descarga comprimido). Las apps de escritorio y móvil serán aplicaciones nativas hechas con Tauri, así que ocuparán más e incluirán funciones que el navegador no permite, como la sincronización por QR entre dispositivos.
+- La demo web es un único archivo HTML de unos 440 KB (unos 140 KB cuando el navegador lo descarga comprimido). Las apps de escritorio y móvil serán aplicaciones nativas hechas con Tauri, así que ocuparán más e incluirán funciones que el navegador no permite, como la sincronización por QR entre dispositivos.
 
 ## Pruébalo
 
 - **Demo web:** <https://spfdz.github.io/kerno/>. Tus notas se guardan en tu navegador, en tu dispositivo.
 - **Copia sin conexión:** descarga `index.html` desde la [última versión](https://github.com/spfdz/kerno/releases) y ábrelo en cualquier navegador moderno. También funciona desde un USB.
 
-> Las apps de escritorio para Windows, macOS y Linux están en la hoja de ruta. Guardarán cada nota como un archivo Markdown real en la carpeta que elijas.
+> **App de escritorio (Windows, beta):** descarga `Kerno_x.y.z_x64-setup.exe` desde la [última versión](https://github.com/spfdz/kerno/releases). Guarda tus notas como archivos en tu ordenador con una copia diaria, puede reflejar cada nota como un archivo Markdown en la carpeta que elijas, incluye una IA local (Qwen3, sin internet) que puedes instalar desde el propio instalador y sincroniza tus ordenadores por wifi, con cifrado de extremo a extremo. Después llegarán macOS y Linux.
 
 ## Atajos de teclado
 
@@ -100,7 +100,8 @@ Abre `dist/index.html` en tu navegador. Las pruebas se ejecutan con `npm install
 
 ## Hoja de ruta
 
-- [ ] Apps de escritorio (Windows, macOS, Linux) con las notas guardadas como archivos Markdown
+- [x] App de escritorio para Windows: archivos en disco, carpeta Markdown, IA local y sincronización por wifi
+- [ ] Apps de escritorio para macOS y Linux
 - [ ] Sincronización entre tus dispositivos por tu propia wifi, cifrada de extremo a extremo y sin servidores
 - [ ] Apps para móvil
 - [ ] Separar el código en módulos
