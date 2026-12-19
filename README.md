@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/size-340%20KB-lightgrey" alt="About 340 KB">
+  <img src="https://img.shields.io/badge/web%20demo-340%20KB-lightgrey" alt="Web demo: about 340 KB">
   <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -65,7 +65,7 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Private and portable**
 - Works fully offline. Optional password lock with AES-256-GCM.
 - Encrypted backups, export to Markdown, PDF or a `.zip` of all notes, import from Obsidian.
-- The whole app is a single HTML file of about 340 KB (around 110 KB when the browser downloads it compressed).
+- The web demo is a single HTML file of about 340 KB (around 110 KB when the browser downloads it compressed). The desktop and mobile apps will be native apps built with Tauri, so they will be larger and include features the browser cannot offer, like QR sync between devices.
 
 ## Try it
 
