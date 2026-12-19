@@ -187,16 +187,42 @@ pub fn parse_code(code: &str) -> Option<(u8, Vec<u8>, u16)> {
     Some((octet, secret, port))
 }
 
+/// The address of the adapter that reaches the internet (wifi or cable).
+/// Connecting a UDP socket sends nothing; it only asks the system for a route.
+fn route_ipv4() -> Option<Ipv4Addr> {
+    let s = UdpSocket::bind(("0.0.0.0", 0)).ok()?;
+    s.connect(("8.8.8.8", 80)).ok()?;
+    match s.local_addr().ok()?.ip() {
+        IpAddr::V4(a) if !a.is_loopback() && !a.is_unspecified() => Some(a),
+        _ => None,
+    }
+}
+
+/// Virtual adapters (VirtualBox, Hyper-V, WSL, VMware, Docker, VPNs) go last:
+/// another device on the wifi cannot reach those addresses.
+fn is_virtual(name: &str) -> bool {
+    let n = name.to_lowercase();
+    ["virtualbox", "vbox", "vethernet", "hyper-v", "wsl", "vmware", "vmnet", "docker", "loopback", "tailscale", "zerotier", "hamachi", "vpn", "tap-", "tun"]
+        .iter()
+        .any(|k| n.contains(k))
+}
+
 pub fn local_ipv4s() -> Vec<Ipv4Addr> {
-    let mut v: Vec<Ipv4Addr> = local_ip_address::list_afinet_netifas()
+    let mut list: Vec<(bool, Ipv4Addr)> = local_ip_address::list_afinet_netifas()
         .unwrap_or_default()
         .into_iter()
-        .filter_map(|(_, ip)| match ip {
-            IpAddr::V4(a) if !a.is_loopback() && !a.is_link_local() && !a.is_unspecified() && !a.is_broadcast() && !a.is_multicast() => Some(a),
+        .filter_map(|(name, ip)| match ip {
+            IpAddr::V4(a) if !a.is_loopback() && !a.is_link_local() && !a.is_unspecified() && !a.is_broadcast() && !a.is_multicast() => Some((is_virtual(&name), a)),
             _ => None,
         })
         .collect();
-    if let Ok(IpAddr::V4(primary)) = local_ip_address::local_ip() {
+    list.sort_by_key(|(v, _)| *v);
+    let mut v: Vec<Ipv4Addr> = list.into_iter().map(|(_, a)| a).collect();
+    let primary = route_ipv4().or_else(|| match local_ip_address::local_ip() {
+        Ok(IpAddr::V4(a)) => Some(a),
+        _ => None,
+    });
+    if let Some(primary) = primary {
         v.retain(|a| *a != primary);
         v.insert(0, primary);
     }
@@ -451,6 +477,29 @@ impl Sync {
         if hosts.is_empty() {
             return Err("No estás conectado a ninguna red".into());
         }
+        // Probe every candidate at once and keep the ones that answer, in order.
+        let mut probes = tokio::task::JoinSet::new();
+        for (i, h) in hosts.iter().enumerate() {
+            let h = h.clone();
+            probes.spawn(async move {
+                let ok = tokio::time::timeout(Duration::from_millis(1800), tokio::net::TcpStream::connect(h.clone()))
+                    .await
+                    .map(|r| r.is_ok())
+                    .unwrap_or(false);
+                (i, h, ok)
+            });
+        }
+        let mut reach: Vec<(usize, String)> = Vec::new();
+        while let Some(Ok((i, h, ok))) = probes.join_next().await {
+            if ok {
+                reach.push((i, h));
+            }
+        }
+        if reach.is_empty() {
+            return Err("NET|No encuentro el otro dispositivo. Comprueba que los dos estáis en la misma wifi (no en la de invitados) y que el otro ordenador permite Kerno en su firewall.".into());
+        }
+        reach.sort();
+        let hosts: Vec<String> = reach.into_iter().map(|(_, h)| h).collect();
         let kp = pair_key(&secret);
         let (my_id, my_name) = {
             let c = self.cfg.lock().unwrap();

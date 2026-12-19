@@ -26,6 +26,19 @@ type S<'a> = State<'a, App>;
 
 // ---------- app ----------
 
+/// Opens Windows' "Allow an app through the firewall" screen.
+#[tauri::command]
+fn open_firewall() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("control.exe")
+            .args(["/name", "Microsoft.WindowsFirewall", "/page", "pageConfigureApps"])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn app_info(app: AppHandle, st: S) -> Value {
     json!({
@@ -230,9 +243,10 @@ async fn ai_chat(
     max_tokens: Option<u32>,
     temperature: Option<f32>,
     json: Option<bool>,
+    schema: Option<Value>,
 ) -> Result<String, String> {
     let a = app.state::<App>().ai.clone();
-    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false))
+    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false), schema)
         .await
 }
 
@@ -353,6 +367,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            open_firewall,
             app_info,
             open_external,
             reveal,

@@ -415,6 +415,7 @@ impl Ai {
         max_tokens: u32,
         temperature: f32,
         json_mode: bool,
+        schema: Option<Value>,
     ) -> Result<String, String> {
         let (port, key) = self.ensure(id).await?;
         self.stops.lock().unwrap().remove(req);
@@ -429,8 +430,13 @@ impl Ai {
             "chat_template_kwargs": {"enable_thinking": false},
         });
         if json_mode {
-            body["response_format"] = json!({"type": "json_object"});
+            // a schema constrains decoding, so even a small model returns valid JSON
+            match schema {
+                Some(sc) if sc.is_object() => body["response_format"] = json!({"type": "json_object", "schema": sc}),
+                _ => body["response_format"] = json!({"type": "json_object"}),
+            }
         }
+        body["repeat_penalty"] = json!(1.05);
         let resp = reqwest::Client::builder()
             .no_proxy()
             .build()

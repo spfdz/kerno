@@ -194,6 +194,9 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 ; Installer sidebar image
 !if "${SIDEBARIMAGE}" != ""
   !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
+  ; Kerno: pixel-exact images for each screen scale live next to sidebar.bmp
+  !searchreplace KDIR "${SIDEBARIMAGE}" "sidebar.bmp" ""
+  !define KERNO_CRISP
 !endif
 
 ; Enable header images for installer and uninstaller pages when either image is configured.
@@ -233,6 +236,10 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_WELCOMEPAGE_TITLE "$(kernoWelcomeTitle)"
 !define MUI_WELCOMEPAGE_TEXT "$(kernoWelcomeText)"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
+!ifdef KERNO_CRISP
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW KernoWelcomeShow
+  !define MUI_CUSTOMFUNCTION_GUIINIT KernoGuiInit
+!endif
 !insertmacro MUI_PAGE_WELCOME
 
 ; 2. License Page (if defined)
@@ -486,6 +493,9 @@ Page custom KernoAIPage KernoAIPageLeave
 !endif
 !define MUI_FINISHPAGE_TITLE "$(kernoFinishTitle)"
 !define MUI_FINISHPAGE_TEXT "$(kernoFinishText)"
+!ifdef KERNO_CRISP
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW KernoFinishShow
+!endif
 !insertmacro MUI_PAGE_FINISH
 
 Function RunMainBinary
@@ -974,6 +984,74 @@ FunctionEnd
 Function Skip
   Abort
 FunctionEnd
+
+
+; ---------- Kerno: crisp images on scaled screens ----------
+; Windows stretches bitmaps with a rough filter, which makes the logo look
+; blurry at 125 % or 150 %. Instead, measure the real size of each image
+; control and load the bitmap rendered for that exact size.
+!ifdef KERNO_CRISP
+!macro KernoMeasure HWND
+  System::Call "*(i 0, i 0, i 0, i 0) p.r1"
+  System::Call "user32::GetClientRect(p ${HWND}, p r1)"
+  System::Call "*$1(i, i, i .r2, i .r3)"
+  System::Free $1
+!macroend
+!macro KernoSide HWND OLDBMP
+  !insertmacro KernoMeasure ${HWND}
+  ${If} $3 <= 314
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside314.bmp"
+  ${ElseIf} $3 <= 353
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside353.bmp"
+  ${ElseIf} $3 <= 393
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside393.bmp"
+  ${ElseIf} $3 <= 432
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside432.bmp"
+  ${ElseIf} $3 <= 471
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside471.bmp"
+  ${ElseIf} $3 <= 510
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside510.bmp"
+  ${ElseIf} $3 <= 550
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside550.bmp"
+  ${Else}
+    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside628.bmp"
+  ${EndIf}
+  ${If} $3 > 0
+    ${NSD_FreeImage} ${OLDBMP}
+    ${NSD_SetImage} ${HWND} "$PLUGINSDIR\kside.bmp" ${OLDBMP}
+  ${EndIf}
+!macroend
+Function KernoWelcomeShow
+  !insertmacro KernoSide $mui.WelcomePage.Image $mui.WelcomePage.Image.Bitmap
+FunctionEnd
+Function KernoFinishShow
+  !insertmacro KernoSide $mui.FinishPage.Image $mui.FinishPage.Image.Bitmap
+FunctionEnd
+Function KernoGuiInit
+  GetDlgItem $0 $HWNDPARENT 1046
+  ${If} $0 != 0
+    !insertmacro KernoMeasure $0
+    ${If} $3 <= 57
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead57.bmp"
+    ${ElseIf} $3 <= 64
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead64.bmp"
+    ${ElseIf} $3 <= 71
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead71.bmp"
+    ${ElseIf} $3 <= 78
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead78.bmp"
+    ${ElseIf} $3 <= 86
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead86.bmp"
+    ${ElseIf} $3 <= 100
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead100.bmp"
+    ${Else}
+      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead114.bmp"
+    ${EndIf}
+    ${If} $3 > 0
+      SetBrandingImage /IMGID=1046 "$PLUGINSDIR\khead.bmp"
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+!endif
 
 Function SkipIfPassive
   ${IfThen} $PassiveMode = 1  ${|} Abort ${|}

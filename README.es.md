@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-blue" alt="Licencia: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/funciona-sin%20conexi%C3%B3n-success" alt="Funciona sin conexión">
-  <img src="https://img.shields.io/badge/demo%20web-440%20KB-lightgrey" alt="Demo web: unos 610 KB">
+  <img src="https://img.shields.io/badge/demo%20web-440%20KB-lightgrey" alt="Demo web: unos 700 KB">
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 **Privado y portátil**
 - Funciona totalmente sin conexión. Bloqueo opcional con contraseña y AES-256-GCM.
 - Copias cifradas, exportación a Markdown, PDF o un `.zip` con todas las notas, e importación desde Obsidian.
-- La demo web es un único archivo HTML de unos 610 KB (unos 140 KB cuando el navegador lo descarga comprimido). Las apps de escritorio y móvil serán aplicaciones nativas hechas con Tauri, así que ocuparán más e incluirán funciones que el navegador no permite, como la sincronización por QR entre dispositivos.
+- La demo web es un único archivo HTML de unos 700 KB (unos 140 KB cuando el navegador lo descarga comprimido). Las apps de escritorio y móvil serán aplicaciones nativas hechas con Tauri, así que ocuparán más e incluirán funciones que el navegador no permite, como la sincronización por QR entre dispositivos.
 
 ## Pruébalo
 

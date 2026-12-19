@@ -5,7 +5,7 @@ const inv=(c,a)=>T.core.invoke(c,a);
 const on=(ev,fn)=>T.event.listen(ev,e=>fn(e.payload));
 const DK={info:null,ai:null,sync:null,dl:null,peers:{},busy:{},mdBusy:false};
 
-Object.assign(I18N,{
+Object.assign(I18N,{'Este ordenador en la red':'This computer on the network','Los dos dispositivos deben estar en la misma wifi.':'Both devices must be on the same wifi.','Si Windows pregunta, pulsa «Permitir acceso» para que el otro dispositivo pueda conectarse.':'If Windows asks, press "Allow access" so the other device can connect.','Abrir el firewall':'Open the firewall','Cómo solucionarlo':'How to fix it','Conecta los dos dispositivos a la misma wifi (la de invitados suele aislar los equipos).':'Connect both devices to the same wifi (guest networks usually isolate devices).','En el ordenador que muestra el código, permite Kerno en el firewall:':'On the computer showing the code, allow Kerno in the firewall:','Desactiva la VPN si tienes una activa y genera un código nuevo.':'Turn off any active VPN and generate a new code.',
  'IA local':'Local AI','Funciona dentro de tu ordenador, sin internet y gratis. Ninguna nota sale de tu dispositivo.':'Runs inside your computer, offline and free. No note ever leaves your device.',
  'Recomendado para tu ordenador':'Recommended for your computer','Descargar':'Download','Usar':'Use','En uso':'In use','Eliminar':'Delete','Cancelar':'Cancel',
  'Rápido y ligero. Para ordenadores con 4 GB de RAM o más.':'Fast and light. For computers with 4 GB of RAM or more.','Más preciso, sobre todo con textos largos. Para 8 GB de RAM o más.':'More accurate, especially with long texts. For 8 GB of RAM or more.',
@@ -49,6 +49,7 @@ const css=document.createElement('style');css.textContent=`
 .dk-card .meta{font-size:12.5px;color:var(--ink3)}.dk-card .dk-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
 .dk-tag{font:600 11px var(--sans);letter-spacing:.2px;color:var(--acc);background:var(--mark);border-radius:99px;padding:3px 8px}
 .dk-bar{height:6px;border-radius:9px;background:var(--line2);overflow:hidden;margin-top:6px}.dk-bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .25s}
+.dk-net{margin-top:6px;color:var(--ink2)}.dk-fw{color:var(--ink3)}.dk-help{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:13px;color:var(--ink2)}.dk-help ol{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 .dk-out{white-space:pre-wrap;font:15px/1.6 var(--sans);color:var(--ink-h);max-height:52vh;overflow:auto;padding:2px 2px 4px;min-height:60px}
 .dk-out:empty::before{content:attr(data-wait);color:var(--ink3)}
 .dk-out.ask:empty{display:none}.dk-hint{margin-top:10px}
@@ -140,7 +141,7 @@ on('ai-progress',p=>{if(pill.hidden)return;const pc=p.total?Math.floor(p.done/p.
  try{await inv('ai_download',{id});S.settings.aiModel=id;save();inv('ai_pending_clear');toast(LANG==='en'?'Local AI ready':'IA local lista')}catch(e){if(String(e)!=='cancelled')toast(String(e))}finally{pill.hidden=true;await aiStatus();DK.redrawAI?.()}})();
 let reqN=0;const reqs={};
 on('ai-token',p=>{const r=reqs[p.req];if(r)r(p.t)});
-async function aiRun(messages,{onToken,max=900,temp=0.3,json=false}={}){await aiStatus();const model=aiModel();if(!model){needAI();throw new Error('no-model')}const req='r'+(++reqN);if(onToken)reqs[req]=onToken;DK.curReq=req;try{return await inv('ai_chat',{model,req,messages,maxTokens:max,temperature:temp,json})}finally{delete reqs[req];if(DK.curReq===req)DK.curReq=null}}
+async function aiRun(messages,{onToken,max=900,temp=0.3,json=false,schema=null}={}){await aiStatus();const model=aiModel();if(!model){needAI();throw new Error('no-model')}const req='r'+(++reqN);if(onToken)reqs[req]=onToken;DK.curReq=req;try{return await inv('ai_chat',{model,req,messages,maxTokens:max,temperature:temp,json,schema})}finally{delete reqs[req];if(DK.curReq===req)DK.curReq=null}}
 function needAI(){const d=modal(`<h2>${tr('Activa la IA local')}</h2><p>${tr('Para usar la IA, descarga primero un modelo. Solo hace falta una vez.')}</p><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri" id="go">${tr('Ir a IA local')}</button></div>`);d.querySelector('#go').onclick=()=>{closeModal();setTimeout(()=>settingsDialog('ia'),180)}}
 const langName=()=>LANG==='en'?'English':'español';
 function noteText(n,limit=14000){const lines=[];n.blocks.forEach((b,i)=>{if(i===0)return;const t=stripMd(b.text);if(t.trim())lines.push('  '.repeat(b.indent||0)+t)});let s=lines.join('\n');if(s.length>limit)s=s.slice(0,limit);return s}
@@ -218,7 +219,7 @@ CMDS.push(
  {id:'aipdf',g:'IA',note:1,label:'De PDF a tarjetas',d:'Importa unos apuntes en PDF y crea sus tarjetas',kw:'ia ai pdf apuntes importar tarjetas flashcards documento',gl:'✦',run:()=>pdfToCards(null)},
  {id:'aiorg',g:'IA',note:1,label:'Ordenar con IA',d:'Encuentra tareas y fechas escritas a tu manera',kw:'ia ai tareas fechas organizar ordenar agenda',gl:'✦',run:()=>aiOrganize()});
 Object.assign(I18N,{'Preguntas y respuestas de esta nota':'Questions and answers from this note','Las ideas principales en viñetas':'The main ideas as bullet points','Respuestas sacadas de lo que has escrito':'Answers drawn from what you wrote','Encuentra tareas y fechas escritas a tu manera':'Finds tasks and dates written your way','Preparando…':'Preparing…','De PDF a tarjetas':'From PDF to cards','Importa unos apuntes en PDF y crea sus tarjetas':'Import class notes in PDF and create their cards'});
-function aiMenu(btn){const r=btn.getBoundingClientRect();popMenu({x:r.left,y:r.bottom+6},[{label:tr('Crear tarjetas con IA'),fn:aiCards},{label:tr('De PDF a tarjetas'),fn:()=>pdfToCards(null)},{label:tr('Resumir la nota'),fn:aiSummary},{label:tr('Ordenar con IA'),fn:aiOrganize},{label:tr('Preguntar a tus notas'),fn:aiAsk}])}
+function aiMenu(btn){if(window.kaiOpen){const n=S.notes[cur];if(!n)return;if(editing)commitEdit();window.kaiOpen({type:'note',bid:n.blocks.at(-1).id,text:noteText(n,30000),note:noteText(n,6000)})}}
 function addAIButton(){const s=document.getElementById('srchBtn');if(!s||document.getElementById('aiBtn'))return;const b=document.createElement('button');b.id='aiBtn';b.className=s.className;b.setAttribute('aria-label',tr('IA local'));b.title=tr('IA local');b.innerHTML='<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 2.5l1.6 4.3 4.4 1.7-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.5 13l.6 1.6 1.6.6-1.6.6-.6 1.7-.6-1.7-1.6-.6 1.6-.6z" fill="currentColor"/></svg>';b.addEventListener('click',()=>aiMenu(b));s.after(b);b.style.cssText='position:fixed;transform:none;transition:none;margin:0';
  // follows the search button wherever the layout moves it
  const place=()=>{const r=s.getBoundingClientRect();const cs=getComputedStyle(s);b.style.left=(r.right+2)+'px';b.style.top=r.top+'px';b.style.opacity=cs.opacity;b.style.zIndex=cs.zIndex==='auto'?'30':cs.zIndex;b.style.pointerEvents=cs.pointerEvents;b.style.visibility=cs.visibility;b.style.display=cs.display;b.inert=s.inert;b.tabIndex=s.tabIndex};
@@ -279,13 +280,302 @@ EXT.act.dkmdoff=async(a,redraw)=>{await inv('md_clear');S.md={map:{}};save();awa
 EXT.act.synnow=(a)=>syncWith(a.dataset.id,true);
 EXT.act.synforget=async(a)=>{const p=DK.sync.peers.find(x=>x.id===a.dataset.id);const ok=await ask((LANG==='en'?'Forget ':'Olvidar ')+p.name,LANG==='en'?'Your notes stay on both devices. To sync again you will need to link them.':'Tus notas se quedan en los dos dispositivos. Para volver a sincronizar tendrás que vincularlos de nuevo.',tr('Olvidar'));if(ok){await inv('sync_forget',{id:p.id});await syncStatus()}setTimeout(()=>settingsDialog('dispositivos'),180)};
 EXT.act.synshow=async()=>{let info;try{info=await inv('sync_pair_start')}catch(e){return toast(String(e))}const parts=info.code.split('-');
- const d=modal(`<h2>${tr('Vincular un dispositivo')}</h2><div class="dk-pair"><div class="dk-code">${esc(info.code)}</div><p class="small">${tr('Escribe este código en el otro ordenador, en Ajustes › Dispositivos › Tengo un código.')}</p>${qrSVG(info.qr)}<p class="small" style="margin-top:-4px">${tr('Las apps para móvil podrán escanear este QR.')}</p><p class="small" id="dkexp"></p></div><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button></div>`);
- const end=Date.now()+info.expires*1000;const tick=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));const el=d.querySelector('#dkexp');if(!el||!el.isConnected){clearInterval(tick);inv('sync_pair_cancel');return}el.textContent=`${tr('Caduca en')} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s){clearInterval(tick);closeModal()}},500);
+ const d=modal(`<h2>${tr('Vincular un dispositivo')}</h2><div class="dk-pair"><div class="dk-code">${esc(info.code)}</div><p class="small">${tr('Escribe este código en el otro ordenador, en Ajustes › Dispositivos › Tengo un código.')}</p>${qrSVG(info.qr)}<p class="small" style="margin-top:-4px">${tr('Las apps para móvil podrán escanear este QR.')}</p><p class="small dk-net">${tr('Este ordenador en la red')}: <b>${esc(info.ip)}</b> · ${tr('Los dos dispositivos deben estar en la misma wifi.')}</p><p class="small" id="dkexp"></p>${navigator.userAgent.includes('Windows')?`<p class="small dk-fw">${tr('Si Windows pregunta, pulsa «Permitir acceso» para que el otro dispositivo pueda conectarse.')} <button class="lnk" id="dkfw">${tr('Abrir el firewall')}</button></p>`:''}</div><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button></div>`);
+ d.querySelector('#dkfw')?.addEventListener('click',()=>inv('open_firewall').catch(()=>{}));const end=Date.now()+info.expires*1000;const tick=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));const el=d.querySelector('#dkexp');if(!el||!el.isConnected){clearInterval(tick);inv('sync_pair_cancel');return}el.textContent=`${tr('Caduca en')} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s){clearInterval(tick);closeModal()}},500);
  DK.pairDone=p=>{clearInterval(tick);DK.pairDone=null;closeModal();toast(`${tr('Dispositivo vinculado')}: ${p.name}`);setTimeout(()=>settingsDialog('dispositivos'),200)}};
 EXT.act.synjoin=()=>{const d=modal(`<h2>${tr('Vincular un dispositivo')}</h2><p>${tr('Introduce el código que muestra el otro dispositivo')}</p><form id="dkj"><input class="inp" id="dkc" placeholder="042-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autofocus style="font-family:var(--mono);letter-spacing:1px;text-transform:uppercase"><p class="small" id="dke" style="margin-top:8px;min-height:18px"></p><div class="act"><button type="button" class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri">${tr('Vincular')}</button></div></form>`);
- d.querySelector('#dkj').addEventListener('submit',async e=>{e.preventDefault();const code=d.querySelector('#dkc').value.trim();const msg=d.querySelector('#dke');const btn=d.querySelector('.btn.pri');if(!code)return;btn.disabled=true;msg.style.color='';msg.innerHTML=`<span class="dk-spin"></span> ${tr('Buscando el otro dispositivo…')}`;try{const p=await inv('sync_pair_join',{code});closeModal();toast(`${tr('Dispositivo vinculado')}: ${p.name}`);await syncStatus();setTimeout(()=>settingsDialog('dispositivos'),200)}catch(x){msg.style.color='var(--warn)';msg.textContent=String(x);btn.disabled=false}})};
+ d.querySelector('#dkj').addEventListener('submit',async e=>{e.preventDefault();const code=d.querySelector('#dkc').value.trim();const msg=d.querySelector('#dke');const btn=d.querySelector('.btn.pri');if(!code)return;btn.disabled=true;msg.style.color='';msg.innerHTML=`<span class="dk-spin"></span> ${tr('Buscando el otro dispositivo…')}`;try{const p=await inv('sync_pair_join',{code});closeModal();toast(`${tr('Dispositivo vinculado')}: ${p.name}`);await syncStatus();setTimeout(()=>settingsDialog('dispositivos'),200)}catch(x){let t=String(x);const net=t.startsWith('NET|');if(net)t=t.slice(4);msg.style.color='var(--warn)';msg.textContent=t;if(net){d.querySelector('.dk-help')?.remove();const h=document.createElement('div');h.className='dk-help';h.innerHTML=`<b>${tr('Cómo solucionarlo')}</b><ol><li>${tr('Conecta los dos dispositivos a la misma wifi (la de invitados suele aislar los equipos).')}</li><li>${tr('En el ordenador que muestra el código, permite Kerno en el firewall:')} <button type="button" class="lnk" id="dkfw2">${tr('Abrir el firewall')}</button></li><li>${tr('Desactiva la VPN si tienes una activa y genera un código nuevo.')}</li></ol>`;msg.after(h);h.querySelector('#dkfw2')?.addEventListener('click',()=>inv('open_firewall').catch(()=>{}))}btn.disabled=false}})};
 
 /* handle for automated tests and power users' devtools */
+/* ===================== Kerno IA =====================
+   Guided actions built for small local models: each action has short
+   instructions, an example, a strict output format and a repair/retry
+   step. Long texts are processed in parts. Everything runs locally. */
+(()=>{
+const EN=()=>LANG==='en';
+const L=(es,en)=>EN()?en:es;
+const OUTLANG=()=>L('español','English');
+const KAI={open:null};
+const AI_TONES=[['pro',L('Profesional','Professional')],['casual',L('Cercano','Friendly')],['simple',L('Más sencillo','Simpler')],['formal',L('Formal','Formal')]];
+const AI_LANGS=[['English','Inglés','English'],['español','Español','Spanish'],['français','Francés','French'],['Deutsch','Alemán','German'],['italiano','Italiano','Italian'],['português','Portugués','Portuguese']];
+
+/* ---------- output cleaning and checks ---------- */
+function aiClean(s){s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*<\/?think>\s*/g,'').trim();
+ const fence=s.match(/^```[a-z]*\n([\s\S]*?)\n```$/i);if(fence)s=fence[1].trim();
+ s=s.replace(/^(claro|por supuesto|aquí (tienes|está|va)|te dejo|perfecto|vale|sure|of course|here(?:'s| is)|certainly)[^\n]{0,80}[:.!]\s*\n+/i,'');
+ s=s.replace(/^(texto (mejorado|corregido|resumido|traducido|final)|versi[oó]n [^\n:]{0,25}|resultado|respuesta|resumen|traducci[oó]n|improved text|corrected text|translation|summary|result)\s*:\s*/i,'');
+ if(/^["“«].*["”»]$/s.test(s)&&!/\n/.test(s))s=s.slice(1,-1).trim();
+ s=s.replace(/\n{3,}/g,'\n\n');return s.trim()}
+const words=s=>(s.match(/[\p{L}\p{N}]+/gu)||[]).length;
+function aiJSON(s){s=String(s||'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(s.slice(a,b+1))}catch(e){try{return JSON.parse(s.slice(a,b+1).replace(/,\s*([}\]])/g,'$1'))}catch(_){return null}}}
+function chunks(text,max=2600){const paras=text.split(/\n{2,}|\n(?=[-*•\d]+[.)]?\s)/);const out=[];let cur='';for(const p of paras){if((cur+'\n\n'+p).length>max&&cur){out.push(cur);cur=p}else cur=cur?cur+'\n\n'+p:p}if(cur)out.push(cur);
+ return out.flatMap(c=>{if(c.length<=max*1.4)return [c];const s=c.match(/[^.!?]+[.!?]+\s*/g)||[c];const o=[];let k='';for(const x of s){if((k+x).length>max&&k){o.push(k);k=x}else k+=x}if(k)o.push(k);return o})}
+
+/* ---------- markdown text -> blocks ---------- */
+function mdToBlocks(md){const lines=String(md).replace(/\r/g,'').split('\n');const out=[];let i=0;
+ while(i<lines.length){const l=lines[i];if(/^\s*```/.test(l)){const buf=[l.trim()];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){buf.push(lines[i]);i++}buf.push('```');i++;out.push({text:buf.join('\n'),indent:0});continue}
+  if(/^\s*\|/.test(l)){const buf=[];while(i<lines.length&&/^\s*\|/.test(lines[i])){buf.push(lines[i].trim());i++}const rows=parseTable(buf.join('\n'));if(rows.length)out.push({text:tableToMd(rows),indent:0});continue}
+  if(!l.trim()){i++;continue}
+  const m=l.match(/^(\s*)/);const ind=Math.min(4,Math.floor(m[1].replace(/\t/g,'  ').length/2));let t=l.trim().replace(/^[*•]\s+/,'- ').replace(/^(\d+)\)\s+/,'$1. ');out.push({text:t,indent:ind});i++}
+ return out}
+
+/* ---------- the actions ---------- */
+const SYS_EDIT=()=>L(`Eres un editor de textos experto. Trabajas en ${OUTLANG()} salvo que se pida otro idioma. Devuelves SOLO el resultado final, sin explicaciones, sin comillas, sin títulos añadidos y sin frases como "Aquí tienes". Mantienes el formato Markdown del original (listas, negritas, títulos) y no inventas datos.`,
+ `You are an expert text editor. You work in ${OUTLANG()} unless another language is requested. You return ONLY the final result: no explanations, no quotes, no added titles and no phrases like "Here is". You keep the original Markdown formatting (lists, bold, headings) and never invent facts.`);
+const ex=(es,en)=>EN()?en:es;
+const ACTIONS=[
+ {id:'improve',g:'edit',label:()=>L('Mejorar redacción','Improve writing'),ic:'pen',kind:'replace',scope:'text',temp:.3,
+  task:()=>L('Mejora la redacción del texto: más claro, fluido y correcto. Conserva el significado, el tono y la longitud aproximada.','Improve the writing: clearer, smoother and correct. Keep the meaning, the tone and roughly the same length.'),
+  shot:()=>ex(['la reunion fue bastante bien y hablamos de muchas cosas, lo mas importante es que hay que entregar el informe el viernes sin falta','La reunión fue bien y tratamos varios temas. Lo más importante: hay que entregar el informe el viernes sin falta.'],['the meeting went pretty good and we talked about lots of stuff, most important thing is the report has to be sent friday no matter what','The meeting went well and we covered several topics. Most importantly, the report must be sent on Friday without fail.'])},
+ {id:'fix',g:'edit',label:()=>L('Corregir ortografía y gramática','Fix spelling and grammar'),ic:'check',kind:'replace',scope:'text',temp:.1,
+  task:()=>L('Corrige solo la ortografía, los acentos, la puntuación y la gramática. No cambies palabras que estén bien ni el estilo.','Fix only spelling, punctuation and grammar. Do not change correct words or the style.'),
+  shot:()=>ex(['ayer fuimos ha la playa y nos lo pasamos muy bien aunque hacia mucho calor','Ayer fuimos a la playa y nos lo pasamos muy bien, aunque hacía mucho calor.'],['yesterday we go to the beach and had a realy nice time even tho it was very hot','Yesterday we went to the beach and had a really nice time, even though it was very hot.'])},
+ {id:'shorter',g:'edit',label:()=>L('Hacer más corto','Make shorter'),ic:'shorter',kind:'replace',scope:'text',temp:.3,minRatio:.12,maxRatio:.9,
+  task:()=>L('Reescribe el texto mucho más corto (aproximadamente la mitad), conservando las ideas importantes.','Rewrite the text much shorter (about half), keeping the important ideas.')},
+ {id:'longer',g:'edit',label:()=>L('Hacer más largo','Make longer'),ic:'longer',kind:'replace',scope:'text',temp:.5,minRatio:1.1,maxRatio:4,
+  task:()=>L('Desarrolla el texto con más detalle y ejemplos concretos (aproximadamente el doble de largo), sin inventar datos concretos como cifras o nombres.','Expand the text with more detail and concrete examples (about twice as long), without inventing specific facts like figures or names.')},
+ {id:'tone',g:'edit',label:()=>L('Cambiar el tono','Change tone'),ic:'tone',kind:'replace',scope:'text',temp:.4,sub:()=>AI_TONES.map(([k,l])=>({k,l})),
+  task:(o)=>{const t={pro:L('profesional y claro','professional and clear'),casual:L('cercano y natural, como hablando con un amigo','friendly and natural, like talking to a friend'),simple:L('muy sencillo, con frases cortas y palabras fáciles','very simple, with short sentences and easy words'),formal:L('formal y respetuoso','formal and respectful')}[o.sub]||'';return L(`Reescribe el texto con un tono ${t}. Conserva todo el contenido.`,`Rewrite the text in a ${t} tone. Keep all the content.`)}},
+ {id:'translate',g:'edit',label:()=>L('Traducir','Translate'),ic:'globe',kind:'replace',scope:'text',temp:.15,sub:()=>AI_LANGS.map(([k,es,en])=>({k,l:L(es,en)})),
+  task:(o)=>`Translate the text into ${o.sub}. Return only the translation, keeping the Markdown formatting.`,lang:(o)=>o.sub},
+ {id:'continue',g:'write',label:()=>L('Continuar escribiendo','Continue writing'),ic:'continue',kind:'insert',scope:'any',temp:.6,max:400,
+  task:()=>L('Continúa el texto de forma natural con uno o dos párrafos más, con el mismo estilo y tema. Devuelve solo la continuación, no repitas lo anterior.','Continue the text naturally with one or two more paragraphs, in the same style and topic. Return only the continuation; do not repeat what came before.')},
+ {id:'summary',g:'write',label:()=>L('Resumir','Summarise'),ic:'summary',kind:'insert',scope:'any',temp:.2,max:450,map:true,
+  task:()=>L('Resume el texto en 3 a 6 viñetas que empiecen por "- ". Cada viñeta, una idea importante en una frase. Solo las viñetas.','Summarise the text in 3 to 6 bullets starting with "- ". Each bullet is one important idea in one sentence. Only the bullets.'),
+  check:r=>/^- /m.test(r),repair:r=>r.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/^[-*•]\s|^\d+[.)]\s/.test(x)?'- '+x.replace(/^([-*•]|\d+[.)])\s*/,''):'- '+x).slice(0,8).join('\n'),
+  shot:()=>ex(['La fotosíntesis es el proceso por el que las plantas fabrican su alimento. Usan la luz del sol, el agua y el dióxido de carbono, y liberan oxígeno. Ocurre en los cloroplastos, gracias a la clorofila.','- Las plantas fabrican su alimento mediante la fotosíntesis.\n- Necesitan luz solar, agua y dióxido de carbono.\n- Como resultado liberan oxígeno.\n- Ocurre en los cloroplastos gracias a la clorofila.'],['Photosynthesis is how plants make their food. They use sunlight, water and carbon dioxide, and release oxygen. It happens in chloroplasts, thanks to chlorophyll.','- Plants make their food through photosynthesis.\n- They need sunlight, water and carbon dioxide.\n- They release oxygen as a result.\n- It happens in chloroplasts thanks to chlorophyll.'])},
+ {id:'explain',g:'write',label:()=>L('Explicar','Explain'),ic:'bulb',kind:'insert',scope:'text',temp:.3,max:450,
+  task:()=>L('Explica el texto de forma sencilla, como a un estudiante, en un párrafo corto. Si aparece un término difícil, defínelo. Empieza directamente con la explicación.','Explain the text simply, as to a student, in one short paragraph. If a hard term appears, define it. Start directly with the explanation.'),
+  wrap:r=>'> [!info] '+r.replace(/\n+/g,' ')},
+ {id:'ideas',g:'write',label:()=>L('Lluvia de ideas','Brainstorm ideas'),ic:'bulb',kind:'insert',scope:'any',temp:.8,max:350,
+  task:()=>L('Propón entre 5 y 8 ideas útiles y concretas relacionadas con el texto. Una por línea, empezando por "- ". Solo la lista.','Suggest 5 to 8 useful, concrete ideas related to the text. One per line, starting with "- ". Only the list.'),
+  check:r=>/^- /m.test(r),repair:r=>r.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'- '+x.replace(/^([-*•]|\d+[.)])\s*/,'')).slice(0,10).join('\n')},
+ {id:'tasks',g:'org',label:()=>L('Sacar tareas','Extract tasks'),ic:'tasks',kind:'insert',scope:'any',temp:.1,max:500,json:true,
+  schema:{type:'object',properties:{tareas:{type:'array',items:{type:'object',properties:{texto:{type:'string'},fecha:{type:'string'}},required:['texto']}}},required:['tareas']},
+  task:()=>L(`Lee el texto y saca SOLO las acciones concretas que alguien tiene que hacer. Escribe cada tarea empezando por un verbo (por ejemplo "Enviar el informe"). Si se menciona cuándo, pon la fecha en "fecha" tal como aparece. Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}. Devuelve JSON: {"tareas":[{"texto":"...","fecha":"..."}]}. Si no hay tareas, {"tareas":[]}.`,`Read the text and extract ONLY the concrete actions someone has to do. Start each task with a verb (for example "Send the report"). If a time is mentioned, put it in "fecha" as written. Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}. Return JSON: {"tareas":[{"texto":"...","fecha":"..."}]}. If there are none, {"tareas":[]}.`),
+  toMd:j=>(j.tareas||[]).map(t=>String(t.texto||'').trim()).filter(Boolean).length?(j.tareas||[]).filter(t=>String(t.texto||'').trim()).map(t=>`- [ ] ${String(t.texto).trim().replace(/^[-•*]\s*/,'').replace(/^\[.\]\s*/,'')}${t.fecha&&String(t.fecha).trim()?' · '+String(t.fecha).trim():''}`).join('\n'):'',empty:()=>L('No he encontrado tareas en el texto.','I found no tasks in the text.')},
+ {id:'cards',g:'org',label:()=>L('Crear tarjetas de estudio','Create flashcards'),ic:'cards',kind:'insert',scope:'any',temp:.2,max:900,json:true,map:true,
+  schema:{type:'object',properties:{tarjetas:{type:'array',items:{type:'object',properties:{pregunta:{type:'string'},respuesta:{type:'string'}},required:['pregunta','respuesta']}}},required:['tarjetas']},
+  task:()=>L('Crea entre 3 y 10 tarjetas de estudio con lo más importante del texto. Cada pregunta, clara y concreta; cada respuesta, breve (máximo una frase) y sacada del texto. Devuelve JSON: {"tarjetas":[{"pregunta":"...","respuesta":"..."}]}','Create 3 to 10 flashcards with the most important points of the text. Each question clear and specific; each answer short (one sentence at most) and taken from the text. Return JSON: {"tarjetas":[{"pregunta":"...","respuesta":"..."}]}'),
+  toMd:j=>(j.tarjetas||[]).filter(c=>c&&c.pregunta&&c.respuesta).map(c=>`${String(c.pregunta).trim().replace(/::/g,':')} :: ${String(c.respuesta).trim().replace(/::/g,':')}`).join('\n'),empty:()=>L('No he podido crear tarjetas con este texto.','I could not create cards from this text.')},
+ {id:'table',g:'org',label:()=>L('Convertir en tabla','Turn into table'),ic:'table',kind:'insert',scope:'text',temp:.1,max:800,json:true,
+  schema:{type:'object',properties:{columnas:{type:'array',items:{type:'string'}},filas:{type:'array',items:{type:'array',items:{type:'string'}}}},required:['columnas','filas']},
+  task:()=>L('Organiza la información del texto en una tabla. Elige de 2 a 5 columnas con nombres cortos. No inventes datos: si falta algo, deja la celda vacía. Devuelve JSON: {"columnas":["..."],"filas":[["...","..."]]}','Organise the information in the text into a table. Choose 2 to 5 columns with short names. Do not invent data: if something is missing, leave the cell empty. Return JSON: {"columnas":["..."],"filas":[["...","..."]]}'),
+  toMd:j=>{const c=(j.columnas||[]).map(x=>String(x).trim()).filter(Boolean);if(c.length<2)return '';const rows=(j.filas||[]).filter(Array.isArray).map(r=>c.map((_,k)=>String(r[k]??'').trim()));if(!rows.length)return '';return tableToMd([c,...rows])},empty:()=>L('No he sabido convertir este texto en una tabla.','I could not turn this text into a table.')},
+];
+const GROUPS=[['edit',()=>L('Editar','Edit')],['write',()=>L('Escribir','Write')],['org',()=>L('Organizar y estudiar','Organise and study')]];
+/* ---------- agents: each one is a specialist; a router picks one ---------- */
+const AGENTS=[
+ {id:'editor',name:()=>L('Editor','Editor'),ic:'pen',col:'#4f7cff',acts:['improve','fix','shorter','longer','tone','translate'],
+  persona:()=>L('Eres el Editor de Kerno: reescribes y corriges textos manteniendo su significado.','You are Kerno\'s Editor: you rewrite and fix texts keeping their meaning.'),
+  re:/(corrig|correg|mejora|reescrib|reformul|redaccion|acorta|alarga|mas corto|mas largo|traduc|tono|formal|ortograf|gramatic|parafrase|simplifica|improve|rewrite|fix|proofread|translate|shorter|longer|tone|grammar|spelling)/},
+ {id:'writer',name:()=>L('Escritor','Writer'),ic:'continue',col:'#a46bff',acts:['continue','ideas'],
+  persona:()=>L('Eres el Escritor de Kerno: escribes textos claros, naturales y bien estructurados.','You are Kerno\'s Writer: you write clear, natural, well-structured texts.'),
+  re:/(escrib|redact|email|correo|carta|mensaje|post|articulo|historia|cuento|introduccion|conclusion|discurso|continua|lluvia de ideas|ideas para|write|draft|email|letter|essay|story|continue|brainstorm|ideas)/},
+ {id:'study',name:()=>L('Estudio','Study'),ic:'cards',col:'#2bb673',acts:['summary','explain','cards'],
+  persona:()=>L('Eres el tutor de estudio de Kerno: explicas con sencillez, resumes lo esencial y preparas material para repasar.','You are Kerno\'s study tutor: you explain simply, summarise what matters and prepare review material.'),
+  re:/(resum|explica|tarjeta|flashcard|examen|estudi|aprend|repas|que es|que significa|define|definicion|concepto|esquema|test|quiz|preguntas de|summar|explain|study|exam|learn|what is|define|concept|outline)/},
+ {id:'planner',name:()=>L('Organizador','Planner'),ic:'tasks',col:'#ff8a3d',acts:['tasks'],
+  persona:()=>L('Eres el Organizador de Kerno: conviertes ideas en planes, pasos y tareas concretas con fechas.','You are Kerno\'s Planner: you turn ideas into plans, steps and concrete tasks with dates.'),
+  re:/(tarea|pendiente|to.?do|planifica|plan de|plan para|agenda|calendario|horario|organiza|prioriza|checklist|lista de|pasos|semana|rutina|objetivo|task|plan|schedule|organi[sz]e|prioriti[sz]e|steps|routine|goal)/},
+ {id:'data',name:()=>L('Datos','Data'),ic:'table',col:'#1fb5c9',acts:['table'],
+  persona:()=>L('Eres el analista de datos de Kerno: ordenas información en tablas limpias y sacas conclusiones de números.','You are Kerno\'s data analyst: you organise information into clean tables and draw conclusions from numbers.'),
+  re:/(tabla|grafic|datos|compara|comparativa|presupuesto|gastos|ingresos|calcula|suma|media|promedio|porcentaje|estadist|cifras|table|chart|data|compare|budget|expenses|calculate|average|percent|figures)/},
+ {id:'notes',name:()=>L('Tus notas','Your notes'),ic:'ask',col:'#e0a800',acts:[],
+  persona:()=>L('Eres el buscador de Kerno: respondes solo con lo que hay en las notas del usuario y citas de dónde sale.','You are Kerno\'s note finder: you answer only from the user\'s notes and cite where it comes from.'),
+  re:/(mis notas|mis apuntes|en mis|busca en|donde (escribi|apunte|puse)|que (dije|escribi|apunte)|segun mis|tengo apuntado|my notes|in my notes|where did i|what did i (write|note)|search my)/}];
+function route(q,ctx){const k=nrm(q);let best=null,score=0;for(const a of AGENTS){const m=k.match(new RegExp(a.re.source,'g'));const sc=m?m.length:0;if(sc>score){score=sc;best=a}}
+ if(!best)best=AGENTS.find(a=>a.id===((ctx.type==='sel'||ctx.type==='blocks'||ctx.type==='block')?'editor':'writer'));return best}
+const KIC={pen:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/>',check:'<path d="M4 12.5l5 5L20 6.5"/>',shorter:'<path d="M4 7h16M4 12h10M4 17h6"/>',longer:'<path d="M4 6h16M4 10h16M4 14h16M4 18h11"/>',tone:'<path d="M4 15V9M8 18V6M12 15V9M16 20V4M20 15V9"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',continue:'<path d="M4 7h11M4 12h8M4 17h6M16 13l4 4-4 4"/>',summary:'<path d="M5 6h14M5 10h14M5 14h8"/><circle cx="17.5" cy="17.5" r="2.5"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',tasks:'<rect x="3.5" y="4" width="6" height="6" rx="1.5"/><path d="M5 7l1.2 1.2L8 6M13 7h8M3.5 15.5h6v6h-6zM13 18h8"/>',cards:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',ask:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',org:'<path d="M3 6h18M7 12h10M10 18h4"/>'};
+
+/* ---------- running an action, with checks and retries ---------- */
+function buildMsgs(a,o,text,{strict}={}){const ag=(o&&o.agent)||AGENTS.find(g=>g.acts.includes(a.id));const pers=a.persona?a.persona():ag?ag.persona():'';const msgs=[{role:'system',content:(pers?pers+' ':'')+SYS_EDIT()}];const sh=a.shot&&a.shot();if(sh){msgs.push({role:'user',content:a.task(o)+'\n\n'+L('TEXTO','TEXT')+':\n'+sh[0]});msgs.push({role:'assistant',content:sh[1]})}
+ let u=a.task(o)+(strict?'\n\n'+L('IMPORTANTE: devuelve solo el resultado, completo y con el formato pedido.','IMPORTANT: return only the result, complete and in the requested format.'):'')+'\n\n'+L('TEXTO','TEXT')+':\n'+text;msgs.push({role:'user',content:u});return msgs}
+async function runOne(a,o,text,onTok,strict){const max=a.max||Math.min(1800,Math.max(250,Math.round(words(text)*2.2*(a.id==='longer'?2.2:1))+80));
+ let acc='';const raw=await aiRun(buildMsgs(a,o,text,{strict}),{max,temp:strict?Math.min(.15,a.temp):a.temp,json:!!a.json,schema:a.schema,onToken:a.json?null:t=>{acc+=t;onTok&&onTok(aiClean(acc))}});return raw}
+async function runAction(a,o,text,onTok,signal){
+ // structured actions: JSON, validated; retried once
+ if(a.json){const parts=a.map&&text.length>5000?chunks(text,4200):[text];let md=[];for(const p of parts){if(signal.stop)break;let j=aiJSON(await runOne(a,o,p,null,false));let m=j?a.toMd(j):'';if(!m&&!signal.stop){j=aiJSON(await runOne(a,o,p,null,true));m=j?a.toMd(j):''}if(m){md.push(m);onTok&&onTok(md.join('\n'))}}return md.join('\n')}
+ // summary of long texts: summarise parts, then the summaries
+ if(a.map&&text.length>5500){const parts=chunks(text,4000);const sums=[];for(const [k,p] of parts.entries()){if(signal.stop)break;onTok&&onTok(L(`Leyendo parte ${k+1} de ${parts.length}…`,`Reading part ${k+1} of ${parts.length}…`));sums.push(aiClean(await runOne(a,o,p,null,false)))}text=sums.join('\n')}
+ // replace-type actions on long texts: in parts, streamed together
+ const parts=a.kind==='replace'&&text.length>3200?chunks(text,2600):[text];let done=[];
+ for(const p of parts){if(signal.stop)break;let r=aiClean(await runOne(a,o,p,t=>onTok&&onTok([...done,t].join('\n\n')),false));
+  const ratio=r.length/Math.max(1,p.length);const bad=!r||(a.check&&!a.check(r))||(a.kind==='replace'&&(ratio<(a.minRatio??.35)||ratio>(a.maxRatio??2.6)));
+  if(bad&&!signal.stop){const r2=aiClean(await runOne(a,o,p,t=>onTok&&onTok([...done,t].join('\n\n')),true));const ok2=r2&&(!a.check||a.check(r2));if(ok2||!r)r=r2}
+  if(a.repair&&a.check&&!a.check(r))r=a.repair(r);if(a.wrap)r=a.wrap(r);done.push(r);onTok&&onTok(done.join('\n\n'))}
+ return done.join('\n\n')}
+
+/* ---------- free prompt ---------- */
+function promptAction(q,hasText,ag){return {id:'prompt',g:'write',label:()=>q,ic:'spark',kind:'insert',scope:'any',temp:ag&&ag.id==='planner'?.3:.5,max:800,persona:ag&&ag.persona,
+ task:()=>hasText?L(`Sigue esta instrucción usando el texto: "${q}". Responde directamente, en Markdown sencillo (párrafos, listas con "- ", tablas si ayudan).`,`Follow this instruction using the text: "${q}". Answer directly, in simple Markdown (paragraphs, "- " lists, tables if they help).`)
+  :L(`Escribe lo que se pide: "${q}". Responde directamente, en Markdown sencillo (párrafos, listas con "- ", tablas si ayudan). No añadas introducciones.`,`Write what is asked: "${q}". Answer directly, in simple Markdown (paragraphs, "- " lists, tables if they help). No introductions.`)}}
+
+function dataAction(q,hasText){const base=ACTIONS.find(a=>a.id==='table');return {...base,id:'data',label:()=>q,scope:'any',
+ task:()=>L(`${hasText?'Usa la información del texto para':'Crea con datos realistas de ejemplo'} lo que se pide: "${q}". Devuelve una tabla en JSON: {"columnas":["..."],"filas":[["..."]]}. Usa de 2 a 6 columnas con nombres cortos; pon los números sin texto extra (por ejemplo 120 o 15 %).`,`${hasText?'Use the information in the text to do':'Create, with realistic sample data,'} what is asked: "${q}". Return a table as JSON: {"columnas":["..."],"filas":[["..."]]}. Use 2 to 6 short column names; write numbers without extra text (for example 120 or 15%).`)}}
+function editAction(q){return {id:'edit',g:'edit',label:()=>q,ic:'pen',kind:'replace',scope:'text',temp:.3,minRatio:.1,maxRatio:5,task:()=>L(`Aplica esta instrucción al texto: "${q}". Devuelve solo el texto resultante completo.`,`Apply this instruction to the text: "${q}". Return only the complete resulting text.`)}}
+/* ---------- context: what the AI works on ---------- */
+function ctxNow(){const n=S.notes[cur];if(!n)return null;
+ const ta=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#blocks textarea')?document.activeElement:null;
+ if(ta&&ta._b&&ta.selectionEnd>ta.selectionStart){const t=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(t.trim())return {type:'sel',ta,s:ta.selectionStart,e:ta.selectionEnd,text:t,bid:ta._b.id}}
+ const ids=typeof bselIds==='function'?bselIds():[];if(ids.length){const bs=n.blocks.filter(b=>ids.includes(b.id));return {type:'blocks',ids,text:bs.map(b=>'  '.repeat(b.indent||0)+b.text).join('\n'),bid:ids.at(-1)}}
+ if(ta&&ta._b){const b=ta._b;const i=n.blocks.indexOf(b);if(!ta.value.trim()&&i>0)return {type:'empty',bid:b.id,text:'',note:noteText(n,6000)};return {type:'block',bid:b.id,text:ta.value,note:noteText(n,6000)}}
+ return {type:'note',bid:n.blocks.at(-1).id,text:noteText(n,30000)}}
+
+/* ---------- the panel ---------- */
+function closePanel(){const p=document.getElementById('kai');if(p){p.remove()}if(KAI.stop)KAI.stop();KAI.open=null;removeEventListener('scroll',KAI.reposition,true);removeEventListener('resize',KAI.reposition)}
+function kaiOpen(ctx,opts={}){if(!ctx)return;closePanel();const ch=document.getElementById('kaichip');if(ch)ch.hidden=true;if(ctx.type!=='sel'&&editing)commitEdit();
+ const p=document.createElement('div');p.id='kai';p.className='kai';p.setAttribute('role','dialog');p.setAttribute('aria-label',L('IA de Kerno','Kerno AI'));document.body.append(p);KAI.open={ctx,p};
+ const hasText=!!(ctx.text&&ctx.text.trim());
+ const noteHas=!!((ctx.note||ctx.text||'').trim());
+ const avail=ACTIONS.filter(a=>(a.scope==='any'&&(hasText||noteHas))||(a.scope==='text'&&hasText&&(ctx.type==='sel'||ctx.type==='blocks'||ctx.type==='block')));
+ const extra=ctx.type==='note'||ctx.type==='empty'?[{id:'ask',g:'org',label:()=>L('Preguntar a tus notas','Ask your notes'),ic:'ask',run:()=>{closePanel();aiAsk()}},{id:'pdf',g:'org',label:()=>L('De PDF a tarjetas','From PDF to cards'),ic:'pdf',run:()=>{closePanel();pdfToCards(null)}},{id:'org',g:'org',label:()=>L('Ordenar tareas y fechas','Sort tasks and dates'),ic:'org',run:()=>{closePanel();aiOrganize()}}]:[];
+ const list=[...avail,...extra];
+ const src=ctx.type==='sel'?L('Texto seleccionado','Selected text'):ctx.type==='blocks'?L(`${ctx.ids.length} bloques seleccionados`,`${ctx.ids.length} blocks selected`):ctx.type==='block'?L('Este bloque','This block'):ctx.type==='empty'?L('Escribir aquí','Write here'):L('Toda la nota','Whole note');
+ let q='',sel=0,sub=null;
+ const filtered=()=>{const nq=nrm(q);return list.filter(a=>!nq||nrm(a.label()).includes(nq))};
+ const menuHTML=()=>{const F=filtered();sel=Math.min(sel,Math.max(0,F.length-1));let h='',k=0;
+  if(sub){const a=sub;h=`<div class="kai-sec"><button class="kai-back" data-back>${sv('<path d="M15 6l-6 6 6 6"/>',14)}</button>${esc(a.label())}</div>`+a.sub().map((s,j)=>`<button class="kai-it${j===sel?' on':''}" data-sub="${esc(s.k)}" role="option">${esc(s.l)}</button>`).join('');return h}
+  let fr='';if(q.trim()){const ag=route(q,ctx);fr=`<div class="kai-sec">${L('Tu petición','Your request')}</div><button class="kai-it kai-free${k===sel?' on':''}" data-free role="option"><span class="kai-ag" style="--c:${ag.col}">${sv(KIC[ag.ic]||KIC.spark,13)}${esc(ag.name())}</span><span><b>${esc(q)}</b></span><kbd>↵</kbd></button>`;k++}
+  h+=fr;
+  for(const ag of AGENTS){const G=F.filter(a=>ag.acts.includes(a.id)||(ag.id==='notes'&&a.id==='ask')||(ag.id==='study'&&a.id==='pdf')||(ag.id==='planner'&&a.id==='org'));if(!G.length)continue;h+=`<div class="kai-sec"><span class="kai-dot" style="background:${ag.col}"></span>${esc(ag.name())}</div>`+G.map(a=>{const j=k++;return `<button class="kai-it${j===sel?' on':''}" data-a="${a.id}" role="option">${sv(KIC[a.ic]||KIC.spark,16)}<span>${esc(a.label())}</span>${a.sub?sv('<path d="M9 6l6 6-6 6"/>',14):''}</button>`}).join('')}
+  return h||`<div class="kai-empty">${L('Escribe lo que quieres y pulsa Intro','Type what you want and press Enter')}</div>`};
+ const paintMenu=()=>{p.innerHTML=`<div class="kai-bar">${sv(KIC.spark,17)}<input id="kaiq" placeholder="${esc(hasText?L('Pide algo sobre este texto o elige una acción…','Ask something about this text or pick an action…'):L('Pide a la IA que escriba algo…','Ask the AI to write something…'))}" autocomplete="off" value="${esc(q)}"><span class="kai-src">${esc(src)}</span></div><div class="kai-list" role="listbox">${menuHTML()}</div><div class="kai-foot"><span>${sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',12)} ${L('IA local · nada sale de tu ordenador','Local AI · nothing leaves your computer')}</span><span><kbd>↑↓</kbd> <kbd>↵</kbd> <kbd>Esc</kbd></span></div>`;const i=p.querySelector('#kaiq');i.focus();i.setSelectionRange(q.length,q.length);place()};
+ const place=()=>{const el=blockEl(ctx.bid)||document.getElementById('blocks');if(!el)return;const r=el.getBoundingClientRect();const br=document.getElementById('blocks').getBoundingClientRect();const w=Math.min(620,br.width||620,innerWidth-16);p.style.width=w+'px';let left=Math.max(8,Math.min(br.left,innerWidth-w-8));let top=r.bottom+8;const h=p.offsetHeight;if(top+h>innerHeight-8){top=Math.max(8,r.top-h-8);if(top<8)top=Math.max(8,innerHeight-h-8)}if(innerWidth<640){left=8;p.style.width=(innerWidth-16)+'px';top=innerHeight-h-8}p.style.left=left+'px';p.style.top=top+'px'};
+ KAI.reposition=place;addEventListener('scroll',place,true);addEventListener('resize',place);
+ const runFree=async(qq)=>{const ag=route(qq,ctx);const k=nrm(qq);
+  if(ag.id==='notes'){await notesAnswer(qq);return}
+  if(ag.id==='planner'&&/(tarea|task|pendiente|to.?do|checklist)/.test(k)&&hasText){go(ACTIONS.find(a=>a.id==='tasks'),{agent:ag});return}
+  if(ag.id==='study'&&/(tarjeta|flashcard|preguntas de|quiz|test)/.test(k)&&(hasText||ctx.note)){go(ACTIONS.find(a=>a.id==='cards'),{agent:ag});return}
+  if(ag.id==='data'){go(dataAction(qq,hasText),{agent:ag});return}
+  if(ag.id==='editor'&&hasText&&(ctx.type==='sel'||ctx.type==='blocks'||ctx.type==='block')){go(editAction(qq),{agent:ag});return}
+  go(promptAction(qq,hasText,ag),{agent:ag})};
+ const notesAnswer=async(qq)=>{await aiStatus();if(!aiModel()){closePanel();return needAI()}const hits=retrieve(qq);const ag=AGENTS.find(a=>a.id==='notes');
+  p.innerHTML=`<div class="kai-run"><div class="kai-rh"><span class="kai-ag" style="--c:${ag.col}">${sv(KIC.ask,13)}${esc(ag.name())}</span><b>${esc(qq)}</b><span class="kai-st" id="kaist">${L('Buscando en tus notas…','Searching your notes…')}</span><button class="kai-stop" id="kaistop">${L('Detener','Stop')}</button></div><div class="kai-out" id="kaiout"><span class="kai-dots"><i></i><i></i><i></i></span></div><div class="kai-src2" id="kaisrc"></div><div class="kai-acts" id="kaiacts" hidden></div></div>`;place();
+  const out=p.querySelector('#kaiout'),st=p.querySelector('#kaist');p.querySelector('#kaistop').onclick=()=>{if(DK.curReq)inv('ai_stop',{req:DK.curReq})};
+  if(!hits.length){out.innerHTML=`<div class="kai-err">${L('No he encontrado nada sobre eso en tus notas.','I found nothing about that in your notes.')}</div>`;st.textContent='';finishActs('',{kind:'insert'},{});return}
+  const budget=6000;const ctxT=hits.map((n,i)=>`[${i+1}] ${titleOf(n)}\n${noteText(n,Math.max(500,Math.floor(budget/hits.length)))}`).join('\n\n');let acc='';
+  try{const r=aiClean(await aiRun([{role:'system',content:ag.persona()+' '+L(`Respondes en ${OUTLANG()}. Si la respuesta no está en las notas, dilo claramente.`,`You answer in ${OUTLANG()}. If the answer is not in the notes, say so clearly.`)},{role:'user',content:`${L('NOTAS','NOTES')}:\n${ctxT}\n\n${L('PREGUNTA','QUESTION')}: ${qq}\n\n${L('Responde en pocas frases. Cita cada nota que uses con su número entre corchetes, por ejemplo [1].','Answer in a few sentences. Cite each note you use with its number in brackets, e.g. [1].')}`}],{max:500,temp:.2,onToken:t=>{acc+=t;out.innerHTML=renderPreview(aiClean(acc));st.textContent=L('Escribiendo…','Writing…');place()}}));
+   out.innerHTML=renderPreview(r);st.textContent=L('Listo','Done');const used=[...new Set([...r.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]-1))].filter(i=>hits[i]);const show=used.length?used:hits.map((_,i)=>i).slice(0,3);
+   p.querySelector('#kaisrc').innerHTML=`<span>${L('Fuentes','Sources')}</span>`+show.map(i=>`<button data-open="${hits[i].id}">[${i+1}] ${esc(titleOf(hits[i]))}</button>`).join('');p.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{closePanel();openNote(x.dataset.open)});
+   finishActs(r,{kind:'insert',id:'notes',label:()=>qq},{})}catch(e){if(String(e.message||e)!=='no-model'){out.innerHTML=`<div class="kai-err">${esc(String(e.message||e))}</div>`;st.textContent=''}finishActs('',{kind:'insert'},{})}};
+ const choose=(a,subv)=>{if(a.run)return a.run();if(a.sub&&subv==null){sub=a;sel=0;q='';paintMenu();return}go(a,{sub:subv})};
+ const go=async(a,o)=>{await aiStatus();if(!aiModel()){closePanel();return needAI()}
+  const signal={stop:false};KAI.stop=()=>{signal.stop=true;if(DK.curReq)inv('ai_stop',{req:DK.curReq})};
+  let text=ctx.text;if(ctx.type==='empty'||(a.id==='continue'&&ctx.type!=='sel'))text=(ctx.note||'')||text;if(a.id==='prompt'&&ctx.type==='empty')text='';
+  if(a.id==='prompt'&&text&&ctx.type!=='sel'&&ctx.type!=='blocks'&&ctx.type!=='block')text=ctx.note||text;
+  const label=a.label()+(o.sub?' · '+((a.sub().find(s=>s.k===o.sub)||{}).l||''):'');
+  const agB=o.agent||AGENTS.find(g=>g.acts.includes(a.id));p.innerHTML=`<div class="kai-run"><div class="kai-rh">${agB?`<span class="kai-ag" style="--c:${agB.col}">${sv(KIC[agB.ic]||KIC.spark,13)}${esc(agB.name())}</span>`:sv(KIC.spark,16)}<b>${esc(label)}</b><span class="kai-st" id="kaist">${DK.ai&&DK.ai.running?L('Escribiendo…','Writing…'):L('Arrancando la IA…','Starting the AI…')}</span><button class="kai-stop" id="kaistop">${L('Detener','Stop')}</button></div><div class="kai-out" id="kaiout"><span class="kai-dots"><i></i><i></i><i></i></span></div><div class="kai-acts" id="kaiacts" hidden></div></div>`;place();
+  const out=p.querySelector('#kaiout'),st=p.querySelector('#kaist');let last='';
+  const show=t=>{last=t;out.innerHTML=renderPreview(t);out.scrollTop=out.scrollHeight;st.textContent=L('Escribiendo…','Writing…');place()};
+  p.querySelector('#kaistop').onclick=()=>{KAI.stop();};
+  let res='';try{res=await runAction(a,o,(a.id==='prompt'?text:text)||'',show,signal);if(a.id==='prompt'&&!text)res=aiClean(res)}catch(e){if(String(e.message||e)!=='no-model'){out.innerHTML=`<div class="kai-err">${esc(String(e.message||e))}</div>`;st.textContent=''}finishActs('',a);return}
+  if(!res.trim()){out.innerHTML=`<div class="kai-err">${esc(a.empty?a.empty():L('La IA no ha devuelto nada. Prueba otra vez o con otro texto.','The AI returned nothing. Try again or with another text.'))}</div>`;st.textContent='';finishActs('',a,o);return}
+  out.innerHTML=renderPreview(res);st.textContent=signal.stop?L('Detenido','Stopped'):L('Listo','Done');finishActs(res,a,o)};
+ const toChart=res=>{const R=res.split('\n').filter(l=>l.trim().startsWith('|'));if(R.length<3)return null;const rows=parseTable(R.join('\n'));const o={type:'bar',col:'',col2:'',lab:'',title:'',pal:'kerno',sort:'',vals:true,src:'',sec:'',tasks:[],tbl:tableToMd(rows)};return '```chart\n'+chartBody(o)+'\n```'};
+ const finishActs=(res,a,o)=>{const acts=p.querySelector('#kaiacts');if(!acts)return;p.querySelector('#kaistop')?.remove();acts.hidden=false;const canReplace=res&&a.kind==='replace'&&(ctx.type==='sel'||ctx.type==='blocks'||ctx.type==='block');const insertLabel=ctx.type==='empty'?L('Insertar','Insert'):L('Insertar debajo','Insert below');
+  acts.innerHTML=res?`${canReplace?`<button class="btn pri sm" data-do="replace">${L('Reemplazar','Replace')} <kbd>↵</kbd></button><button class="btn sm" data-do="insert">${insertLabel}</button>`:`<button class="btn pri sm" data-do="insert">${insertLabel} <kbd>↵</kbd></button>`}${res&&/^\|/m.test(res)&&typeof chartBody==='function'?`<button class="btn sm" data-do="chart">${L('Insertar como gráfico','Insert as chart')}</button>`:''}<button class="btn sm" data-do="copy">${L('Copiar','Copy')}</button><span class="sp"></span><button class="btn sm" data-do="retry">${sv('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>',14)} ${L('Reintentar','Retry')}</button><button class="btn sm" data-do="close">${L('Descartar','Discard')} <kbd>Esc</kbd></button>`:`<span class="sp"></span><button class="btn sm" data-do="retry">${L('Reintentar','Retry')}</button><button class="btn sm" data-do="close">${L('Cerrar','Close')}</button>`;
+  KAI.result={res,a,o,canReplace};acts.querySelector('.btn.pri,.btn')?.focus();place()};
+ p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.back!=null){sub=null;sel=0;paintMenu();return}
+  if(b.dataset.a){const a=list.find(x=>x.id===b.dataset.a);if(a)choose(a);return}
+  if(b.dataset.sub){choose(sub,b.dataset.sub);return}
+  if(b.hasAttribute('data-free')){runFree(q);return}
+  const d=b.dataset.do;if(!d)return;const R=KAI.result;
+  if(d==='close'){closePanel();refocus(ctx);return}
+  if(d==='retry'){go(R.a,R.o);return}
+  if(d==='copy'){navigator.clipboard?.writeText(R.res).then(()=>toast(L('Copiado','Copied')));return}
+  if(d==='chart'){const c=toChart(R.res);if(c){applyResult(ctx,c,'insert');closePanel()}return}
+  if(d==='replace'||d==='insert'){applyResult(ctx,R.res,d);closePanel();return}});
+ p.addEventListener('input',e=>{if(e.target.id==='kaiq'){q=e.target.value;sel=0;p.querySelector('.kai-list').innerHTML=menuHTML();place()}});
+ p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(sub){sub=null;sel=0;paintMenu();return}closePanel();refocus(ctx);return}
+  const its=[...p.querySelectorAll('.kai-it')];if(e.target.id==='kaiq'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!its.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach((x,j)=>x.classList.toggle('on',j===sel));its[sel].scrollIntoView({block:'nearest'});return}
+   if(e.key==='Enter'){e.preventDefault();const it=its[sel];if(it)it.click();else if(q.trim())runFree(q);return}
+   if(e.key==='Backspace'&&!q&&sub){sub=null;sel=0;paintMenu()}}
+  else if(e.key==='Enter'&&KAI.result&&e.target.closest('#kaiacts')==null&&!e.target.matches('button')){e.preventDefault();p.querySelector('#kaiacts .btn.pri')?.click()}},true);
+ setTimeout(()=>{KAI.outside=ev=>{if(!p.isConnected){document.removeEventListener('mousedown',KAI.outside,true);return}if(!p.contains(ev.target)&&!KAI.result){closePanel();document.removeEventListener('mousedown',KAI.outside,true)}};document.addEventListener('mousedown',KAI.outside,true)},0);
+ KAI.result=null;
+ if(opts.action){const a=list.find(x=>x.id===opts.action);if(a){paintMenu();choose(a,opts.sub);return}}
+ paintMenu()}
+function refocus(ctx){if(ctx.type==='sel'&&ctx.ta&&ctx.ta.isConnected){ctx.ta.focus();ctx.ta.setSelectionRange(ctx.s,ctx.e)}else if(ctx.type==='empty'||ctx.type==='block'){editBlock(ctx.bid,'end')}}
+function renderPreview(t){const bs=mdToBlocks(t);if(!bs.length)return '';return bs.map(b=>{const x=b.text;const pad=b.indent?` style="margin-left:${b.indent*18}px"`:'';
+ if(x.startsWith('|')){const rows=parseTable(x);return `<table class="kai-tb">${rows.map((r,k)=>`<tr>${r.map(c=>`<${k?'td':'th'}>${inline(c)}</${k?'td':'th'}>`).join('')}</tr>`).join('')}</table>`}
+ if(/^- \[ \] /.test(x))return `<div class="kai-l"${pad}><i class="kai-cb"></i>${inline(x.slice(6))}</div>`;
+ if(/^[-*] /.test(x))return `<div class="kai-l"${pad}><i class="kai-bu"></i><span>${inline(x.slice(2))}</span></div>`;
+ if(/::/.test(x)){const [qq,aa]=x.split('::');return `<div class="kai-card"><b>${inline(qq.trim())}</b><span>${inline((aa||'').trim())}</span></div>`}
+ if(/^#{1,3} /.test(x))return `<div class="kai-h">${inline(x.replace(/^#+ /,''))}</div>`;
+ if(/^> \[!\w+\]/.test(x))return `<div class="kai-co">${inline(x.replace(/^> \[!\w+\]\s*/,''))}</div>`;
+ return `<p${pad}>${inline(x)}</p>`}).join('')}
+function applyResult(ctx,res,how){const n=S.notes[cur];if(!n)return;const blocks=mdToBlocks(res);if(!blocks.length)return;
+ if(ctx.type==='sel'&&ctx.ta&&ctx.ta.isConnected&&how==='replace'){const ta=ctx.ta;ta.focus();ta.setSelectionRange(ctx.s,ctx.e);if(blocks.length===1&&!/\n/.test(res)){ta.setRangeText(blocks[0].text.replace(/^[-*] /,m=>ctx.text.trim().startsWith(m)?m:''),ctx.s,ctx.e,'select');ta.dispatchEvent(new Event('input',{bubbles:true}))}else insertBlocks(ta,blocks);toast(L('Texto reemplazado','Text replaced'),{label:L('Deshacer','Undo'),fn:()=>undoRedo(false)});return}
+ let at=n.blocks.findIndex(b=>b.id===ctx.bid);if(at<0)at=n.blocks.length-1;const base=at>0?(n.blocks[at].indent||0):0;
+ const nbs=blocks.map(x=>({id:uid(),text:x.text,indent:(ctx.type==='blocks'||ctx.type==='block'?base:0)+(x.indent||0)}));
+ if(ctx.type==='sel'&&ctx.ta&&ctx.ta.isConnected)commitEdit();
+ if(how==='replace'&&ctx.type==='blocks'){const first=n.blocks.findIndex(b=>ctx.ids.includes(b.id));n.blocks=n.blocks.filter(b=>!ctx.ids.includes(b.id));n.blocks.splice(first,0,...nbs);if(typeof clearBsel==='function')clearBsel()}
+ else if(how==='replace'&&ctx.type==='block'){n.blocks.splice(at,1,...nbs)}
+ else if(ctx.type==='empty'){n.blocks.splice(at,1,...nbs)}
+ else{n.blocks.splice(at+1,0,...nbs);if(typeof clearBsel==='function')clearBsel()}
+ touch();renderNote();nbs.forEach(b=>blockEl(b.id)?.classList.add('flash'));const lastEl=blockEl(nbs.at(-1).id);lastEl?.scrollIntoView({block:'nearest',behavior:'smooth'});
+ toast(how==='replace'?L('Texto reemplazado','Text replaced'):L(`${nbs.length} ${nbs.length===1?'bloque añadido':'bloques añadidos'}`,`${nbs.length} ${nbs.length===1?'block added':'blocks added'}`),{label:L('Deshacer','Undo'),fn:()=>undoRedo(false)})}
+
+/* ---------- triggers ---------- */
+// selection chip
+const chip=document.createElement('button');chip.id='kaichip';chip.className='kai-chip';chip.hidden=true;chip.innerHTML=sv(KIC.spark,14)+`<span>${L('Preguntar a la IA','Ask AI')}</span><kbd>${MOD}J</kbd>`;document.body.append(chip);
+chip.addEventListener('mousedown',e=>e.preventDefault());chip.addEventListener('click',()=>{chip.hidden=true;kaiOpen(ctxNow())});
+const updChip=()=>{const ta=document.activeElement;if(!ta||!ta.matches||!ta.matches('#blocks textarea')||ta.selectionEnd-ta.selectionStart<3||KAI.open){chip.hidden=true;return}const r=ta.getBoundingClientRect();chip.innerHTML=sv(KIC.spark,14)+`<span>${L('Preguntar a la IA','Ask AI')}</span><kbd>${MOD}J</kbd>`;chip.hidden=false;const w=chip.offsetWidth;chip.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';chip.style.top=Math.max(8,r.top-chip.offsetHeight-6)+'px'};
+document.addEventListener('selectionchange',()=>{clearTimeout(KAI.ct);KAI.ct=setTimeout(updChip,120)});document.addEventListener('scroll',()=>{chip.hidden=true},true);
+// Ctrl+J and space on an empty line
+document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='j'||e.key==='J')){if(!S||mode!=='write'||!$('#mdl').hidden)return;e.preventDefault();kaiOpen(ctxNow());return}
+ const ta=e.target;if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&ta.matches&&ta.matches('#blocks textarea')&&ta.value===''&&ta._b&&S.notes[cur]&&S.notes[cur].blocks.indexOf(ta._b)>0&&!(ta._b.indent>0)&&S.settings.aiSpace!==false&&aiModel()){e.preventDefault();kaiOpen(ctxNow())}},true);
+// selection bar: AI button
+EXT.bsbar=(bar,ids)=>{if(!ids.length)return;const b=document.createElement('button');b.className='kai-bsb';b.innerHTML=sv(KIC.spark,13)+`<span>${L('IA','AI')}</span>`;b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>kaiOpen(ctxNow()));bar.prepend(b)};
+// commands
+CMDS.push({id:'aiask2',g:'IA',label:'Pedir a la IA',d:'Escribe, resume, traduce o mejora con la IA local',kw:'ia ai escribir pedir asistente redactar mejorar traducir resumir',gl:'✦',run:c=>{setTimeout(()=>kaiOpen(c&&c.b?{type:'empty',bid:c.b.id,text:'',note:noteText(S.notes[cur],6000)}:ctxNow()),30)}});
+Object.assign(I18N,{'Pedir a la IA':'Ask AI','Escribe, resume, traduce o mejora con la IA local':'Write, summarise, translate or improve with local AI'});
+window.kaiOpen=kaiOpen;KAI.actions=ACTIONS;KAI.clean=aiClean;KAI.mdToBlocks=mdToBlocks;KAI.chunks=chunks;KAI.runAction=runAction;window.__kai=KAI;
+
+css.textContent+=`
+.kai{position:fixed;z-index:60;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px var(--line2),0 18px 50px -12px rgba(15,20,30,.35);overflow:hidden;animation:kaiIn .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes kaiIn{from{opacity:0;transform:translateY(-4px)}}
+.kai-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.kai-bar>svg{color:var(--acc);flex:none}
+.kai-bar input{flex:1;min-width:0;border:0;background:none;font:15px var(--sans);color:var(--ink-h);outline:none}.kai-bar input::placeholder{color:var(--ink3)}
+.kai-src{flex:none;font:500 11.5px var(--sans);color:var(--ink2);background:var(--bg2);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.kai-list{max-height:min(46vh,360px);overflow-y:auto;padding:6px}
+.kai-sec{display:flex;align-items:center;gap:6px;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);padding:10px 10px 4px}
+.kai-back{border:0;background:none;color:var(--ink2);cursor:pointer;border-radius:6px;padding:2px;display:grid;place-items:center}.kai-back:hover{background:var(--hov)}
+.kai-it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:14px var(--sans);color:var(--ink);cursor:pointer}
+.kai-it svg{color:var(--ink2);flex:none}.kai-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kai-it.on,.kai-it:hover{background:var(--hov)}.kai-it.on svg{color:var(--acc)}
+.kai-it kbd,.kai-foot kbd,.kai-acts kbd,.kai-chip kbd{font:500 10.5px var(--mono);color:var(--ink3);background:var(--bg2);border-radius:4px;padding:1px 5px}
+.kai-empty{padding:16px;color:var(--ink3);font-size:13.5px;text-align:center}
+.kai-foot{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);background:var(--bg2)}.kai-foot span{display:inline-flex;align-items:center;gap:5px}
+.kai-run{display:flex;flex-direction:column}.kai-rh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.kai-rh>svg{color:var(--acc)}.kai-rh b{font:600 14px var(--sans);color:var(--ink-h);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.kai-st{flex:1;font-size:12.5px;color:var(--ink3)}.kai-stop{border:0;background:var(--bg2);color:var(--ink);font:500 12.5px var(--sans);padding:5px 10px;border-radius:7px;cursor:pointer}.kai-stop:hover{background:var(--hov)}
+.kai-out{max-height:min(44vh,380px);overflow-y:auto;padding:14px 16px;font:15px/1.6 var(--sans);color:var(--ink-h)}
+.kai-out p{margin:0 0 8px}.kai-out p:last-child{margin:0}.kai-l{display:flex;gap:9px;align-items:baseline;margin:3px 0}.kai-bu{width:5px;height:5px;border-radius:50%;background:var(--ink2);flex:none;transform:translateY(-3px)}
+.kai-cb{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--ink3);flex:none;transform:translateY(2px)}
+.kai-card{display:grid;gap:2px;padding:8px 10px;border-radius:9px;background:var(--bg2);margin:5px 0}.kai-card b{font-weight:600}.kai-card span{color:var(--ink2);font-size:14px}
+.kai-h{font:650 16px var(--disp);margin:8px 0 4px}.kai-co{border-radius:9px;background:light-dark(#eef5ff,#0f1a2a);padding:9px 12px;font-size:14.5px}
+.kai-tb{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0}.kai-tb th,.kai-tb td{border:1px solid var(--line);padding:5px 8px;text-align:left}.kai-tb th{background:var(--bg2);font-weight:600}
+.kai-err{color:var(--ink2);font-size:14px}
+.kai-dots{display:inline-flex;gap:4px}.kai-dots i{width:6px;height:6px;border-radius:50%;background:var(--ink3);animation:kaiDot 1.2s infinite ease-in-out}.kai-dots i:nth-child(2){animation-delay:.15s}.kai-dots i:nth-child(3){animation-delay:.3s}
+@keyframes kaiDot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+.kai-acts{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.kai-acts .sp{flex:1}.kai-acts .btn{display:inline-flex;align-items:center;gap:6px}.kai-acts .btn.pri kbd{background:rgba(255,255,255,.18);color:#fff}
+.kai-chip{position:fixed;z-index:59;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;background:var(--ink-h);color:var(--bg);font:500 12.5px var(--sans);padding:6px 9px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}.kai-chip kbd{background:rgba(255,255,255,.16);color:inherit}.kai-chip svg{color:inherit}
+.kai-bsb{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:7px;background:var(--acc);color:#fff;font:600 12px var(--sans);padding:4px 9px;cursor:pointer;margin-right:4px}
+@media (max-width:640px){.kai{border-radius:16px}.kai-foot span:last-child{display:none}}
+.kai-ag{flex:none;display:inline-flex;align-items:center;gap:5px;font:600 11.5px var(--sans);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:99px;padding:3px 9px 3px 7px}.kai-ag svg{color:var(--c)}
+.kai-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.kai-free span:nth-child(2){color:var(--ink-h)}
+.kai-src2{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;align-items:center;font-size:12px;color:var(--ink3)}.kai-src2:empty{display:none}.kai-src2 button{border:0;background:var(--bg2);color:var(--ink);font:500 12.5px var(--sans);padding:4px 9px;border-radius:7px;cursor:pointer}.kai-src2 button:hover{background:var(--hov)}
+`;
+})();
+
+
+/* real full screen (F11): hides the Windows title bar */
+async function toggleFullscreen(){try{const w=window.__TAURI__.window.getCurrentWindow();const on=!(await w.isFullscreen());await w.setFullscreen(on);document.documentElement.classList.toggle('dk-fs',on);if(on&&!S.settings.fsTip){S.settings.fsTip=1;save();toast(LANG==='en'?'Full screen · press F11 to exit':'Pantalla completa · pulsa F11 para salir')}}catch(e){toast(String(e))}}
+document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFullscreen()}},true);
+CMDS.push({id:'fullscreen',g:'Vista',label:'Pantalla completa',d:'Oculta la barra de la ventana (F11)',kw:'pantalla completa fullscreen f11 maximizar ventana enfoque',gl:'⤢',run:()=>toggleFullscreen()});
+Object.assign(I18N,{'Pantalla completa':'Full screen','Oculta la barra de la ventana (F11)':'Hides the window bar (F11)'});
 window.__kerno={pdfToCards,pdfParagraphs,S:()=>S,cur:()=>cur,mkNote,openNote,save,persist,mdFlush,mdPull,syncWith,syncAll,aiRun,aiCards,aiSummary,aiAsk,aiOrganize,settingsDialog,manifest};
 /* ---------- backups tab ---------- */
 EXT.tab.copias=({row})=>{const root=DK.info?.mdRoot;return `${row(tr('En este dispositivo'),'',storageInfo())}<h3>${tr('Carpeta de notas')}</h3>
