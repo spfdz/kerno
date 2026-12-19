@@ -123,6 +123,7 @@ jobs:
             Español: descarga `Kerno_${{ steps.ver.outputs.version }}_x64-setup.exe` y ábrelo. Si Windows muestra «Windows protegió tu PC», pulsa **Más información → Ejecutar de todas formas**.
           releaseDraft: false
           prerelease: false
+          tauriScript: npx tauri
           args: --bundles nsis
 
       - name: Keep the installer as a workflow file too
