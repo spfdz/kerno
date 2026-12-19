@@ -32,9 +32,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -72,18 +72,26 @@ jobs:
         if: steps.llama-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
+          cmake --version
           git clone --depth 1 --branch $env:LLAMA_TAG https://github.com/ggml-org/llama.cpp.git llama
-          cmake -S llama -B llama/build -G "Visual Studio 17 2022" -A x64 `
+          if ($LASTEXITCODE -ne 0) { throw "Could not download llama.cpp $env:LLAMA_TAG" }
+          # No fixed generator: CMake picks the Visual Studio installed on the runner.
+          cmake -S llama -B llama/build -A x64 `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
             -DBUILD_SHARED_LIBS=ON `
             -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF `
             -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF `
             -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
           cmake --build llama/build --config Release --target llama-server -j 4
+          if ($LASTEXITCODE -ne 0) { throw "llama-server build failed" }
+          $bin = Get-ChildItem -Recurse llama/build -Filter llama-server.exe | Select-Object -First 1
+          if (-not $bin) { throw "llama-server.exe not found" }
+          $dir = $bin.DirectoryName
           New-Item -ItemType Directory -Force llama-bin | Out-Null
-          Copy-Item llama/build/bin/Release/llama-server.exe llama-bin/
-          Copy-Item llama/build/bin/Release/*.dll llama-bin/
+          Copy-Item "$dir/llama-server.exe" llama-bin/
+          Copy-Item "$dir/*.dll" llama-bin/
           Copy-Item llama/LICENSE llama-bin/LICENSE-llama.cpp.txt
           Get-ChildItem llama-bin | Format-Table Name, Length
 
