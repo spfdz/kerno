@@ -66,7 +66,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: llama-bin
-          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-static-v1
+          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-clang-v2
 
       - name: Build AI engine
         if: steps.llama-cache.outputs.cache-hit != 'true'
@@ -75,8 +75,14 @@ jobs:
           cmake --version
           git clone --depth 1 --branch $env:LLAMA_TAG https://github.com/ggml-org/llama.cpp.git llama
           if ($LASTEXITCODE -ne 0) { throw "Could not download llama.cpp $env:LLAMA_TAG" }
+          # Built with Clang (like llama.cpp's own Windows releases): the CPU
+          # backends compiled by MSVC can crash while loading a model.
           # No fixed generator: CMake picks the Visual Studio installed on the runner.
-          cmake -S llama -B llama/build -A x64 `
+          $toolset = @('-T', 'ClangCL')
+          cmake -S llama -B llama/probe -A x64 -T ClangCL -DGGML_BACKEND_DL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF | Out-Null
+          if ($LASTEXITCODE -ne 0) { Write-Warning "ClangCL not available, using MSVC"; $toolset = @() }
+          Remove-Item -Recurse -Force llama/probe -ErrorAction SilentlyContinue
+          cmake -S llama -B llama/build -A x64 @toolset `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
             -DBUILD_SHARED_LIBS=ON `
@@ -100,6 +106,27 @@ jobs:
         run: |
           Copy-Item llama-bin/* src-tauri/resources/llama/
           & src-tauri/resources/llama/llama-server.exe --version
+
+      # Loads a tiny model with the same options Kerno uses, so an engine
+      # that crashes while loading never reaches a release.
+      - name: Test AI engine with a small model
+        shell: pwsh
+        run: |
+          $m = "$env:RUNNER_TEMP\tiny.gguf"
+          try { Invoke-WebRequest -Uri https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories15M-q4_0.gguf -OutFile $m -TimeoutSec 120 }
+          catch { Write-Warning "Could not download the test model, skipping"; exit 0 }
+          $log = "$env:RUNNER_TEMP\engine.log"
+          $p = Start-Process -FilePath src-tauri/resources/llama/llama-server.exe -WorkingDirectory src-tauri/resources/llama -ArgumentList @('-m', $m, '--host', '127.0.0.1', '--port', '18555', '-c', '2048', '-t', '2', '-ngl', '0', '--no-webui', '--jinja', '--reasoning', 'off', '--parallel', '1') -RedirectStandardError $log -PassThru -NoNewWindow
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            if ($p.HasExited) { break }
+            try { if ((Invoke-WebRequest -Uri http://127.0.0.1:18555/health -TimeoutSec 2).StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          Get-Content $log -Tail 25
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          if (-not $ok) { throw "The AI engine did not start (exit code: $($p.ExitCode))" }
+          Write-Host "AI engine OK"
 
       - name: Read version
         id: ver

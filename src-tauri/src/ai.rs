@@ -68,6 +68,7 @@ pub struct Ai {
     cancel_dl: AtomicBool,
     stops: Mutex<HashSet<String>>,
     start_lock: tokio::sync::Mutex<()>,
+    safe_mode: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -125,6 +126,7 @@ impl Ai {
             cancel_dl: AtomicBool::new(false),
             stops: Mutex::new(HashSet::new()),
             start_lock: tokio::sync::Mutex::new(()),
+            safe_mode: AtomicBool::new(false),
         });
         ai.reap_orphan();
         // Frees the memory when the AI has not been used for a while.
@@ -300,8 +302,26 @@ impl Ai {
     }
 
     /// Starts llama-server with the model if it is not already running.
+    /// If the engine crashes while loading, it tries once more in a safe
+    /// mode (no memory mapping, no weight repacking, no auto-fit, fewer
+    /// threads), and keeps using that mode for the rest of the session.
     async fn ensure(&self, id: &str) -> Result<(u16, String), String> {
         let _guard = self.start_lock.lock().await;
+        let safe = self.safe_mode.load(Ordering::Relaxed);
+        match self.start(id, safe).await {
+            Ok(v) => Ok(v),
+            Err((msg, true)) if !safe => match self.start(id, true).await {
+                Ok(v) => {
+                    self.safe_mode.store(true, Ordering::Relaxed);
+                    Ok(v)
+                }
+                Err((m2, _)) => Err(if m2.is_empty() { msg } else { m2 }),
+            },
+            Err((m, _)) => Err(m),
+        }
+    }
+
+    async fn start(&self, id: &str, safe: bool) -> Result<(u16, String), (String, bool)> {
         {
             let mut g = self.server.lock().unwrap();
             if let Some(s) = g.as_mut() {
@@ -312,16 +332,16 @@ impl Ai {
             }
         }
         self.stop();
-        let m = model(id).ok_or("Modelo desconocido")?;
+        let m = model(id).ok_or(("Modelo desconocido".to_string(), false))?;
         if !self.installed(m) {
-            return Err("El modelo no está descargado".into());
+            return Err(("El modelo no está descargado".into(), false));
         }
         if !self.server_bin.exists() {
-            return Err("Falta el motor de IA en esta instalación".into());
+            return Err(("Falta el motor de IA en esta instalación".into(), false));
         }
-        let port = free_port()?;
+        let port = free_port().map_err(|e| (e, false))?;
         let key: String = (0..32).map(|_| format!("{:x}", rand::random::<u8>() % 16)).collect();
-        let threads = cores().to_string();
+        let threads = if safe { cores().min(4) } else { cores() }.to_string();
         let mut cmd = Command::new(&self.server_bin);
         cmd.arg("-m")
             .arg(self.path_of(m))
@@ -330,8 +350,12 @@ impl Ai {
             .args(["-c", &m.ctx.to_string(), "-t", &threads, "-ngl", "0"])
             .args(["--no-webui", "--jinja", "--reasoning", "off"])
             .args(["--parallel", "1"])
+            .args(if safe { &["--fit", "off", "--load-mode", "none", "--no-repack", "--no-warmup"][..] } else { &[][..] })
             .stdin(Stdio::null());
         // The engine's own messages go to a log file, to explain any failure.
+        if safe {
+            let _ = std::fs::rename(self.models_dir.join("engine.log"), self.models_dir.join("engine-first-try.log"));
+        }
         match std::fs::File::create(self.models_dir.join("engine.log")) {
             Ok(f) => {
                 let f2 = f.try_clone().ok();
@@ -350,10 +374,10 @@ impl Ai {
             use std::os::windows::process::CommandExt;
             cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
-        let child = cmd.spawn().map_err(|e| format!("No se pudo iniciar la IA: {e}"))?;
+        let child = cmd.spawn().map_err(|e| (format!("No se pudo iniciar la IA: {e}"), false))?;
         let _ = std::fs::write(self.pid_file(), child.id().to_string());
         *self.server.lock().unwrap() = Some(Server { child, port, key: key.clone(), model: id.to_string() });
-        let client = reqwest::Client::builder().no_proxy().build().map_err(|e| e.to_string())?;
+        let client = reqwest::Client::builder().no_proxy().build().map_err(|e| (e.to_string(), false))?;
         let t0 = Instant::now();
         loop {
             tokio::time::sleep(Duration::from_millis(300)).await;
@@ -361,11 +385,19 @@ impl Ai {
                 let mut g = self.server.lock().unwrap();
                 match g.as_mut().map(|s| s.child.try_wait()) {
                     Some(Ok(None)) => {}
-                    _ => {
+                    other => {
+                        let code = match other {
+                            Some(Ok(Some(st))) => st.code().map(|c| format!(" (código 0x{:08X})", c as u32)).unwrap_or_default(),
+                            _ => String::new(),
+                        };
                         g.take();
-                        return Err(format!(
-                            "La IA se cerró al arrancar. Puede que falte memoria: prueba el modelo ligero.{}",
-                            self.log_tail()
+                        let _ = std::fs::OpenOptions::new()
+                            .append(true)
+                            .open(self.models_dir.join("engine.log"))
+                            .and_then(|mut f| std::io::Write::write_all(&mut f, format!("\n[kerno] el motor se cerró{code}{}\n", if safe { " en modo seguro" } else { "" }).as_bytes()));
+                        return Err((
+                            format!("La IA se cerró al arrancar{code}. Puede que falte memoria: prueba el modelo ligero.{}", self.log_tail()),
+                            true,
                         ));
                     }
                 }
@@ -383,7 +415,7 @@ impl Ai {
             }
             if t0.elapsed() > Duration::from_secs(180) {
                 self.stop();
-                return Err(format!("La IA tardó demasiado en arrancar.{}", self.log_tail()));
+                return Err((format!("La IA tardó demasiado en arrancar.{}", self.log_tail()), false));
             }
         }
     }
