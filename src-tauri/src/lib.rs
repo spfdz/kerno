@@ -244,10 +244,30 @@ async fn ai_chat(
     temperature: Option<f32>,
     json: Option<bool>,
     schema: Option<Value>,
+    think: Option<bool>,
 ) -> Result<String, String> {
     let a = app.state::<App>().ai.clone();
-    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false), schema)
+    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false), schema, think.unwrap_or(false))
         .await
+}
+
+#[tauri::command]
+fn voice_status(st: S) -> Value {
+    st.ai.voice_status()
+}
+
+#[tauri::command]
+async fn voice_transcribe(app: AppHandle, wav: String, lang: Option<String>) -> Result<String, String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(wav.as_bytes()).map_err(|e| e.to_string())?;
+    let a = app.state::<App>().ai.clone();
+    a.transcribe(bytes, lang.unwrap_or_else(|| "auto".into())).await
+}
+
+#[tauri::command]
+fn ai_warm(app: AppHandle, model: String) {
+    let a = app.state::<App>().ai.clone();
+    tauri::async_runtime::spawn(async move { a.warm(&model).await });
 }
 
 // ---------- sync ----------
@@ -305,6 +325,17 @@ fn sync_reply(st: S, rid: String, data: Value) {
     st.sync.reply(&rid, data)
 }
 
+fn whisper_cli(app: &AppHandle) -> PathBuf {
+    let exe = if cfg!(windows) { "whisper-cli.exe" } else { "whisper-cli" };
+    if let Ok(p) = std::env::var("KERNO_WHISPER") {
+        return PathBuf::from(p);
+    }
+    app.path()
+        .resource_dir()
+        .map(|d| d.join("resources").join("whisper").join(exe))
+        .unwrap_or_else(|_| PathBuf::from(exe))
+}
+
 fn llama_server(app: &AppHandle) -> PathBuf {
     let exe = if cfg!(windows) { "llama-server.exe" } else { "llama-server" };
     if let Ok(p) = std::env::var("KERNO_LLAMA_SERVER") {
@@ -360,6 +391,7 @@ pub fn run() {
                         .or_else(|_| app.path().app_local_data_dir().map(|d| d.join("models")))
                         .unwrap_or_else(|_| data_dir.join("models")),
                     llama_server(&handle),
+                    whisper_cli(&handle),
                 ),
                 sync,
                 data_dir,
@@ -389,6 +421,9 @@ pub fn run() {
             ai_cancel,
             ai_delete,
             ai_unload,
+            ai_warm,
+            voice_status,
+            voice_transcribe,
             ai_pending,
             ai_pending_clear,
             ai_stop,

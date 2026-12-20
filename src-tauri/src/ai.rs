@@ -23,6 +23,8 @@ pub struct Model {
     pub bytes: u64,
     pub min_ram_gb: u64,
     pub ctx: u32,
+    /// Older files of the same model that still count as installed.
+    pub alt: &'static [&'static str],
 }
 
 pub const MODELS: [Model; 2] = [
@@ -34,22 +36,68 @@ pub const MODELS: [Model; 2] = [
         bytes: 1_110_000_000,
         min_ram_gb: 4,
         ctx: 8192,
+        alt: &[],
     },
     Model {
         id: "avanzado",
         name: "Qwen3 4B Instruct",
-        file: "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
-        url: "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
-        bytes: 2_500_000_000,
+        // IQ4_XS: almost the same quality as Q4_K_M, 230 MB smaller.
+        file: "Qwen3-4B-Instruct-2507-IQ4_XS.gguf",
+        url: "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-IQ4_XS.gguf",
+        bytes: 2_270_000_000,
         min_ram_gb: 8,
         ctx: 8192,
+        alt: &["Qwen3-4B-Instruct-2507-Q4_K_M.gguf"],
     },
 ];
 
-const IDLE: Duration = Duration::from_secs(300);
+/// A graphics card the engine can use, as the engine itself reports it.
+#[derive(Clone, Serialize)]
+pub struct Gpu {
+    pub name: String,
+    pub vram_mb: u64,
+}
+
+/// Parses the output of `llama-server --list-devices`.
+pub fn parse_devices(out: &str) -> Option<Gpu> {
+    let mut best: Option<Gpu> = None;
+    for l in out.lines() {
+        let l = l.trim();
+        let Some((_, rest)) = l.split_once(": ") else { continue };
+        let Some(open) = rest.rfind(" (") else { continue };
+        let name = rest[..open].trim().to_string();
+        let total: u64 = rest[open + 2..].split(" MiB").next().and_then(|n| n.trim().parse().ok()).unwrap_or(0);
+        let low = name.to_lowercase();
+        // software renderers and small integrated Intel graphics are slower than the processor
+        let weak = low.contains("llvmpipe") || low.contains("basic render") || low.contains("swiftshader")
+            || low.contains("uhd graphics") || low.contains("hd graphics") || (low.contains("iris") && !low.contains("max"));
+        if weak || total < 2000 {
+            continue;
+        }
+        if best.as_ref().map(|b| total > b.vram_mb).unwrap_or(true) {
+            best = Some(Gpu { name, vram_mb: total });
+        }
+    }
+    best
+}
+
+const IDLE: Duration = Duration::from_secs(900);
+
+/// The voice model (Whisper base, all languages, 60 MB). Downloaded only
+/// the first time someone transcribes a voice note.
+pub const VOICE: Model = Model {
+    id: "voz",
+    name: "Whisper base",
+    file: "ggml-base-q5_1.bin",
+    url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin",
+    bytes: 59_700_000,
+    min_ram_gb: 2,
+    ctx: 0,
+    alt: &[],
+};
 
 pub fn model(id: &str) -> Option<&'static Model> {
-    MODELS.iter().find(|m| m.id == id)
+    MODELS.iter().chain(std::iter::once(&VOICE)).find(|m| m.id == id)
 }
 
 struct Server {
@@ -62,13 +110,15 @@ struct Server {
 pub struct Ai {
     pub models_dir: PathBuf,
     pub server_bin: PathBuf,
+    pub whisper_bin: PathBuf,
     server: Mutex<Option<Server>>,
     last_used: Mutex<Instant>,
     downloading: Mutex<Option<String>>,
     cancel_dl: AtomicBool,
     stops: Mutex<HashSet<String>>,
     start_lock: tokio::sync::Mutex<()>,
-    safe_mode: AtomicBool,
+    level: std::sync::atomic::AtomicU8,
+    gpu: std::sync::OnceLock<Option<Gpu>>,
 }
 
 #[derive(Serialize)]
@@ -84,6 +134,7 @@ pub struct ModelInfo {
 #[derive(Serialize)]
 pub struct Status {
     ram_gb: u64,
+    gpu: Option<Gpu>,
     cores: usize,
     models: Vec<ModelInfo>,
     running: Option<String>,
@@ -106,7 +157,7 @@ fn cores() -> usize {
 }
 
 /// The best model this computer can run comfortably.
-pub fn recommended(ram: u64) -> &'static str {
+pub fn recommended(ram: u64, _vram_mb: u64) -> &'static str {
     if ram >= 8 {
         "avanzado"
     } else {
@@ -115,20 +166,30 @@ pub fn recommended(ram: u64) -> &'static str {
 }
 
 impl Ai {
-    pub fn new(models_dir: PathBuf, server_bin: PathBuf) -> Arc<Self> {
+    pub fn new(models_dir: PathBuf, server_bin: PathBuf, whisper_bin: PathBuf) -> Arc<Self> {
         let _ = std::fs::create_dir_all(&models_dir);
         let ai = Arc::new(Ai {
             models_dir,
             server_bin,
+            whisper_bin,
             server: Mutex::new(None),
             last_used: Mutex::new(Instant::now()),
             downloading: Mutex::new(None),
             cancel_dl: AtomicBool::new(false),
             stops: Mutex::new(HashSet::new()),
             start_lock: tokio::sync::Mutex::new(()),
-            safe_mode: AtomicBool::new(false),
+            level: std::sync::atomic::AtomicU8::new(0),
+            gpu: std::sync::OnceLock::new(),
         });
         ai.reap_orphan();
+        {
+            let w = Arc::downgrade(&ai);
+            std::thread::spawn(move || {
+                if let Some(ai) = w.upgrade() {
+                    let _ = ai.gpu();
+                }
+            });
+        }
         // Frees the memory when the AI has not been used for a while.
         let w = Arc::downgrade(&ai);
         std::thread::spawn(move || loop {
@@ -143,7 +204,16 @@ impl Ai {
     }
 
     pub fn path_of(&self, m: &Model) -> PathBuf {
-        self.models_dir.join(m.file)
+        let main = self.models_dir.join(m.file);
+        if !main.exists() {
+            for a in m.alt {
+                let p = self.models_dir.join(a);
+                if is_gguf(&p) {
+                    return p;
+                }
+            }
+        }
+        main
     }
 
     pub fn installed(&self, m: &Model) -> bool {
@@ -152,9 +222,12 @@ impl Ai {
 
     pub fn status(&self) -> Status {
         let ram = ram_gb();
-        let rec = recommended(ram);
+        // never wait for the graphics check here: it runs in the background at start
+        let gpu = self.gpu.get().cloned().flatten();
+        let rec = recommended(ram, gpu.as_ref().map(|g| g.vram_mb).unwrap_or(0));
         Status {
             ram_gb: ram,
+            gpu,
             cores: cores(),
             models: MODELS
                 .iter()
@@ -171,6 +244,118 @@ impl Ai {
             downloading: self.downloading.lock().unwrap().clone(),
             engine: self.server_bin.exists(),
         }
+    }
+
+    /// The graphics card the engine would use, asked once per session.
+    pub fn gpu(&self) -> Option<Gpu> {
+        self.gpu
+            .get_or_init(|| {
+                if !self.server_bin.exists() {
+                    return None;
+                }
+                let out_path = self.models_dir.join("devices.txt");
+                let f = std::fs::File::create(&out_path).ok()?;
+                let f2 = f.try_clone().ok()?;
+                let mut cmd = Command::new(&self.server_bin);
+                cmd.arg("--list-devices").stdin(Stdio::null()).stdout(Stdio::from(f)).stderr(Stdio::from(f2));
+                if let Some(dir) = self.server_bin.parent() {
+                    cmd.current_dir(dir);
+                }
+                #[cfg(windows)]
+                {
+                    use std::os::windows::process::CommandExt;
+                    cmd.creation_flags(0x0800_0000);
+                }
+                // a broken graphics driver must never block Kerno: give it a few seconds
+                let mut child = cmd.spawn().ok()?;
+                let t0 = Instant::now();
+                loop {
+                    match child.try_wait() {
+                        Ok(Some(_)) => break,
+                        Ok(None) if t0.elapsed() < Duration::from_secs(8) => std::thread::sleep(Duration::from_millis(50)),
+                        _ => {
+                            let _ = child.kill();
+                            let _ = child.wait();
+                            return None;
+                        }
+                    }
+                }
+                parse_devices(&std::fs::read_to_string(&out_path).unwrap_or_default())
+            })
+            .clone()
+    }
+
+    pub fn voice_status(&self) -> Value {
+        json!({
+            "engine": self.whisper_bin.exists(),
+            "model": self.installed(&VOICE),
+            "bytes": VOICE.bytes,
+            "downloading": self.downloading.lock().unwrap().as_deref() == Some(VOICE.id),
+        })
+    }
+
+    /// Turns a 16 kHz mono WAV recording into text with Whisper, on this
+    /// computer. `lang` is a two-letter code or "auto".
+    pub async fn transcribe(&self, wav: Vec<u8>, lang: String) -> Result<String, String> {
+        if !self.whisper_bin.exists() {
+            return Err("Falta el motor de voz en esta instalación".into());
+        }
+        if !self.installed(&VOICE) {
+            return Err("voice-model".into());
+        }
+        let dir = self.models_dir.clone();
+        let bin = self.whisper_bin.clone();
+        let model = self.path_of(&VOICE);
+        let threads = cores().to_string();
+        let lang = if lang.len() == 2 && lang.chars().all(|c| c.is_ascii_lowercase()) { lang } else { "auto".into() };
+        tokio::task::spawn_blocking(move || {
+            let wav_path = dir.join("voice-tmp.wav");
+            let out_base = dir.join("voice-tmp");
+            let txt = dir.join("voice-tmp.txt");
+            let _ = std::fs::remove_file(&txt);
+            std::fs::write(&wav_path, &wav).map_err(|e| e.to_string())?;
+            let secs = (wav.len() as u64 / 32_000).max(1);
+            let mut cmd = Command::new(&bin);
+            cmd.arg("-m").arg(&model).arg("-f").arg(&wav_path)
+                .args(["-l", &lang, "-t", &threads, "-nt", "-np", "-otxt", "-of"])
+                .arg(&out_base)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null());
+            if let Some(d) = bin.parent() {
+                cmd.current_dir(d);
+            }
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
+            let mut child = cmd.spawn().map_err(|e| format!("No se pudo iniciar el motor de voz: {e}"))?;
+            // generous limit: about four times the length of the recording
+            let limit = Duration::from_secs(60 + secs * 4);
+            let t0 = Instant::now();
+            let status = loop {
+                match child.try_wait() {
+                    Ok(Some(st)) => break st,
+                    Ok(None) if t0.elapsed() < limit => std::thread::sleep(Duration::from_millis(100)),
+                    _ => {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        let _ = std::fs::remove_file(&wav_path);
+                        return Err("La transcripción tardó demasiado".to_string());
+                    }
+                }
+            };
+            let _ = std::fs::remove_file(&wav_path);
+            let text = std::fs::read_to_string(&txt).unwrap_or_default();
+            let _ = std::fs::remove_file(&txt);
+            if !status.success() && text.trim().is_empty() {
+                return Err("No se pudo transcribir el audio".to_string());
+            }
+            Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" "))
+        })
+        .await
+        .map_err(|e| e.to_string())?
     }
 
     pub fn stop(&self) {
@@ -215,7 +400,10 @@ impl Ai {
         if self.server.lock().unwrap().as_ref().map(|s| s.model == id).unwrap_or(false) {
             self.stop();
         }
-        for p in [self.path_of(m), self.path_of(m).with_extension("part")] {
+        let main = self.models_dir.join(m.file);
+        let mut files = vec![main.with_extension("part"), main];
+        files.extend(m.alt.iter().map(|a| self.models_dir.join(a)));
+        for p in files {
             if p.exists() {
                 std::fs::remove_file(p).map_err(|e| e.to_string())?;
             }
@@ -248,7 +436,7 @@ impl Ai {
     }
 
     async fn download_inner(&self, app: &AppHandle, m: &Model) -> Result<(), String> {
-        let part = self.path_of(m).with_extension("part");
+        let part = self.models_dir.join(m.file).with_extension("part");
         let have = std::fs::metadata(&part).map(|x| x.len()).unwrap_or(0);
         let client = reqwest::Client::builder()
             .user_agent(concat!("Kerno/", env!("CARGO_PKG_VERSION")))
@@ -296,7 +484,7 @@ impl Ai {
         if !is_gguf(&part) || done < total.saturating_sub(1024) {
             return Err("La descarga no se completó. Vuelve a intentarlo.".into());
         }
-        std::fs::rename(&part, self.path_of(m)).map_err(|e| e.to_string())?;
+        std::fs::rename(&part, self.models_dir.join(m.file)).map_err(|e| e.to_string())?;
         let _ = app.emit("ai-progress", json!({"id": m.id, "done": total, "total": total, "finished": true}));
         Ok(())
     }
@@ -307,21 +495,37 @@ impl Ai {
     /// threads), and keeps using that mode for the rest of the session.
     async fn ensure(&self, id: &str) -> Result<(u16, String), String> {
         let _guard = self.start_lock.lock().await;
-        let safe = self.safe_mode.load(Ordering::Relaxed);
-        match self.start(id, safe).await {
-            Ok(v) => Ok(v),
-            Err((msg, true)) if !safe => match self.start(id, true).await {
+        // Processor levels: 2 everything (8-bit conversation memory, all
+        // threads for reading the prompt, prompt reuse and n-gram speculative
+        // decoding, which speeds up edits that copy most of the text); 3 the
+        // same with normal memory; 4 without speculative decoding; 5 plain
+        // options, for engines that do not know those flags; 6 safe mode.
+        // Levels 0-1 use the graphics card (if there is a usable one);
+        // levels 2-6 are the processor-only ones described below.
+        let has_gpu = self.gpu().is_some();
+        let first = self.level.load(Ordering::Relaxed).max(if has_gpu { 0 } else { 2 });
+        let mut last = String::new();
+        for level in first..7 {
+            match self.start(id, level).await {
                 Ok(v) => {
-                    self.safe_mode.store(true, Ordering::Relaxed);
-                    Ok(v)
+                    self.level.store(level, Ordering::Relaxed);
+                    return Ok(v);
                 }
-                Err((m2, _)) => Err(if m2.is_empty() { msg } else { m2 }),
-            },
-            Err((m, _)) => Err(m),
+                Err((m, true)) => last = m,
+                Err((m, false)) => return Err(m),
+            }
         }
+        Err(last)
     }
 
-    async fn start(&self, id: &str, safe: bool) -> Result<(u16, String), (String, bool)> {
+    /// Starts the engine in the background, so the first request does not
+    /// wait for the model to load.
+    pub async fn warm(&self, id: &str) {
+        let _ = self.ensure(id).await;
+        *self.last_used.lock().unwrap() = Instant::now();
+    }
+
+    async fn start(&self, id: &str, level: u8) -> Result<(u16, String), (String, bool)> {
         {
             let mut g = self.server.lock().unwrap();
             if let Some(s) = g.as_mut() {
@@ -341,19 +545,25 @@ impl Ai {
         }
         let port = free_port().map_err(|e| (e, false))?;
         let key: String = (0..32).map(|_| format!("{:x}", rand::random::<u8>() % 16)).collect();
+        let safe = level >= 6;
         let threads = if safe { cores().min(4) } else { cores() }.to_string();
+        let logical = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).max(cores()).to_string();
         let mut cmd = Command::new(&self.server_bin);
         cmd.arg("-m")
             .arg(self.path_of(m))
             .args(["--host", "127.0.0.1", "--port", &port.to_string()])
             .args(["--api-key", &key])
-            .args(["-c", &m.ctx.to_string(), "-t", &threads, "-ngl", "0"])
+            .args(["-c", &m.ctx.to_string(), "-t", &threads, "-ngl", match level { 0 => "auto", 1 => "99", _ => "0" }])
             .args(["--no-webui", "--jinja", "--reasoning", "off"])
             .args(["--parallel", "1"])
             .args(if safe { &["--fit", "off", "--load-mode", "none", "--no-repack", "--no-warmup"][..] } else { &[][..] })
+            .args(match level { 0 | 2 | 3 => vec!["-tb", logical.as_str(), "--cache-reuse", "256", "--spec-type", "ngram-simple"], 1 | 4 => vec!["-tb", logical.as_str(), "--cache-reuse", "256"], _ => vec![] })
+            // On the processor, the conversation memory is kept in 8 bits: half
+            // the RAM (about 600 MB less with the 4B model) for the same answers.
+            .args(if level == 2 { vec!["-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0"] } else { vec![] })
             .stdin(Stdio::null());
         // The engine's own messages go to a log file, to explain any failure.
-        if safe {
+        if level > 0 {
             let _ = std::fs::rename(self.models_dir.join("engine.log"), self.models_dir.join("engine-first-try.log"));
         }
         match std::fs::File::create(self.models_dir.join("engine.log")) {
@@ -438,6 +648,7 @@ impl Ai {
 
     /// Runs one chat request, streaming the text as `ai-token` events
     /// { req, t } and returning the whole answer.
+    #[allow(clippy::too_many_arguments)]
     pub async fn chat(
         &self,
         app: &AppHandle,
@@ -448,6 +659,45 @@ impl Ai {
         temperature: f32,
         json_mode: bool,
         schema: Option<Value>,
+        think: bool,
+    ) -> Result<String, String> {
+        match self.chat_once(app, id, req, messages.clone(), max_tokens, temperature, json_mode, schema.clone(), think).await {
+            Err(e) if self.engine_died() && !self.stops.lock().unwrap().contains(req) => {
+                // The engine fell over in the middle of an answer (usually a
+                // graphics driver): continue on the processor and try again.
+                let lv = self.level.load(Ordering::Relaxed);
+                self.level.store(if lv < 2 { 2 } else { (lv + 1).min(6) }, Ordering::Relaxed);
+                let _ = e;
+                self.chat_once(app, id, req, messages, max_tokens, temperature, json_mode, schema, think).await
+            }
+            r => r,
+        }
+    }
+
+    fn engine_died(&self) -> bool {
+        let mut g = self.server.lock().unwrap();
+        let dead = match g.as_mut() {
+            Some(s) => !matches!(s.child.try_wait(), Ok(None)),
+            None => false,
+        };
+        if dead {
+            g.take();
+        }
+        dead
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn chat_once(
+        &self,
+        app: &AppHandle,
+        id: &str,
+        req: &str,
+        messages: Value,
+        max_tokens: u32,
+        temperature: f32,
+        json_mode: bool,
+        schema: Option<Value>,
+        think: bool,
     ) -> Result<String, String> {
         let (port, key) = self.ensure(id).await?;
         self.stops.lock().unwrap().remove(req);
@@ -455,11 +705,12 @@ impl Ai {
         let mut body = json!({
             "messages": messages,
             "stream": true,
-            "max_tokens": max_tokens.clamp(16, 4096),
+            "max_tokens": (max_tokens + if think { 1500 } else { 0 }).clamp(16, 6000),
             "temperature": temperature,
             "top_p": 0.8,
             "top_k": 20,
-            "chat_template_kwargs": {"enable_thinking": false},
+            "chat_template_kwargs": {"enable_thinking": think},
+            "cache_prompt": true,
         });
         if json_mode {
             // a schema constrains decoding, so even a small model returns valid JSON
@@ -468,7 +719,6 @@ impl Ai {
                 _ => body["response_format"] = json!({"type": "json_object"}),
             }
         }
-        body["repeat_penalty"] = json!(1.05);
         let resp = reqwest::Client::builder()
             .no_proxy()
             .build()
@@ -527,11 +777,13 @@ pub fn strip_think(s: &str) -> String {
     s.trim().to_string()
 }
 
+/// A model file is complete when it starts with its format's signature:
+/// GGUF for the language models, "lmgg" for Whisper.
 fn is_gguf(p: &Path) -> bool {
     use std::io::Read;
     let Ok(mut f) = std::fs::File::open(p) else { return false };
     let mut magic = [0u8; 4];
-    f.read_exact(&mut magic).is_ok() && &magic == b"GGUF"
+    f.read_exact(&mut magic).is_ok() && (&magic == b"GGUF" || &magic == b"lmgg")
 }
 
 fn free_port() -> Result<u16, String> {
@@ -551,9 +803,20 @@ mod tests {
 
     #[test]
     fn recommendation_follows_ram() {
-        assert_eq!(recommended(4), "ligero");
-        assert_eq!(recommended(6), "ligero");
-        assert_eq!(recommended(8), "avanzado");
-        assert_eq!(recommended(32), "avanzado");
+        assert_eq!(recommended(4, 0), "ligero");
+        assert_eq!(recommended(6, 0), "ligero");
+        assert_eq!(recommended(8, 0), "avanzado");
+        assert_eq!(recommended(32, 0), "avanzado");
+        assert_eq!(recommended(16, 8192), "avanzado");
+    }
+
+    #[test]
+    fn devices() {
+        let out = "ggml_vulkan: Found 2 Vulkan devices:\nAvailable devices:\n  Vulkan0: Intel(R) UHD Graphics 770 (16000 MiB, 15000 MiB free)\n  Vulkan1: NVIDIA GeForce RTX 3060 (12288 MiB, 11455 MiB free)\n";
+        let g = parse_devices(out).unwrap();
+        assert_eq!(g.name, "NVIDIA GeForce RTX 3060");
+        assert_eq!(g.vram_mb, 12288);
+        assert!(parse_devices("Available devices:\n  (none)\n").is_none());
+        assert!(parse_devices("Available devices:\n  Vulkan0: llvmpipe (LLVM 15) (8000 MiB, 8000 MiB free)\n").is_none());
     }
 }

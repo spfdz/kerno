@@ -93,7 +93,7 @@ jobs:
           Write-Host "Releases found: $($all.Count)"
           $idx = @(0, 1, 2, 8, 20, 40, 70, 110, 160, 220, 300) | Where-Object { $_ -lt $all.Count }
           $tags = $idx | ForEach-Object { $all[$_] }
-          $tried = 0; $chosen = $null
+          $tried = 0; $chosen = $null; $chosenTag = $null
           foreach ($tag in $tags) {
             $zipDir = Join-Path $env:RUNNER_TEMP "zip-$tag"
             New-Item -ItemType Directory -Force $zipDir | Out-Null
@@ -107,15 +107,30 @@ jobs:
             if (-not $exe) { continue }
             $bin = $exe.DirectoryName
             Write-Host "=== Testing llama.cpp $tag"
-            if (Test-Engine $bin @()) { $chosen = $bin; Write-Host "OK: $tag"; break }
+            if (Test-Engine $bin @()) { $chosen = $bin; $chosenTag = $tag; Write-Host "OK: $tag"; break }
             Write-Host "--- $tag failed, trying safe mode"
-            if (Test-Engine $bin @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup')) { $chosen = $bin; Write-Host "OK in safe mode: $tag"; break }
+            if (Test-Engine $bin @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup')) { $chosen = $bin; $chosenTag = $tag; Write-Host "OK in safe mode: $tag"; break }
           }
           if (-not $chosen) { throw "No llama.cpp release starts correctly on Windows" }
           $out = 'src-tauri/resources/llama'
           Copy-Item "$chosen/llama-server.exe" $out/
           Copy-Item "$chosen/*.dll" $out/
+          # Only the server is shipped: the other llama.cpp tools are not needed.
+          Get-ChildItem $out -Filter 'llama-*-impl.dll' | Where-Object { $_.Name -ne 'llama-server-impl.dll' } | Remove-Item
+          Remove-Item "$out/ggml-rpc.dll" -ErrorAction SilentlyContinue
           Get-ChildItem $chosen -Filter 'LICENSE*' | ForEach-Object { Copy-Item $_.FullName "$out/LICENSE-llama.cpp.txt" }
+          # The graphics card backend (Vulkan: NVIDIA, AMD and Intel cards) from
+          # the same release. Kerno uses it when the PC has a usable card and
+          # falls back to the processor otherwise.
+          $vkDir = Join-Path $env:RUNNER_TEMP "vk-$chosenTag"
+          New-Item -ItemType Directory -Force $vkDir | Out-Null
+          gh release download $chosenTag -R ggml-org/llama.cpp -p '*bin-win-vulkan-x64.zip' -D $vkDir --clobber 2>$null
+          $vkZip = Get-ChildItem $vkDir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($vkZip) {
+            Expand-Archive $vkZip.FullName -DestinationPath "$vkDir/x" -Force
+            $vk = Get-ChildItem "$vkDir/x" -Recurse -Filter 'ggml-vulkan*.dll' | Select-Object -First 1
+            if ($vk) { Copy-Item $vk.FullName $out/; Write-Host "Graphics card backend added: $($vk.Name)" } else { Write-Warning "No Vulkan backend in the release" }
+          } else { Write-Warning "No Vulkan build for $chosenTag" }
           # The Visual C++ runtime, next to the engine, so it also runs on PCs
           # that do not have it installed.
           foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
@@ -124,9 +139,59 @@ jobs:
           Get-ChildItem $out | Format-Table Name, Length
           # Final check: the exact files that go into the installer.
           if (-not (Test-Engine (Resolve-Path $out).Path @())) {
+            Write-Warning "The engine with the graphics card backend did not start; shipping it without"
+            Remove-Item "$out/ggml-vulkan*.dll" -ErrorAction SilentlyContinue
+          }
+          if (-not (Test-Engine (Resolve-Path $out).Path @())) {
             if (-not (Test-Engine (Resolve-Path $out).Path @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup'))) { throw "The packaged AI engine does not start" }
           }
           Write-Host "AI engine ready"
+
+      # The voice engine (whisper.cpp, MIT licence) for transcribing voice
+      # notes on the computer. Its 60 MB model is downloaded by Kerno only
+      # when someone transcribes for the first time. Each candidate release
+      # is tested on a real recording; if none works, Kerno ships without it.
+      - name: Get and test the voice engine
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $model = "$env:RUNNER_TEMP\whisper-tiny.bin"
+          $wav = "$env:RUNNER_TEMP\jfk.wav"
+          try {
+            Invoke-WebRequest -Uri https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin -OutFile $model -TimeoutSec 300
+            Invoke-WebRequest -Uri https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav -OutFile $wav -TimeoutSec 120
+          } catch { Write-Warning "Could not download the voice test files: $_"; exit 0 }
+          $tags = @(gh release list -R ggml-org/whisper.cpp -L 15 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          $chosen = $null
+          foreach ($tag in ($tags | Select-Object -First 6)) {
+            $zipDir = Join-Path $env:RUNNER_TEMP "wz-$tag"
+            New-Item -ItemType Directory -Force $zipDir | Out-Null
+            gh release download $tag -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D $zipDir --clobber 2>$null
+            $zip = Get-ChildItem $zipDir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $zip) { continue }
+            $dir = Join-Path $env:RUNNER_TEMP "w-$tag"
+            Expand-Archive $zip.FullName -DestinationPath $dir -Force
+            $exe = Get-ChildItem $dir -Recurse -Filter whisper-cli.exe | Select-Object -First 1
+            if (-not $exe) { continue }
+            $bin = $exe.DirectoryName
+            foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+              if (-not (Test-Path "$bin/$dll")) { Copy-Item "$env:WINDIR\System32\$dll" $bin/ -ErrorAction SilentlyContinue }
+            }
+            $out = Join-Path $env:RUNNER_TEMP "wout-$tag"
+            Write-Host "=== Testing whisper.cpp $tag"
+            $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $bin -ArgumentList @('-m', $model, '-f', $wav, '-l', 'auto', '-t', '2', '-nt', '-np', '-otxt', '-of', $out) -PassThru -NoNewWindow -Wait
+            $txt = if (Test-Path "$out.txt") { Get-Content "$out.txt" -Raw } else { '' }
+            Write-Host "Exit code: $($p.ExitCode) Text: $txt"
+            if ($txt -match 'country') { $chosen = $bin; Write-Host "OK: $tag"; break }
+          }
+          if (-not $chosen) { Write-Warning "No whisper.cpp release works; shipping without voice transcription"; exit 0 }
+          $dest = 'src-tauri/resources/whisper'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item "$chosen/whisper-cli.exe" $dest/
+          Get-ChildItem $chosen -Filter *.dll | Where-Object { $_.Name -ne 'SDL2.dll' } | ForEach-Object { Copy-Item $_.FullName $dest/ }
+          Get-ChildItem $dest | Format-Table Name, Length
 
       - name: Read version
         id: ver
