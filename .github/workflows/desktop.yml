@@ -22,10 +22,6 @@ concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # llama.cpp release used for the local AI engine (MIT licence).
-  LLAMA_TAG: v1.2.0
-
 jobs:
   windows:
     name: Windows installer
@@ -57,89 +53,80 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked
 
-      # The AI engine: llama.cpp's server, CPU only, with one backend per CPU
-      # generation (old Celerons without AVX2 included) picked at run time.
-      # Built with the static MSVC runtime and no OpenMP, so it needs no
-      # Visual C++ redistributable.
-      - name: Cache AI engine
-        id: llama-cache
-        uses: actions/cache@v4
-        with:
-          path: llama-bin
-          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-clang-ninja-v3
-
-      - name: Build AI engine
-        if: steps.llama-cache.outputs.cache-hit != 'true'
+      # The AI engine: llama.cpp's server, CPU only, from llama.cpp's own
+      # Windows releases (one backend per CPU generation, picked at run time).
+      # Every candidate is tested by loading a small model with the same
+      # options Kerno uses; the newest one that starts is shipped, so an
+      # engine that crashes while loading never reaches a release.
+      - name: Get and test the AI engine
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 --branch $env:LLAMA_TAG https://github.com/ggml-org/llama.cpp.git llama
-          if ($LASTEXITCODE -ne 0) { throw "Could not download llama.cpp $env:LLAMA_TAG" }
-          # Same recipe as llama.cpp's own Windows CPU releases: Clang + Ninja
-          # inside the Visual Studio environment (the CPU backends built by
-          # MSVC can crash while loading a model). Static runtime and no
-          # OpenMP, so it needs no Visual C++ redistributable.
-          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) { choco install ninja -y --no-progress }
-          # Visual Studio's C++ library needs Clang 22 or newer; the runner may
-          # come with an older LLVM, so install the version llama.cpp uses.
-          $clangOk = $false
-          if (Test-Path "C:\Program Files\LLVM\bin\clang.exe") {
-            $v = & "C:\Program Files\LLVM\bin\clang.exe" --version | Select-Object -First 1
-            if ($v -match 'version (\d+)\.' -and [int]$matches[1] -ge 22) { $clangOk = $true }
+          $ErrorActionPreference = 'Stop'
+          $model = "$env:RUNNER_TEMP\tiny.gguf"
+          Invoke-WebRequest -Uri https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories15M-q4_0.gguf -OutFile $model -TimeoutSec 300
+          function Test-Engine([string]$dir, [string[]]$extra) {
+            $log = Join-Path $env:RUNNER_TEMP ("engine-" + [guid]::NewGuid().ToString('N') + ".log")
+            $args0 = @('-m', $model, '--host', '127.0.0.1', '--port', '18555', '-c', '2048', '-t', '2', '-ngl', '0', '--no-webui', '--jinja', '--reasoning', 'off', '--parallel', '1') + $extra
+            $p = Start-Process -FilePath (Join-Path $dir 'llama-server.exe') -WorkingDirectory $dir -ArgumentList $args0 -RedirectStandardError $log -RedirectStandardOutput "$($log).out" -PassThru -NoNewWindow
+            $ok = $false
+            for ($i = 0; $i -lt 90; $i++) {
+              Start-Sleep -Seconds 1
+              if ($p.HasExited) { break }
+              try { if ((Invoke-WebRequest -Uri http://127.0.0.1:18555/health -TimeoutSec 2 -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {}
+            }
+            if ($ok) {
+              try {
+                $body = '{"prompt":"Once upon a time","n_predict":8}'
+                $r = Invoke-WebRequest -Uri http://127.0.0.1:18555/completion -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 60 -UseBasicParsing
+                $ok = $r.StatusCode -eq 200
+              } catch { $ok = $false; Write-Host "Test request failed: $_" }
+            }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Start-Sleep -Seconds 1 }
+            if (-not $ok) { Write-Host "Exit code: $($p.ExitCode)"; Get-Content $log -Tail 15 -ErrorAction SilentlyContinue | Out-Host }
+            return [bool]$ok
           }
-          if (-not $clangOk) { choco install llvm --version=22.1.8 -y --no-progress --allow-downgrade --force }
-          $env:PATH = "C:\Program Files\LLVM\bin;" + $env:PATH
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if (-not $vs) { throw "Visual Studio C++ tools not found" }
-          $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvarsall.bat'
-          cmd /c "`"$vcvars`" x64 >nul && set" | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($matches[1])" -Value $matches[2] } }
-          $env:PATH = "C:\Program Files\LLVM\bin;" + $env:PATH
-          clang --version
-          if ($LASTEXITCODE -ne 0) { throw "clang not found" }
-          cmake -S llama -B llama/build -G "Ninja Multi-Config" `
-            -DCMAKE_TOOLCHAIN_FILE="$PWD/llama/cmake/x64-windows-llvm.cmake" `
-            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
-            -DBUILD_SHARED_LIBS=ON `
-            -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF `
-            -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF `
-            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF
-          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
-          cmake --build llama/build --config Release --target llama-server -j 4
-          if ($LASTEXITCODE -ne 0) { throw "llama-server build failed" }
-          $bin = Get-ChildItem -Recurse llama/build -Filter llama-server.exe | Select-Object -First 1
-          if (-not $bin) { throw "llama-server.exe not found" }
-          $dir = $bin.DirectoryName
-          New-Item -ItemType Directory -Force llama-bin | Out-Null
-          Copy-Item "$dir/llama-server.exe" llama-bin/
-          Copy-Item "$dir/*.dll" llama-bin/
-          Copy-Item llama/LICENSE llama-bin/LICENSE-llama.cpp.txt
-          Get-ChildItem llama-bin | Format-Table Name, Length
-
-      - name: Add AI engine to the app
-        shell: pwsh
-        run: |
-          Copy-Item llama-bin/* src-tauri/resources/llama/
-          & src-tauri/resources/llama/llama-server.exe --version
-
-      # Loads a tiny model with the same options Kerno uses, so an engine
-      # that crashes while loading never reaches a release.
-      - name: Test AI engine with a small model
-        shell: pwsh
-        run: |
-          $m = "$env:RUNNER_TEMP\tiny.gguf"
-          try { Invoke-WebRequest -Uri https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories15M-q4_0.gguf -OutFile $m -TimeoutSec 120 }
-          catch { Write-Warning "Could not download the test model, skipping"; exit 0 }
-          $log = "$env:RUNNER_TEMP\engine.log"
-          $p = Start-Process -FilePath src-tauri/resources/llama/llama-server.exe -WorkingDirectory src-tauri/resources/llama -ArgumentList @('-m', $m, '--host', '127.0.0.1', '--port', '18555', '-c', '2048', '-t', '2', '-ngl', '0', '--no-webui', '--jinja', '--reasoning', 'off', '--parallel', '1') -RedirectStandardError $log -PassThru -NoNewWindow
-          $ok = $false
-          for ($i = 0; $i -lt 60; $i++) {
-            Start-Sleep -Seconds 1
-            if ($p.HasExited) { break }
-            try { if ((Invoke-WebRequest -Uri http://127.0.0.1:18555/health -TimeoutSec 2).StatusCode -eq 200) { $ok = $true; break } } catch {}
+          # The newest releases first, then some older ones spread over the
+          # last months, in case a recent change broke Windows.
+          $all = @(gh release list -R ggml-org/llama.cpp -L 400 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          Write-Host "Releases found: $($all.Count)"
+          $idx = @(0, 1, 2, 8, 20, 40, 70, 110, 160, 220, 300) | Where-Object { $_ -lt $all.Count }
+          $tags = $idx | ForEach-Object { $all[$_] }
+          $tried = 0; $chosen = $null
+          foreach ($tag in $tags) {
+            $zipDir = Join-Path $env:RUNNER_TEMP "zip-$tag"
+            New-Item -ItemType Directory -Force $zipDir | Out-Null
+            gh release download $tag -R ggml-org/llama.cpp -p '*bin-win-cpu-x64.zip' -D $zipDir --clobber 2>$null
+            $zip = Get-ChildItem $zipDir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $zip) { continue }
+            $tried++
+            $dir = Join-Path $env:RUNNER_TEMP "engine-$tag"
+            Expand-Archive $zip.FullName -DestinationPath $dir -Force
+            $exe = Get-ChildItem $dir -Recurse -Filter llama-server.exe | Select-Object -First 1
+            if (-not $exe) { continue }
+            $bin = $exe.DirectoryName
+            Write-Host "=== Testing llama.cpp $tag"
+            if (Test-Engine $bin @()) { $chosen = $bin; Write-Host "OK: $tag"; break }
+            Write-Host "--- $tag failed, trying safe mode"
+            if (Test-Engine $bin @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup')) { $chosen = $bin; Write-Host "OK in safe mode: $tag"; break }
           }
-          Get-Content $log -Tail 25
-          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
-          if (-not $ok) { throw "The AI engine did not start (exit code: $($p.ExitCode))" }
-          Write-Host "AI engine OK"
+          if (-not $chosen) { throw "No llama.cpp release starts correctly on Windows" }
+          $out = 'src-tauri/resources/llama'
+          Copy-Item "$chosen/llama-server.exe" $out/
+          Copy-Item "$chosen/*.dll" $out/
+          Get-ChildItem $chosen -Filter 'LICENSE*' | ForEach-Object { Copy-Item $_.FullName "$out/LICENSE-llama.cpp.txt" }
+          # The Visual C++ runtime, next to the engine, so it also runs on PCs
+          # that do not have it installed.
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+            if (-not (Test-Path "$out/$dll")) { Copy-Item "$env:WINDIR\System32\$dll" $out/ -ErrorAction SilentlyContinue }
+          }
+          Get-ChildItem $out | Format-Table Name, Length
+          # Final check: the exact files that go into the installer.
+          if (-not (Test-Engine (Resolve-Path $out).Path @())) {
+            if (-not (Test-Engine (Resolve-Path $out).Path @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup'))) { throw "The packaged AI engine does not start" }
+          }
+          Write-Host "AI engine ready"
 
       - name: Read version
         id: ver
