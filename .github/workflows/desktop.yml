@@ -66,24 +66,28 @@ jobs:
         uses: actions/cache@v4
         with:
           path: llama-bin
-          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-clang-v2
+          key: llama-${{ env.LLAMA_TAG }}-win-x64-cpu-clang-ninja-v3
 
       - name: Build AI engine
         if: steps.llama-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
-          cmake --version
           git clone --depth 1 --branch $env:LLAMA_TAG https://github.com/ggml-org/llama.cpp.git llama
           if ($LASTEXITCODE -ne 0) { throw "Could not download llama.cpp $env:LLAMA_TAG" }
-          # Built with Clang (like llama.cpp's own Windows releases): the CPU
-          # backends compiled by MSVC can crash while loading a model.
-          # No fixed generator: CMake picks the Visual Studio installed on the runner.
-          $toolset = @('-T', 'ClangCL')
-          cmake -S llama -B llama/probe -A x64 -T ClangCL -DGGML_BACKEND_DL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF | Out-Null
-          if ($LASTEXITCODE -ne 0) { Write-Warning "ClangCL not available, using MSVC"; $toolset = @() }
-          Remove-Item -Recurse -Force llama/probe -ErrorAction SilentlyContinue
-          cmake -S llama -B llama/build -A x64 @toolset `
-            -DCMAKE_BUILD_TYPE=Release `
+          # Same recipe as llama.cpp's own Windows CPU releases: Clang + Ninja
+          # inside the Visual Studio environment (the CPU backends built by
+          # MSVC can crash while loading a model). Static runtime and no
+          # OpenMP, so it needs no Visual C++ redistributable.
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) { choco install ninja -y --no-progress }
+          if (-not (Test-Path "C:\Program Files\LLVM\bin\clang.exe")) { choco install llvm -y --no-progress }
+          $env:PATH = "C:\Program Files\LLVM\bin;" + $env:PATH
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio C++ tools not found" }
+          $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvarsall.bat'
+          cmd /c "`"$vcvars`" x64 >nul && set" | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($matches[1])" -Value $matches[2] } }
+          clang --version
+          cmake -S llama -B llama/build -G "Ninja Multi-Config" `
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/llama/cmake/x64-windows-llvm.cmake" `
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
             -DBUILD_SHARED_LIBS=ON `
             -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF `
