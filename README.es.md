@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-blue" alt="Licencia: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/funciona-sin%20conexi%C3%B3n-success" alt="Funciona sin conexión">
-  <img src="https://img.shields.io/badge/demo%20web-850%20KB-lightgrey" alt="Demo web: unos 850 KB">
+  <img src="https://img.shields.io/badge/demo%20web-950%20KB-lightgrey" alt="Demo web: unos 950 KB">
 </p>
 
 <p align="center">
@@ -50,9 +50,16 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 - Deshacer, historial de versiones, papelera con restauración y buscar y reemplazar.
 
 **Tablas, gráficos y plantillas**
-- Tablas con columnas de texto, número, fecha, estado y casilla. Se ordenan, se filtran y se editan en el sitio.
+- Tablas con columnas de texto, número, dinero, fecha, estado, lista, casilla, estrellas y progreso. Se ordenan, se filtran y se editan en el sitio.
+- Columnas que calculan: suman otra tabla, comparan, sacan una media ponderada o un porcentaje, sin escribir fórmulas.
+- Las fechas de una tabla salen en Hoy y en el calendario, y cualquier fila se puede abrir como una nota.
 - Siete tipos de gráfico que pueden seguir a una tabla y actualizarse solos. Cualquiera se guarda o se copia como imagen.
-- Diez plantillas listas para usar, y las tuyas: convierte cualquier nota en una.
+- Diez plantillas que trabajan por ti: finanzas del mes, proyecto, curso, hábitos, semana, examen, plan de clase, objetivos, lecturas y viaje. Preguntan lo necesario y empiezan el mes o la semana siguiente a partir de la anterior. Las tuyas funcionan igual: convierte cualquier nota en plantilla.
+
+<p align="center">
+  <img src="assets/template-finances-es.png" alt="La plantilla de finanzas del mes: cifras, gastos y presupuesto que se suman solos" width="49%">
+  <img src="assets/template-project-es.png" alt="La plantilla de proyecto: tareas con responsable y fecha, y el avance de cada persona" width="49%">
+</p>
 
 **Estudiar**
 - Tarjetas con `::`, tarjetas en los dos sentidos con `:::`, respuestas de varias líneas y datos ocultos.
@@ -65,7 +72,7 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 **Privado y portátil**
 - Funciona totalmente sin conexión. Bloqueo opcional con contraseña y AES-256-GCM.
 - Copias cifradas, exportación a Markdown, PDF o un `.zip` con todas las notas, e importación desde Obsidian.
-- La demo web es un único archivo HTML de unos 850 KB (unos 300 KB cuando el navegador lo descarga comprimido), con su letra incluida. La app de escritorio está hecha con Tauri y añade lo que un navegador no permite: archivos en disco, IA local y sincronización entre tus ordenadores.
+- La demo web es un único archivo HTML de unos 950 KB (unos 330 KB cuando el navegador lo descarga comprimido), con su letra incluida. La app de escritorio está hecha con Tauri y añade lo que un navegador no permite: archivos en disco, IA local y sincronización entre tus ordenadores.
 
 <p align="center">
   <img src="assets/slash-es.png" alt="El menú de comandos que se abre con una barra" width="49%">

@@ -22,7 +22,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/web%20demo-850%20KB-lightgrey" alt="Web demo: about 850 KB">
+  <img src="https://img.shields.io/badge/web%20demo-950%20KB-lightgrey" alt="Web demo: about 950 KB">
   <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -55,9 +55,16 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 - Undo history, version history, trash with restore, find and replace.
 
 **Tables, charts and templates**
-- Tables with text, number, date, status and checkbox columns. Sort, filter and edit them in place.
+- Tables with text, number, money, date, status, list, checkbox, star and progress columns. Sort, filter and edit them in place.
+- Columns that calculate: add up another table, compare, get a weighted average or a percentage, without writing formulas.
+- Dates in a table show up in Today and in the calendar, and any row can open as its own note.
 - Seven kinds of charts that can follow a table and update by themselves. Save or copy any of them as an image.
-- Ten ready-made templates, and yours: turn any note into one.
+- Ten templates that do the work: monthly finances, project, school year, habits, week, exam, lesson plan, goals, reading and trip. They ask what they need, and start the next month or week from the last one. Yours work the same way: turn any note into a template.
+
+<p align="center">
+  <img src="assets/template-finances-en.png" alt="The monthly finances template: figures, expenses and budget that add up by themselves" width="49%">
+  <img src="assets/template-project-en.png" alt="The project template: tasks with owner and date, and the progress of each person" width="49%">
+</p>
 
 **Studying**
 - Cards with `::`, two-way cards with `:::`, multi-line answers and hidden details.
@@ -70,7 +77,7 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Private and portable**
 - Works fully offline. Optional password lock with AES-256-GCM.
 - Encrypted backups, export to Markdown, PDF or a `.zip` of all notes, import from Obsidian.
-- The web demo is a single HTML file of about 850 KB (around 300 KB when the browser downloads it compressed), with its font inside. The desktop app is built with Tauri and adds what a browser cannot offer: files on disk, local AI and sync between your computers.
+- The web demo is a single HTML file of about 950 KB (around 330 KB when the browser downloads it compressed), with its font inside. The desktop app is built with Tauri and adds what a browser cannot offer: files on disk, local AI and sync between your computers.
 
 <p align="center">
   <img src="assets/slash-en.png" alt="The command menu that opens with a slash" width="49%">

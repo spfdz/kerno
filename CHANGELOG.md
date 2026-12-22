@@ -2,6 +2,39 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.4] - Unreleased
+
+Templates that do the work, and an assistant with a face.
+
+### Templates
+- The ten templates are new: monthly finances, project, school year, habits, week, exam, lesson plan, yearly goals, reading and trip.
+- They ask for what they need before creating the note (your income, your subjects, the exam date…) and leave everything ready. You can also start from an empty one.
+- "Start next month" (or week, or year) creates the next note: bills, habits and unfinished tasks move on, expenses start at zero and the summary goes to the history. Any note can repeat like this, from its menu.
+- Grey hints say what goes in each place, and disappear when you write. They are not printed.
+
+### Tables that calculate
+- New column types: money, list, stars, progress and calculated.
+- A calculated column adds up another table, counts, subtracts, multiplies, gets a percentage or a weighted average. You choose it from a menu: there is nothing to write.
+- Key figures come from the tables of the note, with a target if you want one.
+- "New row" under every table. Dates of a table appear in Today and in the calendar, and can be ticked there.
+- A row can open as its own note, linked both ways.
+- Renaming a column does not break what depends on it.
+
+### PDF
+- Charts are drawn instead of printing their code, ticks are ticks, columns fit their content and long text is no longer cut.
+
+### Local AI (desktop)
+- Kerno's own agent replaces the sparkles icon. It blinks while it thinks.
+- The panel has five clear functions: write, summarise, organise, ask and voice. The arrow keys move between them.
+- Ask your notes from the search box, and record a voice note from the sidebar.
+
+### Fixed
+- In long notes the AI panel could open outside the window.
+- A dialog could move the cursor back to its first field while you were already typing in the second one.
+- A table edited from the Markdown folder keeps its column types.
+- Duplicating a note keeps its icon, its cover and its links between tables and charts.
+- Notes received from others only bring in what Kerno knows.
+
 ## [0.5.3] - Unreleased
 
 A new look: calmer, easier to read, and nothing moves while you write.
@@ -27,6 +60,7 @@ A new look: calmer, easier to read, and nothing moves while you write.
 
 ### Colours, charts, templates and review
 - All text reaches a contrast of 4.5:1 in light and dark. Dark mode is a very dark grey instead of black.
+- Your accent colour now reaches every button, link, date and selection, and all six are readable. Green, orange, violet and pink are slightly darker.
 - Charts use one quiet colour per series. The bright colours are still there as the "Vivid" palette. Charts without a chosen palette change to the new colours.
 - Templates: each one appears once, without labels or banners. Review: one line instead of six boxes.
 - Animations are shorter and do not bounce.

@@ -81,6 +81,29 @@ for (const dark of [false, true]) {
   });
 }
 
+test('every accent colour stays readable and reaches the whole app', async ({ browser }) => {
+  test.slow();
+  for (const dark of [false, true]) {
+    const page = await open(browser, { dark });
+    await importNote(page, NOTE);
+    for (const accent of ['violet', 'green', 'orange', 'pink', 'graphite']) {
+      await page.keyboard.press('Control+Comma');
+      await page.click(`#setp [data-key=accent] [data-v=${accent}]`);
+      await page.waitForTimeout(150);
+      expect(await page.evaluate(lowContrast), `${accent} settings`).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#setp')).toBeHidden();
+      await page.evaluate(() => document.activeElement.blur());
+      await page.waitForTimeout(150);
+      expect(await page.evaluate(lowContrast), `${accent} note`).toEqual([]);
+      // nothing keeps the blue it starts with
+      const blue = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); const hue = v => { c.fillStyle = '#000'; c.fillStyle = v; c.fillRect(0, 0, 1, 1); const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; c.clearRect(0, 0, 1, 1); return a > 20 && b > r + 60 && b > g + 25 && r < g; }; return [...document.querySelectorAll('.kc-d,.wl,.tag,#sb .row svg,.cb.on')].filter(e => hue(getComputedStyle(e).color) || hue(getComputedStyle(e).backgroundColor)).map(e => e.className); });
+      expect(blue, `${accent}: still blue`).toEqual([]);
+    }
+    await page.context().close();
+  }
+});
+
 test('nothing moves when a block goes from reading to writing', async ({ browser }) => {
   test.slow();
   const page = await open(browser);

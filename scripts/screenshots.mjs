@@ -77,6 +77,17 @@ if (only === 'all' || only === 'stills') {
     await calm(page);
     await page.screenshot({ path: `assets/review-${lang}.png` });
     await page.context().close();
+    // templates: the preview, with its sample data
+    for (const [file, k] of [['finances', 0], ['project', 1]]) {
+      page = await start(lang);
+      await page.keyboard.press('Control+.');
+      await page.waitForTimeout(400);
+      await page.click('#sb [data-nav=tpl]');
+      await page.locator('.tpl').nth(k).click();
+      await calm(page);
+      await page.screenshot({ path: `assets/template-${file}-${lang}.png` });
+      await page.context().close();
+    }
   }
   // social preview: the name, one line and the app behind
   const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
