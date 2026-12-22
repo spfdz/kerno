@@ -1,6 +1,6 @@
 {
   "name": "kerno",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Notes that help you remember. Fast, private, minimalist notes with built-in spaced repetition.",
   "private": true,
   "type": "module",
@@ -14,6 +14,7 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "test": "npm run build && playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
     "tauri": "tauri"
   },
   "devDependencies": {

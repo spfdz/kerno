@@ -22,14 +22,14 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/web%20demo-440%20KB-lightgrey" alt="Web demo: about 700 KB">
+  <img src="https://img.shields.io/badge/web%20demo-850%20KB-lightgrey" alt="Web demo: about 850 KB">
   <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.png">
-    <img src="assets/hero-en-light.png" alt="Kerno with the sidebar open and a study note" width="860">
+    <img src="assets/hero-en-light.png" alt="Kerno with the sidebar open and a project note with a table and a chart" width="860">
   </picture>
 </p>
 
@@ -54,6 +54,11 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 - Links between notes with `[[Note]]` and backlinks, `#tags`, folders, pinned notes.
 - Undo history, version history, trash with restore, find and replace.
 
+**Tables, charts and templates**
+- Tables with text, number, date, status and checkbox columns. Sort, filter and edit them in place.
+- Seven kinds of charts that can follow a table and update by themselves. Save or copy any of them as an image.
+- Ten ready-made templates, and yours: turn any note into one.
+
 **Studying**
 - Cards with `::`, two-way cards with `:::`, multi-line answers and hidden details.
 - FSRS scheduling with a memory target (80–95 %) and an optional exam date.
@@ -65,7 +70,12 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Private and portable**
 - Works fully offline. Optional password lock with AES-256-GCM.
 - Encrypted backups, export to Markdown, PDF or a `.zip` of all notes, import from Obsidian.
-- The web demo is a single HTML file of about 700 KB (around 140 KB when the browser downloads it compressed). The desktop and mobile apps will be native apps built with Tauri, so they will be larger and include features the browser cannot offer, like QR sync between devices.
+- The web demo is a single HTML file of about 850 KB (around 300 KB when the browser downloads it compressed), with its font inside. The desktop app is built with Tauri and adds what a browser cannot offer: files on disk, local AI and sync between your computers.
+
+<p align="center">
+  <img src="assets/slash-en.png" alt="The command menu that opens with a slash" width="49%">
+  <img src="assets/review-en.png" alt="A flashcard with its answer and the four ways to rate it" width="49%">
+</p>
 
 ## Try it
 
@@ -116,9 +126,12 @@ npm test
 
 ```
 src/kerno.html                 the app (HTML, CSS and JavaScript in one file)
-src/fonts/times-metrics.json   font metrics used by the PDF export
+src/desktop.js                 what only the desktop app has: files, local AI, sync
+src/fonts/                     the Inter font (OFL) and the metrics used by the PDF export
+src-tauri/                     the desktop app (Rust)
 scripts/build.mjs              builds the single-file app
 scripts/check.mjs              checks that the JavaScript parses
+scripts/screenshots.mjs        takes the pictures of this page
 tests/                         browser tests (Playwright)
 docs/index.html                the project website (GitHub Pages)
 docs/app/                      the web demo
@@ -129,8 +142,7 @@ assets/                        logo, screenshots and demo GIF
 
 - [x] Windows desktop app: files on disk, Markdown folder, local AI, wifi sync
 - [ ] macOS and Linux desktop apps
-- [ ] Sync between your devices over your own Wi-Fi, end-to-end encrypted, with no servers
-- [ ] Mobile apps
+- [ ] Mobile apps, with the same sync over your own Wi-Fi
 - [ ] Split the source into modules
 - [ ] Project website
 

@@ -22,13 +22,13 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-blue" alt="Licencia: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/funciona-sin%20conexi%C3%B3n-success" alt="Funciona sin conexión">
-  <img src="https://img.shields.io/badge/demo%20web-440%20KB-lightgrey" alt="Demo web: unos 700 KB">
+  <img src="https://img.shields.io/badge/demo%20web-850%20KB-lightgrey" alt="Demo web: unos 850 KB">
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-es-dark.png">
-    <img src="assets/hero-es-light.png" alt="Kerno con la barra lateral abierta y una nota de estudio" width="860">
+    <img src="assets/hero-es-light.png" alt="Kerno con la barra lateral abierta y una nota de proyecto con una tabla y un gráfico" width="860">
   </picture>
 </p>
 
@@ -49,6 +49,11 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 - Enlaces entre notas con `[[Nota]]` y menciones, `#etiquetas`, carpetas y notas fijadas.
 - Deshacer, historial de versiones, papelera con restauración y buscar y reemplazar.
 
+**Tablas, gráficos y plantillas**
+- Tablas con columnas de texto, número, fecha, estado y casilla. Se ordenan, se filtran y se editan en el sitio.
+- Siete tipos de gráfico que pueden seguir a una tabla y actualizarse solos. Cualquiera se guarda o se copia como imagen.
+- Diez plantillas listas para usar, y las tuyas: convierte cualquier nota en una.
+
 **Estudiar**
 - Tarjetas con `::`, tarjetas en los dos sentidos con `:::`, respuestas de varias líneas y datos ocultos.
 - Repaso con FSRS, objetivo de memoria (80–95 %) y fecha de examen opcional.
@@ -60,7 +65,12 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 **Privado y portátil**
 - Funciona totalmente sin conexión. Bloqueo opcional con contraseña y AES-256-GCM.
 - Copias cifradas, exportación a Markdown, PDF o un `.zip` con todas las notas, e importación desde Obsidian.
-- La demo web es un único archivo HTML de unos 700 KB (unos 140 KB cuando el navegador lo descarga comprimido). Las apps de escritorio y móvil serán aplicaciones nativas hechas con Tauri, así que ocuparán más e incluirán funciones que el navegador no permite, como la sincronización por QR entre dispositivos.
+- La demo web es un único archivo HTML de unos 850 KB (unos 300 KB cuando el navegador lo descarga comprimido), con su letra incluida. La app de escritorio está hecha con Tauri y añade lo que un navegador no permite: archivos en disco, IA local y sincronización entre tus ordenadores.
+
+<p align="center">
+  <img src="assets/slash-es.png" alt="El menú de comandos que se abre con una barra" width="49%">
+  <img src="assets/review-es.png" alt="Una tarjeta con su respuesta y las cuatro formas de valorarla" width="49%">
+</p>
 
 ## Pruébalo
 
@@ -102,8 +112,7 @@ Abre `dist/index.html` en tu navegador. Las pruebas se ejecutan con `npm install
 
 - [x] App de escritorio para Windows: archivos en disco, carpeta Markdown, IA local y sincronización por wifi
 - [ ] Apps de escritorio para macOS y Linux
-- [ ] Sincronización entre tus dispositivos por tu propia wifi, cifrada de extremo a extremo y sin servidores
-- [ ] Apps para móvil
+- [ ] Apps para móvil, con la misma sincronización por tu propia wifi
 - [ ] Separar el código en módulos
 - [ ] Web del proyecto
 

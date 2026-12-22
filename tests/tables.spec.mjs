@@ -69,7 +69,8 @@ test('a linked chart follows its table and survives without it', async ({ page }
   await page.keyboard.press('Control+a');
   await page.keyboard.type('Aquarium');
   await expect(page.locator('#blocks .chart')).toContainText('Aquarium');
-  await page.click('.tbt [data-t=del]');
+  await page.click('.tbt [data-t=more]');
+  await page.locator('#pop').getByText('Delete table').click();
   await expect(page.locator('#blocks .tbl')).toHaveCount(0);
   await expect(page.locator('#blocks .chart')).toContainText('Aquarium');
 });

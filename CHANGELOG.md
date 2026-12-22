@@ -2,6 +2,39 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.3] - Unreleased
+
+A new look: calmer, easier to read, and nothing moves while you write.
+
+### Writing
+- Clicking on a block to edit it no longer moves the text or what is below it. Marks like `##` and `- ` hang in the margin.
+- The text column is a little narrower, so long texts are easier to read. "Narrow" and "Wide" are still in Settings.
+- The Inter font is now part of Kerno: it looks the same on every computer.
+
+### Tables
+- Words are never split and nothing is cut, also while editing and in small windows. If the columns do not fit, the table slides and its first column stays in place.
+- Cells grow with their text while you type, and rows keep their height between reading and editing.
+- Only horizontal lines, and status as a dot next to the text. The tools float under the table instead of pushing the note down.
+
+### Sidebar
+- Folders have an icon and subfolders are indented, so you can see what is inside what.
+- Drag its edge to change the width; double-click to reset it. It steps aside in narrow windows and comes back when there is room.
+
+### Local AI (desktop)
+- One bar when you select text, with the AI first. The text it will change stays marked and the panel never covers it.
+- It says what it is doing: getting ready, thinking or writing, with the seconds if it takes a while.
+- Closing the panel or a tip gives you your selection back.
+
+### Colours, charts, templates and review
+- All text reaches a contrast of 4.5:1 in light and dark. Dark mode is a very dark grey instead of black.
+- Charts use one quiet colour per series. The bright colours are still there as the "Vivid" palette. Charts without a chosen palette change to the new colours.
+- Templates: each one appears once, without labels or banners. Review: one line instead of six boxes.
+- Animations are shorter and do not bounce.
+
+### For developers
+- A short scale of sizes, weights, corners, shadows, times and layers, and tests that keep it: contrast, cut cells and layout jumps (`tests/design.spec.mjs`).
+- `npm run screenshots` takes the README pictures.
+
 ## [0.5.2] - Unreleased
 
 ### Tables
