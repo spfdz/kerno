@@ -2,6 +2,46 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.1] - Unreleased
+
+This version is about one thing: never losing what you write.
+
+### Fixed: your notes
+- Text typed just before closing the app was lost. Kerno now waits until everything is saved, and tells you if it cannot.
+- A damaged notes file made Kerno start empty and overwrite your notes. It now opens the last good copy, says which one it is and keeps the damaged file.
+- If the notes cannot be read (an antivirus, a missing permission), Kerno says so and does not touch them.
+- A damaged images file could take every image with it. Each image is now its own file.
+- Writing without a pause was never saved. It is now saved every few seconds.
+- When saving fails (a full disk, for example) a bar stays on screen, Kerno keeps trying and you can save a copy somewhere else.
+- Turning on the password left readable backups behind for two weeks. They are now deleted.
+- "Erase everything" left the backups behind.
+- Locking Kerno after a failed save lost the latest changes.
+
+### Fixed: the Markdown folder
+- Changing a note in Kerno and in another editor at the same time silently lost one of the two. Both are now kept.
+- Renaming or moving a file outside Kerno created a new note and lost its review progress.
+- If many files disappear at once (an unplugged drive, a cloud folder still syncing) Kerno asks instead of moving the notes to the trash.
+- Kerno could overwrite a file of yours with the same name, or create the folder again after you moved it.
+- Nested lists made with tabs, foldable sections and boxes with several lines come in as they were.
+
+### Fixed: the editor
+- Windows opened from Settings (password, encrypted backup, restore, erase everything) stayed hidden behind it, so those buttons seemed to do nothing.
+- Changing "tomorrow" to "Friday" in an old note counted from the day it was first written.
+
+### Added
+- Automatic backups you can open from Settings → Backups: bring back single notes or the whole backup. One every half hour while you use Kerno, one a day for two weeks.
+
+### Faster
+- Only the lines that change are drawn again. In a note with 5,000 lines, a new line takes about 0.15 s instead of 1.3 s.
+- With 2,000 notes the first one is on screen about seven times sooner.
+- Undo keeps only what changes, so long sessions use much less memory.
+
+## [0.2.0 – 0.5.0] - 2026-12-19 to 2026-12-20
+
+- Desktop app for Windows: notes as files on your computer, a Markdown folder, F11 full screen and sync between your devices over your own wifi.
+- Local AI: write, fix, translate, summarise, structure, executive summary, questions about your notes and voice notes turned into text. Nothing leaves the computer.
+- Charts that keep their own data, column types in tables, ten templates and a new set of note icons.
+
 ## [0.1.0] - 2026-12-18
 
 First public version.

@@ -323,6 +323,12 @@ impl Sync {
         self.save()
     }
 
+    pub fn forget_all(&self) -> Result<(), String> {
+        self.cfg.lock().unwrap().peers.clear();
+        self.online.lock().unwrap().clear();
+        self.save()
+    }
+
     pub fn mark(&self, id: &str, t: i64) -> Result<(), String> {
         if let Some(p) = self.cfg.lock().unwrap().peers.iter_mut().find(|p| p.id == id) {
             p.last = t;

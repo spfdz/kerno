@@ -22,7 +22,7 @@ Object.assign(I18N,{'Este ordenador en la red':'This computer on the network','L
  'Escribe este código en el otro ordenador, en Ajustes › Dispositivos › Tengo un código.':'Type this code on the other computer, in Settings › Devices › I have a code.',
  'Caduca en':'Expires in','Introduce el código que muestra el otro dispositivo':'Enter the code shown on the other device','Buscando el otro dispositivo…':'Looking for the other device…',
  'Dispositivo vinculado':'Device linked','Sincronizado con':'Synced with','Notas como archivos Markdown':'Notes as Markdown files','Elegir carpeta…':'Choose folder…','Cambiar…':'Change…','Abrir carpeta':'Open folder','Dejar de usar':'Stop using',
- 'Copias automáticas':'Automatic backups','Una copia al día de los últimos 14 días, en tu ordenador.':'One copy a day for the last 14 days, on your computer.','Ver copias':'View backups',
+ 'Copias automáticas':'Automatic backups','Una cada media hora mientras usas Kerno y una al día durante dos semanas.':'One every half hour while you use Kerno, and one a day for two weeks.','Abrir':'Open','Carpeta de notas':'Notes folder','Ver copias':'View backups',
  'Carpeta de notas lista':'Notes folder ready','Con el cifrado activado, Kerno no guarda las notas como archivos sin cifrar.':'With encryption on, Kerno does not save notes as unencrypted files.',
  'Archivo guardado':'File saved','Acerca de Kerno':'About Kerno','Versión':'Version','Datos de la app':'App data',
  'Sin cuentas ni servidores. Tus notas se guardan como archivos en este ordenador.':'No accounts or servers. Your notes are saved as files on this computer.',
@@ -38,6 +38,20 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)
 window.open=(u)=>{if(u&&/^(https?:|mailto:)/i.test(String(u)))inv('open_external',{url:String(u)});return null};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f5'||((e.ctrlKey||e.metaKey)&&k==='r')||((e.ctrlKey||e.metaKey)&&e.shiftKey&&k==='i'&&!window.__KERNO_DEV__))e.preventDefault()},true);
 addEventListener('contextmenu',e=>{if(!e.defaultPrevented&&!e.target.closest('textarea,input,[contenteditable="true"]'))e.preventDefault()});
+
+/* ---------- closing ----------
+   The X asks the page first: save everything, then really close. */
+inv('close_ready').catch(()=>{});
+on('kerno-close',async()=>{if(DK.closing)return;DK.closing=true;inv('close_hold',{talking:false}).catch(()=>{});
+ try{if(!S)return void inv('close_now');try{if(editing)commitEdit()}catch(e){console.warn(e)}
+  const n=S.notes[cur];if(n&&isEmpty(n))delete S.notes[cur];
+  if(await persist()){clearTimeout(mdT);await Promise.race([mdFlush(),new Promise(r=>setTimeout(r,2500))]);return void inv('close_now')}
+  await inv('close_hold',{talking:true});
+  const d=modal(`<h2>${LANG==='en'?'Your last changes could not be saved':'No se han podido guardar los últimos cambios'}</h2><p>${LANG==='en'?'If you close Kerno now, you will lose what you wrote since the last save. You can free up space and try again, or save a copy somewhere else.':'Si cierras Kerno ahora, perderás lo que has escrito desde el último guardado. Puedes liberar espacio e intentarlo de nuevo, o guardar una copia en otro sitio.'}</p><div class="act"><button class="btn dng" id="cx">${LANG==='en'?'Close without saving':'Cerrar sin guardar'}</button><span style="flex:1"></span><button class="btn" id="cc">${LANG==='en'?'Save a copy':'Guardar una copia'}</button><button class="btn pri" id="cr" autofocus>${LANG==='en'?'Try again':'Reintentar'}</button></div>`);
+  d.style.width='min(540px,100%)';d.querySelector('#cx').onclick=()=>inv('close_now');d.querySelector('#cc').onclick=()=>{closeModal();setTimeout(backupDialog,200)};
+  d.querySelector('#cr').onclick=async()=>{if(await persist())inv('close_now');else toast(LANG==='en'?'Still not possible':'Todavía no se puede')};
+  const o=new MutationObserver(()=>{if(!d.isConnected){o.disconnect();inv('close_cancel').catch(()=>{})}});o.observe(document.getElementById('mdl'),{childList:true})}
+ finally{DK.closing=false}});
 
 const toB64=async data=>{const blob=data instanceof Blob?data:new Blob([data]);const u=new Uint8Array(await blob.arrayBuffer());return b64(u)};
 EXT.saveFile=async(name,data)=>{try{const ok=await inv('save_as',{name,b64:await toB64(data)});if(ok)toast(tr('Archivo guardado'))}catch(e){toast(String(e))}};
@@ -65,7 +79,9 @@ const css=document.createElement('style');css.textContent=`
 .dk-peer{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2)}.dk-peer:last-child{border-bottom:0}.dk-peer b{flex:1;font-weight:560}.dk-peer small{color:var(--ink3)}
 .dk-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:dkspin .8s linear infinite;display:inline-block;vertical-align:-2px}
 @keyframes dkspin{to{transform:rotate(1turn)}}
+.bkl{max-height:min(46vh,420px);overflow:auto;margin:10px 0 4px;border:1px solid var(--line2);border-radius:12px;padding:4px}.bkl>p{padding:8px 10px;margin:0}.bkr,.bkn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;font:500 14px var(--sans);color:var(--ink);text-align:left;cursor:pointer}.bkr:hover,.bkn:hover{background:var(--hov)}.bkr b{flex:1;font-weight:540;color:var(--ink-h)}.bkn span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr small,.bkn small{color:var(--ink3);font-size:12.5px;flex:none}
 #dkpill{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;font:500 13px var(--sans);color:var(--ink2);background:var(--bg3);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;box-shadow:0 6px 24px rgba(0,0,0,.08);cursor:pointer}#dkpill[hidden]{display:none}
+.dkbad{color:var(--warn)}
 `;document.head.append(css);
 
 function ask(title,text,ok){return new Promise(res=>{let done=false;const d=modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri" id="dkok">${esc(ok)}</button></div>`);d.querySelector('#dkok').onclick=()=>{done=true;closeModal();res(true)};const o=new MutationObserver(()=>{if(!d.isConnected){o.disconnect();if(!done)res(false)}});o.observe(document.getElementById('mdl'),{childList:true})})}
@@ -85,33 +101,85 @@ const assetRel=(id,a)=>'adjuntos/'+id+'.'+(a?.name&&/\.\w{1,6}$/.test(a.name)?a.
 function noteToFile(n){const clone={...n,blocks:n.blocks.map(b=>{let t=b.text;const im=t.match(/^!\[(.*?)\]\(img:([\w-]+)\)/);if(im){const a=S.assets[im[2]];return {...b,text:`![${im[1]}](${assetRel(im[2],a)})`}}const af=t.match(/^!\[(.*?)\]\((aud|file):([\w-]+)\)/);if(af){const a=S.assets[af[3]];return {...b,text:`[${af[2]==='aud'?'🎙':'📎'} ${af[1]}](${assetRel(af[3],a)})`}}return b})};return `---\nkerno: ${n.id}\n---\n`+toMd(clone)}
 function fileToBlocks(text){let t=text.replace(/^\uFEFF/,'').replace(/\r/g,'');let id=null;const fm=/^---\n([\s\S]*?)\n---\n?/.exec(t);if(fm){const m=/^kerno:\s*([\w-]+)/m.exec(fm[1]);if(m)id=m[1];t=t.slice(fm[0].length)}
  const L=t.split('\n');let title='';const hi=L.findIndex(l=>l.trim());if(hi>=0&&/^#\s+/.test(L[hi])){title=L[hi].replace(/^#\s+/,'').trim();L.splice(hi,1)}
- let body=txtToBlocks(L.filter(l=>!/^\s*<\/?(details|summary)/.test(l)).join('\n')).map(b=>({text:b.text,indent:b.indent}));
+ let body=mdToBlocks(L.join('\n'));
  body=body.map(b=>{let m=b.text.match(/^!\[(.*?)\]\(adjuntos\/([\w-]+)\.\w+\)$/);if(m&&S.assets[m[2]])return {...b,text:`![${m[1]}](img:${m[2]})`};m=b.text.match(/^\[(🎙|📎) (.*?)\]\(adjuntos\/([\w-]+)\.\w+\)$/u);if(m&&S.assets[m[3]])return {...b,text:`![${m[2]}](${m[1]==='🎙'?'aud':'file'}:${m[3]})`};return b});
  return {id,title,body}}
 function relFor(n,taken){const dir=(n.folder||'').split('/').filter(Boolean).map(fileName).join('/');const base=fileName(titleOf(n));let rel=(dir?dir+'/':'')+base+'.md',k=2;while(taken.has(rel.toLowerCase()))rel=(dir?dir+'/':'')+base+` (${k++}).md`;return rel}
-let mdT=null;
-async function mdFlush(){if(!DK.info?.mdRoot||vaultKey||!S||DK.mdBusy)return;DK.mdBusy=true;try{const st=mdState(),map=st.map,taken=new Set();
+let mdT=null,mdMiss=new Map();
+const h53=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const okId=id=>typeof id==='string'&&/^[a-z0-9]{8,24}$/i.test(id)?id:null;
+// blocks whose text did not change keep their identity, so review progress and accepted cards survive an outside edit
+function mdBlocks(n,p){const pool=new Map();for(const b of n?.blocks.slice(1)||[]){const k=b.text.replace(/^\[( |x|X)\]\s/,'- [$1] ');(pool.get(k)||pool.set(k,[]).get(k)).push(b)}
+ const out=[{...(n?.blocks[0]||{id:uid()}),text:p.title||(n?titleOf(n):''),indent:0},...p.body.map(b=>{const o=pool.get(b.text)?.shift();const r={...(o||{id:uid()}),text:o?o.text:b.text,indent:b.indent};if(b.toggle)r.toggle=true;else delete r.toggle;return r})];
+ if(out.length<2)out.push({id:uid(),text:'',indent:0});return out}
+const mdSame=(n,p)=>noteToFile(n)===noteToFile({...n,blocks:[{text:p.title||titleOf(n)},...p.body]});
+// both sides changed: Kerno's text stays in the note and the other one becomes a note next to it
+function mdCopy(n,p){const c=mkNote([(p.title||titleOf(n))+' ('+TB('cambios de fuera','changed outside')+')'],{folder:n.folder});c.blocks=mdBlocks(null,{title:c.blocks[0].text,body:p.body});DK.mdAgain=true;DK.mdConf=(DK.mdConf||0)+1;return c}
+function mdTell(){if(DK.mdConf){const k=DK.mdConf;DK.mdConf=0;toast(k===1?TB('Una nota cambió a la vez en Kerno y en su archivo. Se guardan las dos versiones.','A note changed both in Kerno and in its file. Both versions are kept.'):k+' '+TB('notas cambiaron a la vez en Kerno y en su archivo. Se guardan las dos versiones.','notes changed both in Kerno and in their files. Both versions are kept.'),{label:TB('Vale','OK'),fn(){}})}}
+const mdErrText=e=>e==='no-folder'?TB('No se encuentra la carpeta de notas. Tus notas siguen guardadas en Kerno.','The notes folder cannot be found. Your notes are still saved in Kerno.'):TB('No se puede escribir en la carpeta de notas. Tus notas siguen guardadas en Kerno.','The notes folder cannot be written to. Your notes are still saved in Kerno.');
+function mdFail(e){const was=DK.mdErr;DK.mdErr=e||'';if(e&&was!==DK.mdErr){console.warn('md',e);toast(mdErrText(e),{label:TB('Ver','View'),fn:()=>settingsDialog('copias')})}if(was!==DK.mdErr&&SETDRAW&&document.querySelector('#setp .setn button.on')?.dataset.tab==='copias')SETDRAW('copias')}
+const mdOff=()=>!DK.info?.mdRoot||vaultKey||!S;
+async function mdFlush(){if(mdOff())return;if(DK.mdBusy){DK.mdAgain=true;return}DK.mdBusy=true;DK.mdAgain=false;let err='';try{const st=mdState(),map=st.map,taken=new Set();
   for(const [id,m] of Object.entries(map))if(S.notes[id])taken.add(m.rel.toLowerCase());
-  for(const n of Object.values(S.notes)){if(isEmpty(n)||(pristine(n)&&!map[n.id]))continue;const m=map[n.id];let rel=m?.rel;const title=titleOf(n),folder=n.folder||'';
+  for(const n of Object.values(S.notes)){if(isEmpty(n)||(pristine(n)&&!map[n.id]))continue;const m=map[n.id];const title=titleOf(n),folder=n.folder||'';
    // a file is renamed or moved only when its title or folder changes in Kerno, never just to match our naming
-   const moved=!rel||(m.t!=null&&m.t!==title)||(m.f!=null&&m.f!==folder);if(!moved&&m.u>=n.updated)continue;
-   if(moved){if(rel)taken.delete(rel.toLowerCase());const nrel=relFor(n,taken);taken.add(nrel.toLowerCase());if(rel&&rel!==nrel)await inv('md_remove',{rel}).catch(()=>{});rel=nrel}
-   for(const b of n.blocks){const x=b.text.match(/^!\[.*?\]\((?:img|aud|file):([\w-]+)\)/);if(x&&S.assets[x[1]]){const a=S.assets[x[1]];const d=a.d||'';const i=d.indexOf(',');if(i>0)await inv('md_write_b64',{rel:assetRel(x[1],a),b64:d.slice(i+1)}).catch(()=>{})}}
-   const mt=await inv('md_write',{rel,content:noteToFile(n)});map[n.id]={rel,u:n.updated,mt,t:title,f:folder}}
-  for(const [id,m] of Object.entries(map))if(!S.notes[id]||isEmpty(S.notes[id])){await inv('md_remove',{rel:m.rel}).catch(()=>{});delete map[id]}
- }catch(e){console.warn('md',e)}finally{DK.mdBusy=false}}
+   const moved=!m||(m.t!=null&&m.t!==title)||(m.f!=null&&m.f!==folder);if(!moved&&m.u>=n.updated)continue;
+   try{const upd=n.updated,content=noteToFile(n);let at=m?.rel,exp=m?m.mt:0,done=false;if(moved&&at)taken.delete(at.toLowerCase());
+    for(let k=0;k<200&&!done;k++){const rel=moved?relFor(n,taken):at;try{
+      if(at&&at!==rel){if(!(await inv('md_rename',{from:at,to:rel})))exp=0;at=rel}
+      for(const b of n.blocks){const x=b.text.match(/^!\[.*?\]\((?:img|aud|file):([\w-]+)\)/);if(x&&S.assets[x[1]]){const a=S.assets[x[1]];const d=a.d||'';const i=d.indexOf(',');if(i>0)await inv('md_write_b64',{rel:assetRel(x[1],a),b64:d.slice(i+1)})}}
+      const mt=await inv('md_write',{rel,content,expect:exp});map[n.id]={rel,u:upd,mt,t:title,f:folder,h:h53(content)};taken.add(rel.toLowerCase());mdMiss.delete(n.id);done=true}
+     catch(e){e=String(e);if(e==='exists'){taken.add(rel.toLowerCase());if(!moved)exp=null;continue}
+      if(e==='changed'){const txt=await inv('md_read',{rel}).catch(()=>null);if(txt!=null&&h53(txt)!==m?.h&&txt!==content){const p=fileToBlocks(txt);if(!mdSame(n,p))mdCopy(n,p)}exp=null;continue}
+      throw e}}
+   }catch(e){err=String(e);if(err==='no-folder')break}}
+  if(err!=='no-folder')for(const [id,m] of Object.entries(map))if(!S.notes[id]||isEmpty(S.notes[id])){try{await inv('md_remove',{rel:m.rel});delete map[id]}catch(e){err=String(e)}}
+ }catch(e){err=String(e)}finally{DK.mdBusy=false}
+ mdFail(err);if(DK.mdConf){mdTell();renderSidebar();if(document.body.classList.contains('lp-open'))renderList()}if(DK.mdAgain&&!err){DK.mdAgain=false;save();return mdFlush()}}
 EXT.onSave=()=>{clearTimeout(mdT);mdT=setTimeout(()=>{mdFlush();syncSoon()},900)};
-async function mdPull(){if(!DK.info?.mdRoot||vaultKey||!S||DK.mdBusy)return;DK.mdBusy=true;let changed=0;try{const st=mdState(),map=st.map;const files=await inv('md_scan');const byRel=new Map(files.map(f=>[f.rel,f]));const known=new Map(Object.entries(map).map(([id,m])=>[m.rel,id]));
-  for(const f of files){const id=known.get(f.rel);if(id){const m=map[id];if(f.mtime<=m.mt+1500)continue;const parsed=fileToBlocks(await inv('md_read',{rel:f.rel}));const n=S.notes[id];if(!n)continue;if(noteToFile(n)===noteToFile({...n,blocks:[{text:parsed.title||titleOf(n)},...parsed.body]})){m.mt=f.mtime;continue}
-    if(editing&&cur===id)commitEdit();maybeVersion(n,true);n.blocks=[{id:n.blocks[0]?.id||uid(),text:parsed.title||titleOf(n),indent:0},...parsed.body.map(b=>({id:uid(),...b}))];if(n.blocks.length<2)n.blocks.push({id:uid(),text:'',indent:0});n.updated=Date.now();m.u=n.updated;m.mt=f.mtime;m.t=titleOf(n);changed++;DET?.delete?.(id)}
-   else{const parsed=fileToBlocks(await inv('md_read',{rel:f.rel}));if(parsed.id&&S.notes[parsed.id]&&!map[parsed.id]){map[parsed.id]={rel:f.rel,u:S.notes[parsed.id].updated,mt:f.mtime,t:titleOf(S.notes[parsed.id]),f:S.notes[parsed.id].folder||''};continue}
-    const parts=f.rel.split('/').slice(0,-1);const folder=parts.slice(0,2).join('/');if(folder){let acc='';for(const p of parts.slice(0,2)){acc=acc?acc+'/'+p:p;if(!S.folders.includes(acc))S.folders.push(acc)}}
-    const title=parsed.title||f.rel.split('/').pop().replace(/\.md$/i,'');const n=mkNote([title,...parsed.body],{folder,t:f.mtime||Date.now()});if(n.blocks.length<2)n.blocks.push({id:uid(),text:'',indent:0});map[n.id]={rel:f.rel,u:n.updated,mt:f.mtime,t:title,f:folder};changed++}}
-  if(files.length||!Object.keys(map).length)for(const [id,m] of Object.entries(map)){if(byRel.has(m.rel)||!S.notes[id])continue;const n=S.notes[id];delete S.notes[id];S.trash.unshift({note:n,t:Date.now()});delete map[id];changed++;if(cur===id){cur=null;openNote(mkNote(['']).id)}}
- }catch(e){console.warn('md pull',e)}finally{DK.mdBusy=false}
- if(changed){save();renderSidebar();if(document.body.classList.contains('lp-open'))renderList();if(cur&&S.notes[cur]&&!editing)renderNote()}return changed}
+async function mdPull(){if(mdOff()||DK.mdBusy)return;DK.mdBusy=true;let changed=0,dirty=0,err='',ask=null;try{const st=mdState(),map=st.map;const {files,complete}=await inv('md_scan');const byRel=new Set(files.map(f=>f.rel));const known=new Map(Object.entries(map).map(([id,m])=>[m.rel,id]));
+  const gone=new Set(Object.keys(map).filter(id=>S.notes[id]&&!byRel.has(map[id].rel)));
+  const sub=rel=>{const parts=rel.split('/').slice(0,-1).slice(0,2);let acc='';for(const p of parts){acc=acc?acc+'/'+p:p;if(!S.folders.includes(acc))S.folders.push(acc)}return acc};
+  const read=async f=>{const txt=await inv('md_read',{rel:f.rel});return {txt,h:h53(txt)}};
+  // brings into the note what its file says
+  const take=(n,m,f,p,h)=>{if(editing&&cur===n.id)commitEdit();if(n.updated>m.u){mdCopy(n,p);m.mt=f.mtime;m.h=h;changed++;return}
+    maybeVersion(n,true);n.blocks=mdBlocks(n,p);n.updated=Date.now();Object.assign(m,{u:n.updated,mt:f.mtime,h,t:titleOf(n)});changed++;delete HIST[n.id];DET?.delete?.(n.id)};
+  for(const f of files){const id=known.get(f.rel);
+   if(id){const m=map[id],n=S.notes[id];if(!n||f.mtime===m.mt)continue;const {txt,h}=await read(f);if(h===m.h){m.mt=f.mtime;dirty=1;continue}
+    const p=fileToBlocks(txt);if(txt===noteToFile(n)||mdSame(n,p)){m.mt=f.mtime;m.h=h;dirty=1;continue}
+    take(n,m,f,p,h);continue}
+   const {txt,h}=await read(f);const p=fileToBlocks(txt),pid=okId(p.id);const folder=sub(f.rel);
+   if(pid&&S.notes[pid]){const n=S.notes[pid],m=map[pid];
+    if(!m){// known note, folder chosen again: the newer side wins and the other one stays in the note's history
+      const mm=map[pid]={rel:f.rel,u:n.updated,mt:f.mtime,t:titleOf(n),f:n.folder||'',h};dirty=1;if(mdSame(n,p))continue;
+      if(f.mtime>n.updated)take(n,mm,f,p,h);else{const vs=S.versions[pid]||(S.versions[pid]=[]);vs.push({t:f.mtime,s:JSON.stringify(mdBlocks(n,p))});vs.sort((a,b)=>a.t-b.t);mm.u=0;DK.mdAgain=true}continue}
+    if(gone.has(pid)){gone.delete(pid);const nm=r=>r.split('/').pop().replace(/\.md$/i,''),old=nm(m.rel),now=nm(f.rel);m.rel=f.rel;m.f=folder;if((n.folder||'')!==folder)n.folder=folder;changed++;if(h!==m.h&&!mdSame(n,p))take(n,m,f,p,h);else{m.mt=f.mtime;m.h=h}
+     // renaming the file renames the note too
+     if(now!==old&&titleOf(n)===m.t){if(editing&&cur===pid)commitEdit();n.blocks[0].text=now;n.updated=Date.now()}continue}}
+   const back=pid&&!S.notes[pid]&&S.trash.find(x=>x.note.id===pid);
+   if(back){const n=back.note;S.trash=S.trash.filter(x=>x!==back);S.notes[pid]=n;if(!mdSame(n,p)){maybeVersion(n,true);n.blocks=mdBlocks(n,p)}n.folder=folder;n.updated=Date.now();map[pid]={rel:f.rel,u:n.updated,mt:f.mtime,t:titleOf(n),f:folder,h};changed++;continue}
+   const title=p.title||f.rel.split('/').pop().replace(/\.md$/i,'');const n=mkNote([title],{folder,t:f.mtime||Date.now()});n.blocks=mdBlocks(null,{title,body:p.body});if(pid&&!S.notes[pid]&&!S.gone?.[pid]){delete S.notes[n.id];n.id=pid;S.notes[pid]=n}
+   map[n.id]={rel:f.rel,u:n.updated,mt:f.mtime,t:titleOf(n),f:folder,h};changed++}
+  // A missing file means "deleted" only if it is still missing on a second look and it is not half the folder:
+  // many programs save by deleting and creating, and cloud folders take a while to fill up.
+  if(complete){const now=Date.now(),total=Object.keys(map).length;for(const id of gone)if(!mdMiss.has(id))mdMiss.set(id,now);for(const id of [...mdMiss.keys()])if(!gone.has(id))mdMiss.delete(id);
+   if(gone.size&&(!files.length||(gone.size>5&&(gone.size>=total*.2||gone.size>25))))ask=[...gone];
+   else{let wait=0;for(const id of gone){if(now-mdMiss.get(id)<4000){wait=1;continue}mdTrash(id);changed++}if(wait)setTimeout(mdPull,4500)}}
+  DK.mdGone=ask;
+ }catch(e){err=String(e)}finally{DK.mdBusy=false}
+ mdFail(err);if(changed||dirty)save();mdTell();
+ if(changed){renderSidebar();if(document.body.classList.contains('lp-open'))renderList();if(cur&&S.notes[cur]&&!editing)renderNote()}
+ if(!err&&DK.mdAgain){DK.mdAgain=false;save()}
+ if(ask&&ask.length>(DK.mdAsked||0)&&$('#mdl').hidden&&$('#onb')?.hidden!==false)mdLost();
+ return changed}
+function mdTrash(id){const n=S.notes[id];if(!n)return;if(editing&&cur===id)commitEdit();delete S.notes[id];S.trash.unshift({note:n,t:Date.now()});delete mdState().map[id];mdMiss.delete(id);if(cur===id){cur=null;openNote(mkNote(['']).id)}}
+function mdLost(){const ids=(DK.mdGone||[]).filter(id=>S.notes[id]);if(!ids.length)return;DK.mdAsked=ids.length;const k=ids.length,one=k===1;
+ const d=modal(`<h2>${one?TB('Falta un archivo en tu carpeta de notas','A file is missing from your notes folder'):TB(`Faltan ${k} archivos en tu carpeta de notas`,`${k} files are missing from your notes folder`)}</h2><p>${TB('Puede que la carpeta aún se esté sincronizando o que los hayas borrado. Tus notas siguen en Kerno.','The folder may still be syncing, or you may have deleted them. Your notes are still in Kerno.')}</p><div class="act"><button class="btn" id="mdbin">${one?TB('Mover la nota a la papelera','Move the note to the trash'):TB('Mover las notas a la papelera','Move the notes to the trash')}</button><button class="btn pri" id="mdback" autofocus>${one?TB('Volver a crear el archivo','Create the file again'):TB('Volver a crear los archivos','Create the files again')}</button></div>`);d.style.width='min(520px,100%)';
+ const end=()=>{DK.mdGone=null;DK.mdAsked=0;closeModal();renderSidebar();if(document.body.classList.contains('lp-open'))renderList();save();if(SETDRAW)SETDRAW('copias')};
+ d.querySelector('#mdbin').onclick=()=>{ids.forEach(mdTrash);end();toast(k===1?TB('1 nota en la papelera','1 note in the trash'):k+' '+TB('notas en la papelera','notes in the trash'))};
+ d.querySelector('#mdback').onclick=async()=>{for(const id of ids){const m=mdState().map[id];if(m){m.u=0;m.mt=0}mdMiss.delete(id)}end();await mdFlush();toast(TB('Archivos creados de nuevo','Files created again'))}}
 addEventListener('focus',()=>{mdPull()});setInterval(()=>{if(document.hasFocus())mdPull()},20000);
-async function mdChoose(redraw){if(vaultKey)return toast(tr('Con el cifrado activado, Kerno no guarda las notas como archivos sin cifrar.'));const p=await inv('md_choose').catch(e=>{toast(String(e));return null});if(!p)return;S.md={map:{}};await refreshInfo();const k=await mdPull();await mdFlush();save();redraw?.();toast(tr('Carpeta de notas lista')+(k?` · ${k} ${LANG==='en'?'notes imported':k===1?'nota importada':'notas importadas'}`:''))}
+async function mdChoose(redraw){if(vaultKey)return toast(tr('Con el cifrado activado, Kerno no guarda las notas como archivos sin cifrar.'));const p=await inv('md_choose').catch(e=>{toast(String(e));return null});if(!p)return;S.md={map:{}};mdMiss.clear();DK.mdErr='';DK.mdGone=null;DK.mdAsked=0;await refreshInfo();const k=await mdPull();await mdFlush();save();redraw?.();toast(tr('Carpeta de notas lista')+(k?` · ${k} ${LANG==='en'?'notes imported':k===1?'nota importada':'notas importadas'}`:''))}
 
 /* ---------- local AI ---------- */
 const AIM={ligero:'Rápido y ligero. Para ordenadores con 4 GB de RAM o más.',avanzado:'Más preciso, sobre todo con textos largos. Para 8 GB de RAM o más.'};
@@ -273,13 +341,41 @@ EXT.tab.dispositivos=({row})=>{const st=DK.sync;if(!st){syncStatus().then(()=>DK
  <h3>${LANG==='en'?'Linked devices':'Dispositivos vinculados'}</h3>${st.peers.length?`<div class="sgrp">${peers}</div>`:peers}<p class="small" style="margin-top:14px">${tr('Para vincular dos ordenadores, deben estar en la misma red wifi.')}</p>`};
 EXT.after=(t,el,redraw)=>{if(t==='dispositivos'){DK.redrawSync=()=>{if(el.isConnected)redraw()};el.querySelector('#dksync')?.addEventListener('change',async e=>{e.stopPropagation();try{DK.sync=await inv('sync_enable',{on:e.target.checked});if(e.target.checked)syncAll(false)}catch(x){toast(String(x));e.target.checked=false}redraw()});const nm=el.querySelector('#dkname');nm?.addEventListener('change',()=>inv('sync_rename',{name:nm.value}).then(syncStatus).catch(x=>toast(String(x))))}
  if(t==='ia')DK.redrawAI=()=>{if(el.isConnected)redraw()};
- if(t==='privacidad'){const p=el.querySelector('p.small');if(p)p.textContent=tr('Sin cuentas ni servidores. Tus notas se guardan como archivos en este ordenador.');const r=[...el.querySelectorAll('.srow')].find(x=>/Almacenamiento|Storage/.test(x.textContent));const lb=[...el.querySelectorAll('.srow')].find(x=>/Última copia|Last backup/.test(x.textContent));if(lb)lb.innerHTML=`<span><b>${tr('Copias automáticas')}</b><small>${tr('Una copia al día de los últimos 14 días, en tu ordenador.')}</small></span><button class="btn sm" data-act="dkbk">${tr('Ver copias')}</button>`;if(r)r.innerHTML=`<span><b>${tr('Archivos en este ordenador')}</b><small>${tr('Tus notas no dependen del navegador: se guardan en la carpeta de datos de Kerno, con copia diaria.')}</small></span><button class="btn sm" data-act="dkdata">${tr('Abrir carpeta')}</button>`}
+ if(t==='privacidad'){const p=el.querySelector('p.small');if(p)p.textContent=tr('Sin cuentas ni servidores. Tus notas se guardan como archivos en este ordenador.');const r=[...el.querySelectorAll('.srow')].find(x=>/Almacenamiento|Storage/.test(x.textContent));const lb=[...el.querySelectorAll('.srow')].find(x=>/Última copia|Last backup/.test(x.textContent));if(lb)lb.innerHTML=`<span><b>${tr('Copias automáticas')}</b><small>${tr('Una cada media hora mientras usas Kerno y una al día durante dos semanas.')}</small></span><button class="btn sm" data-act="dkbk">${tr('Ver copias')}</button>`;if(r)r.innerHTML=`<span><b>${tr('Archivos en este ordenador')}</b><small>${tr('Tus notas no dependen del navegador: se guardan en la carpeta de datos de Kerno, con copia diaria.')}</small></span><button class="btn sm" data-act="dkdata">${tr('Abrir carpeta')}</button>`}
 };
 EXT.act.dkdata=()=>inv('reveal',{what:'data'});
-EXT.act.dkbk=()=>inv('reveal',{what:'backups'});
+EXT.act.dkbk=()=>backupsDialog();
+/* ---------- automatic backups: look inside one and take back what you need ---------- */
+const TB=(es,en)=>LANG==='en'?en:es;
+const plainN=b=>JSON.stringify((b||[]).map(x=>[x.text,x.indent||0,x.ct||null]));
+async function backupsDialog(){const d=modal(`<h2>${tr('Copias automáticas')}</h2><p class="small">${tr('Una cada media hora mientras usas Kerno y una al día durante dos semanas.')}</p><div class="bkl" id="bkl"><p class="small"><span class="dk-spin"></span></p></div><div class="act"><button class="btn" id="bkf">${tr('Abrir carpeta')}</button><span style="flex:1"></span><button class="btn pri" data-close>${tr('Cerrar')}</button></div>`);
+ d.querySelector('#bkf').onclick=()=>inv('reveal',{what:'backups'});let l=[];try{l=await inv('backup_list')}catch(e){}const el=d.querySelector('#bkl');if(!el)return;
+ if(!l.length){el.innerHTML=`<p class="small">${TB('Todavía no hay copias. La primera se hace en cuanto escribes algo.','No backups yet. The first one is made as soon as you write something.')}</p>`;return}
+ el.innerHTML=l.map((b,i)=>`<button class="bkr" data-i="${i}"><b>${whenTxt(b.time)}</b><small>${b.encrypted?TB('Cifrada','Encrypted'):b.notes+' '+(b.notes===1?TB('nota','note'):TB('notas','notes'))}</small></button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.bkr');if(b)backupOpen(l[+b.dataset.i])}}
+async function backupOpen(b){let data;try{const raw=JSON.parse(await inv('backup_read',{name:b.name}));if(!b.encrypted)data=raw;else{try{if(vaultKey)data=await openWithKey(raw,vaultKey)}catch(e){}
+   if(!data){const d=modal(`<h2>${TB('Copia cifrada','Encrypted backup')}</h2><p>${TB('Escribe la contraseña que tenías ese día.','Enter the password you had that day.')}</p><form id="bkp">${pwFields(false)}<div class="act"><button type="button" class="btn" id="bkb">${tr('Volver')}</button><button class="btn pri">${tr('Abrir')}</button></div></form>`);d.querySelector('#bkb').onclick=backupsDialog;
+    data=await new Promise(res=>{d.querySelector('#bkp').onsubmit=async e=>{e.preventDefault();try{res((await openSealed(raw,d.querySelector('#p1').value)).data)}catch(x){d.querySelector('#pe').textContent=tr('Contraseña incorrecta.')}};const o=new MutationObserver(()=>{if(!d.isConnected){o.disconnect();res(null)}});o.observe(document.getElementById('mdl'),{childList:true})});if(!data)return}}}
+ catch(e){return toast(TB('No se puede abrir esa copia','That backup cannot be opened'))}
+ if(editing)commitEdit();const old=Object.values(data.notes||{}).filter(n=>Array.isArray(n.blocks)&&!isEmpty(n));
+ const miss=old.filter(n=>!S.notes[n.id]),diff=old.filter(n=>S.notes[n.id]&&plainN(n.blocks)!==plainN(S.notes[n.id].blocks));
+ const li=(n,ck,tag)=>`<label class="bkn"><input type="checkbox" value="${esc(n.id)}" ${ck?'checked':''}><span>${esc(titleOf(n))}</span><small>${tag}</small></label>`;
+ const d=modal(`<h2>${tr('Copia del')} ${whenTxt(b.time)}</h2><p>${!miss.length&&!diff.length?TB('Tus notas de ahora son iguales a las de esta copia.','Your notes now are the same as in this backup.'):TB('Elige qué quieres recuperar. Lo demás se queda como está.','Choose what to bring back. Everything else stays as it is.')}</p>${miss.length||diff.length?`<div class="bkl">${miss.map(n=>li(n,true,S.trash.some(x=>x.note.id===n.id)?TB('En la papelera','In the trash'):TB('Ya no está','Gone'))).join('')}${diff.map(n=>li(n,false,TB('Ha cambiado','Changed'))).join('')}</div>`:''}<div class="act"><button class="btn" id="bkb">${tr('Volver')}</button><span style="flex:1"></span>${miss.length||diff.length?`<button class="btn" id="bka">${TB('Volver entera a esta copia','Go back to this backup')}</button><button class="btn pri" id="bko">${TB('Recuperar','Recover')}</button>`:''}</div>`);
+ const upd=()=>{const o=d.querySelector('#bko');if(!o)return;const k=d.querySelectorAll('.bkn input:checked').length;o.disabled=!k;o.textContent=TB('Recuperar','Recover')+(k?` (${k})`:'')};upd();d.addEventListener('change',upd);
+ d.querySelector('#bkb').onclick=backupsDialog;
+ const take=n=>{const now=S.notes[n.id];if(now)maybeVersion(now,true);S.notes[n.id]={...n,updated:Date.now()};S.trash=S.trash.filter(x=>x.note.id!==n.id);if(S.gone)delete S.gone[n.id];if(n.folder&&!S.folders.includes(n.folder))S.folders.push(n.folder);for(const [k,v] of Object.entries(data.srs||{}))if(!S.srs[k])S.srs[k]=v;delete HIST[n.id];DET?.delete?.(n.id)};
+ const done=async k=>{renderSidebar();if(document.body.classList.contains('lp-open'))renderList();if(!S.notes[cur])openNote(mkNote(['']).id);else renderNote();await persist();closeModal();toast(k===1?TB('1 nota recuperada','1 note recovered'):k+' '+TB('notas recuperadas','notes recovered'))};
+ d.querySelector('#bko')?.addEventListener('click',async()=>{const ids=new Set([...d.querySelectorAll('.bkn input:checked')].map(x=>x.value));await flushSave();await inv('backup_now').catch(()=>{});for(const n of [...miss,...diff])if(ids.has(n.id))take(n);await done(ids.size)});
+ d.querySelector('#bka')?.addEventListener('click',async()=>{const newer=Object.values(S.notes).filter(n=>!isEmpty(n)&&!data.notes[n.id]);const ok=await ask(TB('Volver a esta copia','Go back to this backup'),TB('Tus notas quedarán como estaban ','Your notes will be as they were ')+whenTxt(b.time)+'. '+(newer.length?TB(`Las ${newer.length} que has creado después irán a la papelera. `,`The ${newer.length} you created later will go to the trash. `):'')+TB('Antes se guarda una copia de cómo están ahora.','A backup of how they are now is saved first.'),TB('Volver a esta copia','Go back'));if(!ok)return;
+  await flushSave();await inv('backup_now').catch(()=>{});const t=Date.now();for(const n of newer){delete S.notes[n.id];S.trash.unshift({note:n,t})}for(const n of [...miss,...diff])take(n);S.srs=data.srs||S.srs;await done(old.length)})}
+EXT.backups=backupsDialog;
 EXT.act.dkmd=(a,redraw)=>mdChoose(redraw);
+EXT.act.dkmdlost=mdLost;
+// what stays readable or stays on disk is said before, not discovered later
+EXT.wipeNote=()=>`<p>${DK.info?.mdRoot?TB('Los archivos de tu carpeta de notas no se borran. ','The files in your notes folder are not deleted. '):''}${TB('También se borran las copias automáticas y se desvinculan tus otros dispositivos.','Automatic backups are deleted too, and your other devices are unlinked.')}</p>`;
+EXT.encNote=()=>DK.info?.mdRoot?`<p>${TB('Kerno dejará de actualizar tu carpeta de notas. Los archivos que ya hay en ella siguen sin cifrar: bórralos si no quieres que nadie los lea.','Kerno will stop updating your notes folder. The files already there stay unencrypted: delete them if you do not want anyone to read them.')}</p>`:'';
 EXT.act.dkmdopen=()=>inv('reveal',{what:'md'});
-EXT.act.dkmdoff=async(a,redraw)=>{await inv('md_clear');S.md={map:{}};save();await refreshInfo();redraw()};
+EXT.act.dkmdoff=async(a,redraw)=>{await inv('md_clear');S.md={map:{}};mdMiss.clear();DK.mdErr='';DK.mdGone=null;DK.mdAsked=0;save();await refreshInfo();redraw()};
 EXT.act.synnow=(a)=>syncWith(a.dataset.id,true);
 EXT.act.synforget=async(a)=>{const p=DK.sync.peers.find(x=>x.id===a.dataset.id);const ok=await ask((LANG==='en'?'Forget ':'Olvidar ')+p.name,LANG==='en'?'Your notes stay on both devices. To sync again you will need to link them.':'Tus notas se quedan en los dos dispositivos. Para volver a sincronizar tendrás que vincularlos de nuevo.',tr('Olvidar'));if(ok){await inv('sync_forget',{id:p.id});await syncStatus()}setTimeout(()=>settingsDialog('dispositivos'),180)};
 EXT.act.synshow=async()=>{let info;try{info=await inv('sync_pair_start')}catch(e){return toast(String(e))}const parts=info.code.split('-');
@@ -581,6 +677,7 @@ const VOICE_ACT={id:'voice',g:'write',label:()=>L('Nota de voz','Voice note'),ic
  max:1800,
  task:()=>`This is the automatic transcription of a voice note. Turn it into clean written notes: remove filler words and hesitations (for example "eh", "em", "este", "o sea", "bueno", "pues", "um", "uh", "like", "you know"), stutters, repeated words and false starts; fix punctuation and capital letters; split it into short paragraphs by topic. If the speaker lists several things, write them as "- " bullets; if they say something has to be done, write it as a "- [ ] " task. Keep the speaker's words, facts and meaning: do not summarise, do not add anything and do not answer questions in it. Return only the cleaned text.`,
  minRatio:.3,maxRatio:1.4};
+KAI.voiceAct=VOICE_ACT;
 EXT.audBtn=id=>`<button class="atr" data-tr="${id}" title="${L('Transcribir y ordenar con la IA','Transcribe and tidy with the AI')}">${sv(KIC.spark,13)}<span>${L('Transcribir','Transcribe')}</span></button>`;
 async function toWav16k(dataURL){const buf=await (await fetch(dataURL)).arrayBuffer();const ac=new (window.AudioContext||window.webkitAudioContext)();let au;try{au=await ac.decodeAudioData(buf)}finally{ac.close&&ac.close()}
  const len=Math.ceil(au.duration*16000);const oc=new OfflineAudioContext(1,Math.max(1,len),16000);const src=oc.createBufferSource();src.buffer=au;src.connect(oc.destination);src.start();const r=await oc.startRendering();const f=r.getChannelData(0);
@@ -605,7 +702,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // commands
 CMDS.push({id:'aiask2',g:'IA',label:'Pedir a la IA',d:'Escribe, resume, traduce o mejora con la IA local',kw:'ia ai escribir pedir asistente redactar mejorar traducir resumir',gl:'✦',run:c=>{setTimeout(()=>kaiOpen(c&&c.b?{type:'empty',bid:c.b.id,text:'',note:noteText(S.notes[cur],6000)}:ctxNow()),30)}});
 Object.assign(I18N,{'Pedir a la IA':'Ask AI','Escribe, resume, traduce o mejora con la IA local':'Write, summarise, translate or improve with local AI'});
-window.kaiOpen=kaiOpen;KAI.apply=applyResult;KAI.toWav=toWav16k;KAI.retrieve=retrieve;KAI.actions=ACTIONS;KAI.clean=aiClean;KAI.mdToBlocks=mdToBlocks;KAI.chunks=chunks;KAI.runAction=runAction;window.__kai=KAI;
+window.kaiOpen=kaiOpen;KAI.apply=applyResult;KAI.toWav=toWav16k;KAI.retrieve=retrieve;KAI.actions=ACTIONS;KAI.clean=aiClean;KAI.mdToBlocks=mdToBlocks;KAI.chunks=chunks;KAI.runAction=runAction;KAI.promptAction=promptAction;window.__kai=KAI;
 
 css.textContent+=`
 .kai{position:fixed;z-index:60;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px var(--line2),0 18px 50px -12px rgba(15,20,30,.35);overflow:hidden;animation:kaiIn .16s cubic-bezier(.2,.8,.2,1)}
@@ -648,11 +745,11 @@ async function toggleFullscreen(){try{const w=window.__TAURI__.window.getCurrent
 document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFullscreen()}},true);
 CMDS.push({id:'fullscreen',g:'Vista',label:'Pantalla completa',d:'Oculta la barra de la ventana (F11)',kw:'pantalla completa fullscreen f11 maximizar ventana enfoque',gl:'⤢',run:()=>toggleFullscreen()});
 Object.assign(I18N,{'Pantalla completa':'Full screen','Oculta la barra de la ventana (F11)':'Hides the window bar (F11)'});
-window.__kerno={pdfToCards,pdfParagraphs,S:()=>S,cur:()=>cur,mkNote,openNote,save,persist,mdFlush,mdPull,syncWith,syncAll,aiRun,aiCards,aiSummary,aiAsk,aiOrganize,settingsDialog,manifest};
+window.__kerno={ui:{enable:enableDialog,wipe:wipeDialog,lock:lockNow,rekey:async pw=>{if(pw==null)return rekey(null,null);const salt=crypto.getRandomValues(new Uint8Array(16));return rekey(await deriveKey(pw,salt),salt)}},dirtyAssets:()=>{assetsDirty=true;return persist()},pdfToCards,pdfParagraphs,S:()=>S,cur:()=>cur,mkNote,openNote,save,persist,mdFlush,mdPull,mdAge:()=>{for(const k of mdMiss.keys())mdMiss.set(k,0)},md:{toFile:noteToFile,toBlocks:fileToBlocks},tpls:()=>TPLS.map(t=>{const n={id:'x',blocks:tplLines(t).map(x=>({...x,id:uid(),text:fillTpl(x.text||''),indent:x.indent||0}))};return n}),syncWith,syncAll,aiRun,aiCards,aiSummary,aiAsk,aiOrganize,settingsDialog,manifest};
 /* ---------- backups tab ---------- */
 EXT.tab.copias=({row})=>{const root=DK.info?.mdRoot;return `${row(tr('En este dispositivo'),'',storageInfo())}<h3>${tr('Carpeta de notas')}</h3>
- ${row(tr('Notas como archivos Markdown'),root?`<span class="act"><button class="btn sm" data-act="dkmdopen">${tr('Abrir carpeta')}</button><button class="btn sm" data-act="dkmd">${tr('Cambiar…')}</button><button class="lnk2" data-act="dkmdoff">${tr('Dejar de usar')}</button></span>`:`<button class="btn sm" data-act="dkmd">${tr('Elegir carpeta…')}</button>`,(root?`<code style="font-size:12px;word-break:break-all">${esc(root)}</code><br>`:'')+(vaultKey?tr('Con el cifrado activado, Kerno no guarda las notas como archivos sin cifrar.'):(LANG==='en'?'Each note is also a .md file in the folder you choose, compatible with Obsidian and any editor. Changes made outside Kerno come back in.':'Cada nota es también un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor. Los cambios que hagas fuera vuelven a Kerno.')))}
- ${row(tr('Copias automáticas'),`<button class="btn sm" data-act="dkbk">${tr('Ver copias')}</button>`,tr('Una copia al día de los últimos 14 días, en tu ordenador.'))}
+ ${row(tr('Notas como archivos Markdown'),root?`<span class="act"><button class="btn sm" data-act="dkmdopen">${tr('Abrir carpeta')}</button><button class="btn sm" data-act="dkmd">${tr('Cambiar…')}</button><button class="lnk2" data-act="dkmdoff">${tr('Dejar de usar')}</button></span>`:`<button class="btn sm" data-act="dkmd">${tr('Elegir carpeta…')}</button>`,(root?`<code style="font-size:12px;word-break:break-all">${esc(root)}</code><br>${DK.mdErr&&!vaultKey?`<span class="dkbad">${mdErrText(DK.mdErr)}</span><br>`:''}${DK.mdGone?`<span class="dkbad">${TB('Faltan archivos en la carpeta.','Some files are missing from the folder.')}</span> <button class="lnk2" data-act="dkmdlost">${TB('Revisar','Review')}</button><br>`:''}`:'')+(vaultKey?tr('Con el cifrado activado, Kerno no guarda las notas como archivos sin cifrar.'):(LANG==='en'?'Each note is also a .md file in the folder you choose, compatible with Obsidian and any editor. Changes made outside Kerno come back in.':'Cada nota es también un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor. Los cambios que hagas fuera vuelven a Kerno.')))}
+ ${row(tr('Copias automáticas'),`<button class="btn sm" data-act="dkbk">${tr('Ver copias')}</button>`,tr('Una cada media hora mientras usas Kerno y una al día durante dos semanas.'))}
  <h3>${tr('Exportar e importar')}</h3>${row(tr('Copia cifrada'),`<button class="btn sm" data-act="bk">${tr('Exportar…')}</button>`,tr('Un solo archivo con notas, imágenes, carpetas y repaso.'))}
  ${row(tr('Restaurar una copia'),`<label class="btn sm">${tr('Importar…')}<input type="file" id="imp" accept=".json,.kerno,application/json" hidden></label>`,tr('Se añade a lo que ya tienes.'))}
  ${row(tr('Todo en Markdown'),`<button class="btn sm" data-act="zip">${tr('Exportar .zip')}</button>`,tr('Una carpeta por cuaderno, para abrir en cualquier app.'))}

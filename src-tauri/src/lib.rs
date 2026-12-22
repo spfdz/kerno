@@ -10,7 +10,8 @@ use base64::Engine;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::{AppHandle, Manager, State};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -20,6 +21,9 @@ struct App {
     ai: Arc<ai::Ai>,
     sync: Arc<sync::Sync>,
     data_dir: PathBuf,
+    page_ready: AtomicBool,
+    closing: AtomicU8,
+    close_since: std::sync::Mutex<std::time::Instant>,
 }
 
 type S<'a> = State<'a, App>;
@@ -124,19 +128,127 @@ async fn pdf_pick_text(app: AppHandle) -> Result<Option<Value>, String> {
 
 // ---------- storage ----------
 
-#[tauri::command]
-fn kv_get(st: S, key: String) -> Result<Option<String>, String> {
-    st.store.get(&key)
+// These run on worker threads ("async"), so a slow disk never freezes the
+// window. The page sends one write at a time and waits for it.
+
+#[tauri::command(async)]
+fn kv_load(st: S, key: String) -> Result<store::Loaded, String> {
+    st.store.load(&key)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn kv_set(st: S, key: String, value: String) -> Result<(), String> {
     st.store.set(&key, &value)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn kv_del(st: S, key: String) -> Result<(), String> {
     st.store.del(&key)
+}
+
+/// "Erase everything": notes, backups, linked devices and the link to the
+/// Markdown folder (the files in that folder belong to the person and stay).
+#[tauri::command(async)]
+fn kv_wipe(st: S) -> Result<(), String> {
+    st.store.wipe()?;
+    st.files.set_root(None)?;
+    st.sync.forget_all()
+}
+
+#[tauri::command(async)]
+fn asset_set(st: S, id: String, value: String, enc: bool) -> Result<(), String> {
+    st.store.asset_set(&id, &value, enc)
+}
+
+#[tauri::command(async)]
+fn asset_del(st: S, id: String, enc: bool) -> Result<(), String> {
+    st.store.asset_del(&id, enc)
+}
+
+#[tauri::command(async)]
+fn assets_clear(st: S, enc: bool) -> Result<(), String> {
+    st.store.assets_clear(enc)
+}
+
+#[tauri::command(async)]
+fn assets_load(st: S, enc: bool) -> Result<store::Assets, String> {
+    st.store.assets_load(enc)
+}
+
+#[tauri::command(async)]
+fn backup_list(st: S) -> Vec<store::Backup> {
+    st.store.backups()
+}
+
+#[tauri::command(async)]
+fn backup_read(st: S, name: String) -> Result<String, String> {
+    st.store.backup_read(&name)
+}
+
+#[tauri::command(async)]
+fn backup_now(st: S) -> Result<(), String> {
+    st.store.backup_now()
+}
+
+// ---------- closing ----------
+// Clicking the X first asks the page to save. The window closes when the page
+// says so, or after a few seconds if the page does not answer.
+
+const OPEN: u8 = 0;
+/// Waiting for the page to answer.
+const ASKED: u8 = 1;
+/// The page answered and is saving.
+const SAVING: u8 = 2;
+/// It could not save and is asking the person what to do.
+const TALKING: u8 = 3;
+
+/// The page is up and will answer "kerno-close".
+#[tauri::command]
+fn close_ready(st: S) {
+    st.page_ready.store(true, Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn close_hold(st: S, talking: bool) {
+    st.closing.store(if talking { TALKING } else { SAVING }, Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn close_cancel(st: S) {
+    st.closing.store(OPEN, Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn close_now(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.destroy();
+    }
+}
+
+fn on_close(w: &tauri::Window, api: &tauri::CloseRequestApi) {
+    let Some(st) = w.try_state::<App>() else { return };
+    if !st.page_ready.load(Ordering::SeqCst) {
+        return;
+    }
+    let was = st.closing.load(Ordering::SeqCst);
+    let mut since = st.close_since.lock().unwrap();
+    // A second click on the X after a long wait: the page is stuck, let it go.
+    if was == SAVING && since.elapsed().as_secs() > 20 {
+        return;
+    }
+    api.prevent_close();
+    if was == OPEN {
+        *since = std::time::Instant::now();
+        st.closing.store(ASKED, Ordering::SeqCst);
+        let w = w.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            if w.state::<App>().closing.load(Ordering::SeqCst) == ASKED {
+                let _ = w.destroy();
+            }
+        });
+    }
+    let _ = w.emit("kerno-close", ());
 }
 
 // ---------- Markdown folder ----------
@@ -157,33 +269,38 @@ fn md_clear(st: S) -> Result<(), String> {
     st.files.set_root(None)
 }
 
-#[tauri::command]
-fn md_write(st: S, rel: String, content: String) -> Result<u64, String> {
-    files::write_text(&st.files, &rel, &content)
+#[tauri::command(async)]
+fn md_write(st: S, rel: String, content: String, expect: Option<u64>) -> Result<u64, String> {
+    files::write_text(&st.files, &rel, &content, expect)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
+fn md_rename(st: S, from: String, to: String) -> Result<bool, String> {
+    files::rename(&st.files, &from, &to)
+}
+
+#[tauri::command(async)]
 fn md_write_b64(st: S, rel: String, b64: String) -> Result<u64, String> {
     files::write_b64(&st.files, &rel, &b64)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn md_read(st: S, rel: String) -> Result<String, String> {
     files::read_text(&st.files, &rel)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn md_read_b64(st: S, rel: String) -> Result<String, String> {
     files::read_b64(&st.files, &rel)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn md_remove(st: S, rel: String) -> Result<(), String> {
     files::remove(&st.files, &rel)
 }
 
-#[tauri::command]
-fn md_scan(st: S) -> Result<Vec<files::Entry>, String> {
+#[tauri::command(async)]
+fn md_scan(st: S) -> Result<files::Scan, String> {
     files::scan(&st.files)
 }
 
@@ -363,6 +480,11 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .on_window_event(|w, e| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = e {
+                on_close(w, api);
+            }
+        })
         .setup(|app| {
             let handle = app.handle().clone();
             let data_dir = std::env::var("KERNO_DATA_DIR")
@@ -395,6 +517,9 @@ pub fn run() {
                 ),
                 sync,
                 data_dir,
+                page_ready: AtomicBool::new(false),
+                closing: AtomicU8::new(OPEN),
+                close_since: std::sync::Mutex::new(std::time::Instant::now()),
             });
             Ok(())
         })
@@ -405,12 +530,25 @@ pub fn run() {
             reveal,
             save_as,
             pdf_pick_text,
-            kv_get,
+            kv_load,
             kv_set,
             kv_del,
+            kv_wipe,
+            asset_set,
+            asset_del,
+            assets_clear,
+            assets_load,
+            backup_list,
+            backup_read,
+            backup_now,
+            close_ready,
+            close_hold,
+            close_cancel,
+            close_now,
             md_choose,
             md_clear,
             md_write,
+            md_rename,
             md_write_b64,
             md_read,
             md_read_b64,

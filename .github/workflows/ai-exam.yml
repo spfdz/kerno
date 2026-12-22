@@ -1,0 +1,72 @@
+# The AI exam: about 75 real tasks in six languages, marked automatically.
+# It only runs when someone starts it from the Actions tab.
+name: AI exam
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Which model to examine
+        type: choice
+        options: [avanzado, ligero]
+        default: avanzado
+      only:
+        description: Only some functions, for example "fix,translate" (empty = all)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm install --no-save franc-min@6
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      - name: Check the exam itself
+        run: node tests/ai-exam/run.mjs --fake gold --min 9.5 --out exam-results
+
+      - name: Get the AI engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p engine
+          gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64*' -D engine
+          cd engine
+          for f in *; do case "$f" in *.zip) unzip -q "$f" ;; *.tar.gz) tar xzf "$f" ;; esac; done
+          BIN=$(find "$PWD" -name llama-server -type f | head -1)
+          chmod +x "$BIN"
+          echo "BIN=$BIN" >> "$GITHUB_ENV"
+          LD_LIBRARY_PATH="$(dirname "$BIN")" "$BIN" --version
+
+      # The same files Kerno downloads (src-tauri/src/ai.rs).
+      - name: Get the model
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          URL=$(grep -A6 "id: \"$MODEL\"" src-tauri/src/ai.rs | grep -m1 -o 'https://[^"]*')
+          curl -L --fail --retry 5 -o model.gguf "$URL"
+          ls -la model.gguf
+
+      - name: Exam
+        env:
+          MODEL: ${{ inputs.model }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          export LD_LIBRARY_PATH="$(dirname "$BIN")"
+          node tests/ai-exam/run.mjs --engine "$BIN" --model model.gguf --name "$MODEL" --out exam-results ${ONLY:+--only "$ONLY"}
+          cat "exam-results/$MODEL.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-exam-${{ inputs.model }}
+          path: exam-results
