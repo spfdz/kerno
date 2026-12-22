@@ -2,6 +2,23 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.2] - Unreleased
+
+### Tables
+- Sort by any column: text, numbers, dates, status or checkboxes. Totals stay at the bottom.
+- Filter to see only some rows. Nothing is deleted, and charts still count everything.
+- Changing a column to "Date" no longer deletes texts that are not dates; "Checkbox" says so and can be undone.
+
+### Charts
+- A chart can follow a table in the note and update by itself. If the table is deleted, the chart keeps the last data.
+- Save a chart as an image, or copy it to paste it in a presentation or an email.
+- Fixed: 0,125 was read as 125; rings with more than 16 categories showed a wrong total (the rest is now "Others"); "Compare" ignored rows after the twelfth; one unit (€) spread to every key figure.
+
+### Templates
+- "My templates": create one from any note, edit it, rename it, duplicate it (also Kerno's own) and delete it, with undo.
+- Your templates keep column types, the note icon, folded sections and linked charts.
+- Duplicating a note keeps its icon and cover.
+
 ## [0.5.1] - Unreleased
 
 This version is about one thing: never losing what you write.
