@@ -43,6 +43,7 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 ## Funciones
 
 **Escribir**
+- Selecciona texto entre párrafos, listas y tablas y bórralo, cópialo, muévelo o dale formato, como en cualquier editor.
 - Escribe `/` para títulos, tareas, recuadros, código, tablas, fórmulas e imágenes.
 - Atajos de Markdown al escribir: `#`, `-`, `[]`, `>`, `---`, ` ``` `, `$$`.
 - Escritura inteligente: `->` se convierte en →, `@hoy` o `@viernes` en fechas, y las frases empiezan en mayúscula. Retroceso deshace cualquiera de ellos.
@@ -52,13 +53,21 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 **Tablas, gráficos y plantillas**
 - Tablas con columnas de texto, número, dinero, fecha, estado, lista, casilla, estrellas y progreso. Se ordenan, se filtran y se editan en el sitio.
 - Columnas que calculan: suman otra tabla, comparan, sacan una media ponderada o un porcentaje, sin escribir fórmulas.
-- Las fechas de una tabla salen en Hoy y en el calendario, y cualquier fila se puede abrir como una nota.
+- Las fechas de una tabla salen en Inicio, en su día, y cualquier fila se puede abrir como una nota.
 - Siete tipos de gráfico que pueden seguir a una tabla y actualizarse solos. Cualquiera se guarda o se copia como imagen.
 - Diez plantillas que trabajan por ti: finanzas del mes, proyecto, curso, hábitos, semana, examen, plan de clase, objetivos, lecturas y viaje. Preguntan lo necesario y empiezan el mes o la semana siguiente a partir de la anterior. Las tuyas funcionan igual: convierte cualquier nota en plantilla.
 
 <p align="center">
   <img src="assets/template-finances-es.png" alt="La plantilla de finanzas del mes: cifras, gastos y presupuesto que se suman solos" width="49%">
   <img src="assets/template-project-es.png" alt="La plantilla de proyecto: tareas con responsable y fecha, y el avance de cada persona" width="49%">
+</p>
+
+**Inicio**
+- Un solo sitio para lo que sale de todas tus notas: hoy y los próximos siete días, el calendario, las tareas y las ideas.
+- No hay que archivar nada. Escribe «Llamar a Ana el viernes» en cualquier nota y aparece en su día. Márcalo en un sitio o en el otro.
+
+<p align="center">
+  <img src="assets/home-es.png" alt="Inicio: lo atrasado, lo de hoy y los próximos siete días, sacado de todas las notas" width="860">
 </p>
 
 **Estudiar**

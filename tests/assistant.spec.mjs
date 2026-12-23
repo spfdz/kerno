@@ -1,33 +1,8 @@
 // The AI panel of the desktop app, with a stand-in for the engine: what it offers, what it sends and where it opens.
 import { test, expect } from '@playwright/test';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { start, note } from './helper.mjs';
 
-const APP = pathToFileURL(resolve('desktop-ui/index.html')).href;
-const engine = () => {
-  const L = {}, kv = {};
-  window.__emit = (e, p) => (L[e] || []).forEach((f) => f({ payload: p }));
-  const H = {
-    app_info: () => ({ version: 'test', mdRoot: null, dataDir: 'C:\\Kerno' }),
-    ai_status: () => ({ ram_gb: 16, gpu: null, cores: 8, models: [{ id: 'avanzado', name: 'Qwen3 4B Instruct', bytes: 2270000000, min_ram_gb: 8, installed: true, recommended: true }], running: 'avanzado', downloading: null, engine: true }),
-    ai_chat: (a) => new Promise((ok, no) => { window.__ai = { ...a, ok, no, tok: (t) => window.__emit('ai-token', { req: a.req, t }) }; }),
-    kv_load: ({ key }) => ({ value: kv[key] ?? null, from: null, when: null, damaged: null }),
-    kv_set: ({ key, value }) => { kv[key] = value; },
-    assets_load: () => ({ json: '{}', damaged: 0 }), backup_list: () => [], ai_pending: () => null,
-    sync_status: () => ({ id: 'a', name: 'PC', enabled: false, peers: [] }), voice_status: () => ({ engine: true, model: false, bytes: 59700000 }),
-  };
-  window.__TAURI_INTERNALS__ = {};
-  window.__TAURI__ = { core: { invoke: async (c, a) => (H[c] ? H[c](a || {}) : null) }, event: { listen: async (e, f) => { (L[e] ||= []).push(f); return () => {}; } }, window: { getCurrentWindow: () => ({ isFullscreen: async () => false, setFullscreen: async () => {} }) } };
-};
-
-test.beforeEach(async ({ page }) => {
-  page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(e.message));
-  await page.addInitScript(engine);
-  await page.goto(APP);
-  await page.click('[data-ob=skip]');
-  await expect(page.locator('textarea.ed')).toBeFocused();
-});
+test.beforeEach(async ({ page }) => start(page));
 test.afterEach(async ({ page }) => expect(page.errors).toEqual([]));
 
 test('the panel opens inside the window, also at the end of a long note', async ({ page }) => {
@@ -89,4 +64,38 @@ test('a summary goes to the top of the note only when it is accepted', async ({ 
   await expect(page.locator('#blocks')).toContainText('The beta opens to one hundred people.');
   await page.keyboard.press('Control+z');
   await expect(page.locator('#blocks')).not.toContainText('The beta opens to one hundred people.');
+});
+
+test('Stop answers at once, before the first word, and errors use plain words', async ({ page }) => {
+  await note(page, ['Web', 'The web is due on January 12 and the cover is missing.']);
+  await page.evaluate(() => { const T = window.__TAURI__.core, I = T.invoke; window.__stops = 0; T.invoke = async (c, a) => { if (c === 'ai_stop') { window.__stops++; window.__ai.ok(''); return; } return I(c, a); }; });
+  await page.keyboard.press('Control+j');
+  await page.click('#kai [data-tab=ask]');
+  await page.keyboard.type('When is the web due?');
+  await page.keyboard.press('Enter');
+  // it says what it is doing from the first moment
+  await expect(page.locator('#kaistop')).toBeVisible();
+  await expect(page.locator('#kaist')).not.toBeEmpty();
+  await page.click('#kaistop');
+  await expect(page.locator('#kaiout')).toContainText(/Stopped|Detenido/);
+  expect(await page.evaluate(() => window.__stops)).toBe(1);
+  await page.click('#kai [data-do=retry]');
+  await page.waitForTimeout(150);
+  await page.evaluate(() => window.__ai.ok('{"palabras":["web"]}'));
+  await page.waitForTimeout(150);
+  await page.evaluate(() => window.__ai.no('La IA no responde.\n\nDetalle: connection refused (os error 111)'));
+  await expect(page.locator('#kaiout .kai-err')).toContainText(/The AI is not responding|La IA no responde/);
+  await expect(page.locator('#kaiout details')).not.toHaveAttribute('open', '');
+});
+
+test('a download is always in sight and explains what it is waiting for', async ({ page }) => {
+  const emit = (o) => page.evaluate((o) => window.__emit('ai-progress', { id: 'avanzado', done: 5e8, total: 2.27e9, ...o }), o);
+  await emit({});
+  await expect(page.locator('#dkpill')).toContainText('22 %');
+  await emit({ waiting: true });
+  await expect(page.locator('#dkpill')).toContainText(/Trying again|Reintentando/);
+  await emit({ checking: true });
+  await expect(page.locator('#dkpill')).toContainText(/Checking|Comprobando/);
+  await emit({ finished: true });
+  await expect(page.locator('#dkpill')).toBeHidden();
 });

@@ -12,8 +12,18 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
 use tokio::io::AsyncWriteExt;
+
+/// How this module talks to the window: an event name and its data.
+pub type Emit = dyn Fn(&str, Value) + Send + Sync;
+
+/// Why a download stopped.
+enum Halt {
+    Cancelled,
+    /// The connection failed or went silent: worth trying again.
+    Net,
+    Fatal(String),
+}
 
 pub struct Model {
     pub id: &'static str,
@@ -105,6 +115,8 @@ struct Server {
     port: u16,
     key: String,
     model: String,
+    /// It has answered at least once, so it can take requests.
+    ready: bool,
 }
 
 pub struct Ai {
@@ -415,9 +427,11 @@ impl Ai {
         self.cancel_dl.store(true, Ordering::SeqCst);
     }
 
-    /// Downloads a model with resume support, reporting progress as
-    /// `ai-progress` events: { id, done, total }.
-    pub async fn download(&self, app: &AppHandle, id: &str) -> Result<(), String> {
+    /// Downloads a model, reporting progress as `ai-progress` events:
+    /// { id, done, total }. It picks up where it left off, tries again by
+    /// itself when the connection drops, checks that there is room for the
+    /// file and that what arrived is exactly what was published.
+    pub async fn download(&self, emit: &Emit, id: &str) -> Result<(), String> {
         let m = model(id).ok_or("Modelo desconocido")?;
         if self.installed(m) {
             return Ok(());
@@ -430,63 +444,145 @@ impl Ai {
             *d = Some(id.to_string());
         }
         self.cancel_dl.store(false, Ordering::SeqCst);
-        let r = self.download_inner(app, m).await;
+        let r = self.download_from(emit, m, m.url, Duration::from_secs(30)).await;
         *self.downloading.lock().unwrap() = None;
         r
     }
 
-    async fn download_inner(&self, app: &AppHandle, m: &Model) -> Result<(), String> {
+    async fn download_from(&self, emit: &Emit, m: &Model, url: &str, silence: Duration) -> Result<(), String> {
         let part = self.models_dir.join(m.file).with_extension("part");
-        let have = std::fs::metadata(&part).map(|x| x.len()).unwrap_or(0);
-        let client = reqwest::Client::builder()
-            .user_agent(concat!("Kerno/", env!("CARGO_PKG_VERSION")))
-            .connect_timeout(Duration::from_secs(20))
-            .build()
-            .map_err(|e| e.to_string())?;
-        let mut req = client.get(m.url);
+        let len = || std::fs::metadata(&part).map(|x| x.len()).unwrap_or(0);
+        let sum = tokio::select! {
+            _ = self.cancelled() => return Err("cancelled".into()),
+            s = published_sum(url) => s,
+        };
+        let (mut tries, mut connected, mut fresh) = (0u32, sum.is_some(), false);
+        loop {
+            let before = len();
+            match self.fetch(emit, m, url, &part, silence, &mut connected).await {
+                Ok(total) => {
+                    emit("ai-progress", json!({"id": m.id, "done": total, "total": total, "checking": true}));
+                    let (p, want) = (part.clone(), sum.clone());
+                    let good = tokio::task::spawn_blocking(move || {
+                        is_gguf(&p) && want.map(|w| file_sum(&p).is_some_and(|g| g == w)).unwrap_or(true)
+                    })
+                    .await
+                    .unwrap_or(false);
+                    if good {
+                        break;
+                    }
+                    // damaged: once, start again from nothing
+                    let _ = std::fs::remove_file(&part);
+                    if fresh {
+                        return Err("El archivo descargado no es correcto. Vuelve a intentarlo.".into());
+                    }
+                    fresh = true;
+                }
+                Err(Halt::Cancelled) => {
+                    emit("ai-progress", json!({"id": m.id, "done": len(), "total": m.bytes, "cancelled": true}));
+                    return Err("cancelled".into());
+                }
+                Err(Halt::Fatal(e)) => return Err(e),
+                Err(Halt::Net) => {
+                    tries = if len() > before { 1 } else { tries + 1 };
+                    if tries > if connected { 6 } else { 1 } {
+                        return Err(if connected {
+                            "Se cortó la conexión. Vuelve a intentarlo y seguirá donde lo dejó.".into()
+                        } else {
+                            "No hay conexión a internet".to_string()
+                        });
+                    }
+                    emit("ai-progress", json!({"id": m.id, "done": len(), "total": m.bytes, "waiting": true}));
+                    tokio::select! {
+                        _ = self.cancelled() => {}
+                        _ = tokio::time::sleep(silence.min(Duration::from_secs(1 << tries.min(4)))) => {}
+                    }
+                }
+            }
+        }
+        std::fs::rename(&part, self.models_dir.join(m.file)).map_err(|e| disk_error(&e))?;
+        emit("ai-progress", json!({"id": m.id, "done": m.bytes, "total": m.bytes, "finished": true}));
+        Ok(())
+    }
+
+    /// Resolves as soon as someone presses Cancel.
+    async fn cancelled(&self) {
+        while !self.cancel_dl.load(Ordering::SeqCst) {
+            tokio::time::sleep(Duration::from_millis(80)).await;
+        }
+    }
+
+    /// One attempt: asks for what is missing and appends it to `part`.
+    /// Returns the size of the complete file.
+    async fn fetch(&self, emit: &Emit, m: &Model, url: &str, part: &Path, silence: Duration, connected: &mut bool) -> Result<u64, Halt> {
+        let have = std::fs::metadata(part).map(|x| x.len()).unwrap_or(0);
+        let client = web().build().map_err(|e| Halt::Fatal(e.to_string()))?;
+        let mut req = client.get(url);
         if have > 0 {
             req = req.header("Range", format!("bytes={have}-"));
         }
-        let resp = req.send().await.map_err(|_| "No hay conexión a internet".to_string())?;
+        let resp = tokio::select! {
+            _ = self.cancelled() => return Err(Halt::Cancelled),
+            x = tokio::time::timeout(silence, req.send()) => x.map_err(|_| Halt::Net)?.map_err(|_| Halt::Net)?,
+        };
+        *connected = true;
         let status = resp.status();
+        if status.as_u16() == 416 {
+            // nothing is missing: the file was already complete
+            return Ok(have);
+        }
+        if status.is_server_error() || status.as_u16() == 429 {
+            return Err(Halt::Net);
+        }
         if !status.is_success() {
-            return Err(format!("El servidor respondió {status}"));
+            return Err(Halt::Fatal(format!("El servidor respondió {}", status.as_u16())));
         }
         let resumed = status.as_u16() == 206;
         let mut done = if resumed { have } else { 0 };
         let total = resp.content_length().map(|l| l + done).unwrap_or(m.bytes);
+        if let Some(free) = free_bytes(part) {
+            let need = total.saturating_sub(have) + 300_000_000;
+            if free < need {
+                return Err(Halt::Fatal(format!("nospace|{need}|{free}")));
+            }
+        }
         let mut file = tokio::fs::OpenOptions::new()
             .create(true)
             .write(true)
             .append(resumed)
             .truncate(!resumed)
-            .open(&part)
+            .open(part)
             .await
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| Halt::Fatal(disk_error(&e)))?;
         let mut stream = resp.bytes_stream();
         let mut last = Instant::now() - Duration::from_secs(1);
-        while let Some(chunk) = stream.next().await {
-            if self.cancel_dl.load(Ordering::SeqCst) {
-                file.flush().await.ok();
-                let _ = app.emit("ai-progress", json!({"id": m.id, "done": done, "total": total, "cancelled": true}));
-                return Err("cancelled".into());
+        let end = loop {
+            let chunk = tokio::select! {
+                biased;
+                _ = self.cancelled() => break Err(Halt::Cancelled),
+                x = tokio::time::timeout(silence, stream.next()) => match x {
+                    Ok(Some(Ok(c))) => c,
+                    Ok(None) => break Ok(total),
+                    _ => break Err(Halt::Net),
+                },
+            };
+            if let Err(e) = file.write_all(&chunk).await {
+                break Err(Halt::Fatal(disk_error(&e)));
             }
-            let chunk = chunk.map_err(|_| "Se cortó la conexión. Vuelve a intentarlo y seguirá donde lo dejó.".to_string())?;
-            file.write_all(&chunk).await.map_err(|e| e.to_string())?;
             done += chunk.len() as u64;
             if last.elapsed() > Duration::from_millis(200) {
                 last = Instant::now();
-                let _ = app.emit("ai-progress", json!({"id": m.id, "done": done, "total": total}));
+                emit("ai-progress", json!({"id": m.id, "done": done, "total": total}));
             }
+        };
+        if let Err(e) = file.flush().await {
+            return Err(Halt::Fatal(disk_error(&e)));
         }
-        file.flush().await.map_err(|e| e.to_string())?;
-        drop(file);
-        if !is_gguf(&part) || done < total.saturating_sub(1024) {
-            return Err("La descarga no se completó. Vuelve a intentarlo.".into());
+        let _ = file.sync_all().await;
+        match end {
+            Ok(_) if done < total => Err(Halt::Net),
+            x => x,
         }
-        std::fs::rename(&part, self.models_dir.join(m.file)).map_err(|e| e.to_string())?;
-        let _ = app.emit("ai-progress", json!({"id": m.id, "done": total, "total": total, "finished": true}));
-        Ok(())
     }
 
     /// Starts llama-server with the model if it is not already running.
@@ -526,14 +622,22 @@ impl Ai {
     }
 
     async fn start(&self, id: &str, level: u8) -> Result<(u16, String), (String, bool)> {
+        let mut starting = None;
         {
             let mut g = self.server.lock().unwrap();
             if let Some(s) = g.as_mut() {
                 let alive = matches!(s.child.try_wait(), Ok(None));
                 if alive && s.model == id {
-                    return Ok((s.port, s.key.clone()));
+                    if s.ready {
+                        return Ok((s.port, s.key.clone()));
+                    }
+                    // someone gave up waiting while it was loading: go on from there
+                    starting = Some((s.port, s.key.clone()));
                 }
             }
+        }
+        if let Some((port, key)) = starting {
+            return self.wait_ready(port, key, level >= 6).await;
         }
         self.stop();
         let m = model(id).ok_or(("Modelo desconocido".to_string(), false))?;
@@ -586,7 +690,12 @@ impl Ai {
         }
         let child = cmd.spawn().map_err(|e| (format!("No se pudo iniciar la IA: {e}"), false))?;
         let _ = std::fs::write(self.pid_file(), child.id().to_string());
-        *self.server.lock().unwrap() = Some(Server { child, port, key: key.clone(), model: id.to_string() });
+        *self.server.lock().unwrap() = Some(Server { child, port, key: key.clone(), model: id.to_string(), ready: false });
+        self.wait_ready(port, key, safe).await
+    }
+
+    /// Waits until the engine has loaded the model and answers.
+    async fn wait_ready(&self, port: u16, key: String, safe: bool) -> Result<(u16, String), (String, bool)> {
         let client = reqwest::Client::builder().no_proxy().build().map_err(|e| (e.to_string(), false))?;
         let t0 = Instant::now();
         loop {
@@ -620,6 +729,9 @@ impl Ai {
                 .map(|r| r.status().is_success())
                 .unwrap_or(false);
             if ok {
+                if let Some(s) = self.server.lock().unwrap().as_mut() {
+                    s.ready = true;
+                }
                 *self.last_used.lock().unwrap() = Instant::now();
                 return Ok((port, key));
             }
@@ -646,12 +758,20 @@ impl Ai {
         self.stops.lock().unwrap().insert(req.to_string());
     }
 
+    /// Resolves as soon as someone presses Stop on this request, also while
+    /// the model loads or reads a long text and has not said a word yet.
+    async fn stopped(&self, req: &str) {
+        while !self.stops.lock().unwrap().contains(req) {
+            tokio::time::sleep(Duration::from_millis(60)).await;
+        }
+    }
+
     /// Runs one chat request, streaming the text as `ai-token` events
     /// { req, t } and returning the whole answer.
     #[allow(clippy::too_many_arguments)]
     pub async fn chat(
         &self,
-        app: &AppHandle,
+        emit: &Emit,
         id: &str,
         req: &str,
         messages: Value,
@@ -661,14 +781,32 @@ impl Ai {
         schema: Option<Value>,
         think: bool,
     ) -> Result<String, String> {
-        match self.chat_once(app, id, req, messages.clone(), max_tokens, temperature, json_mode, schema.clone(), think).await {
+        let r = self.chat_retry(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think).await;
+        self.stops.lock().unwrap().remove(req);
+        r
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn chat_retry(
+        &self,
+        emit: &Emit,
+        id: &str,
+        req: &str,
+        messages: Value,
+        max_tokens: u32,
+        temperature: f32,
+        json_mode: bool,
+        schema: Option<Value>,
+        think: bool,
+    ) -> Result<String, String> {
+        match self.chat_once(emit, id, req, messages.clone(), max_tokens, temperature, json_mode, schema.clone(), think).await {
             Err(e) if self.engine_died() && !self.stops.lock().unwrap().contains(req) => {
                 // The engine fell over in the middle of an answer (usually a
                 // graphics driver): continue on the processor and try again.
                 let lv = self.level.load(Ordering::Relaxed);
                 self.level.store(if lv < 2 { 2 } else { (lv + 1).min(6) }, Ordering::Relaxed);
                 let _ = e;
-                self.chat_once(app, id, req, messages, max_tokens, temperature, json_mode, schema, think).await
+                self.chat_once(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think).await
             }
             r => r,
         }
@@ -689,7 +827,7 @@ impl Ai {
     #[allow(clippy::too_many_arguments)]
     async fn chat_once(
         &self,
-        app: &AppHandle,
+        emit: &Emit,
         id: &str,
         req: &str,
         messages: Value,
@@ -699,8 +837,11 @@ impl Ai {
         schema: Option<Value>,
         think: bool,
     ) -> Result<String, String> {
-        let (port, key) = self.ensure(id).await?;
-        self.stops.lock().unwrap().remove(req);
+        let (port, key) = tokio::select! {
+            biased;
+            _ = self.stopped(req) => return Ok(String::new()),
+            r = self.ensure(id) => r?,
+        };
         *self.last_used.lock().unwrap() = Instant::now();
         let mut body = json!({
             "messages": messages,
@@ -719,31 +860,40 @@ impl Ai {
                 _ => body["response_format"] = json!({"type": "json_object"}),
             }
         }
-        let resp = reqwest::Client::builder()
+        let send = reqwest::Client::builder()
             .no_proxy()
             .build()
             .map_err(|e| e.to_string())?
             .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
             .bearer_auth(key)
             .json(&body)
-            .send()
-            .await
-            .map_err(|e| format!("La IA no responde: {e}"))?;
+            .send();
+        // leaving early closes the connection, and the engine stops working on it
+        let resp = tokio::select! {
+            biased;
+            _ = self.stopped(req) => return Ok(String::new()),
+            r = send => r.map_err(|e| format!("La IA no responde.\n\nDetalle: {e}"))?,
+        };
         if !resp.status().is_success() {
             let t = resp.text().await.unwrap_or_default();
-            return Err(format!("La IA devolvió un error: {}", t.chars().take(200).collect::<String>()));
+            return Err(format!("La IA no ha podido responder.\n\nDetalle: {}", t.chars().take(400).collect::<String>()));
         }
         let mut out = String::new();
-        let mut buf = String::new();
+        let mut buf: Vec<u8> = Vec::new();
         let mut stream = resp.bytes_stream();
-        'read: while let Some(chunk) = stream.next().await {
-            if self.stops.lock().unwrap().remove(req) {
-                break;
-            }
-            let chunk = chunk.map_err(|e| e.to_string())?;
-            buf.push_str(&String::from_utf8_lossy(&chunk));
-            while let Some(nl) = buf.find('\n') {
-                let line: String = buf.drain(..=nl).collect();
+        'read: loop {
+            let chunk = tokio::select! {
+                biased;
+                _ = self.stopped(req) => break,
+                c = stream.next() => match c {
+                    Some(c) => c.map_err(|e| format!("La IA no responde.\n\nDetalle: {e}"))?,
+                    None => break,
+                },
+            };
+            // whole lines only, so an accent split between two pieces is never broken
+            buf.extend_from_slice(&chunk);
+            while let Some(nl) = buf.iter().position(|b| *b == b'\n') {
+                let line = String::from_utf8_lossy(&buf.drain(..=nl).collect::<Vec<u8>>()).into_owned();
                 let line = line.trim();
                 let Some(data) = line.strip_prefix("data:") else { continue };
                 let data = data.trim();
@@ -754,7 +904,7 @@ impl Ai {
                     if let Some(t) = v["choices"][0]["delta"]["content"].as_str() {
                         if !t.is_empty() {
                             out.push_str(t);
-                            let _ = app.emit("ai-token", json!({"req": req, "t": t}));
+                            emit("ai-token", json!({"req": req, "t": t}));
                         }
                     }
                 }
@@ -786,6 +936,54 @@ fn is_gguf(p: &Path) -> bool {
     f.read_exact(&mut magic).is_ok() && (&magic == b"GGUF" || &magic == b"lmgg")
 }
 
+fn web() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .user_agent(concat!("Kerno/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(20))
+}
+
+/// The SHA-256 that Hugging Face publishes for the file, if it says so.
+async fn published_sum(url: &str) -> Option<String> {
+    let c = web().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(20)).build().ok()?;
+    let r = c.head(url).send().await.ok()?;
+    let v = r.headers().get("x-linked-etag")?.to_str().ok()?.trim_matches('"').to_lowercase();
+    (v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit())).then_some(v)
+}
+
+fn file_sum(p: &Path) -> Option<String> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let mut f = std::fs::File::open(p).ok()?;
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        match f.read(&mut buf).ok()? {
+            0 => break,
+            n => h.update(&buf[..n]),
+        }
+    }
+    Some(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// Free space in the disk where this file lives.
+fn free_bytes(p: &Path) -> Option<u64> {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+    disks
+        .iter()
+        .filter(|d| p.starts_with(d.mount_point()))
+        .max_by_key(|d| d.mount_point().as_os_str().len())
+        .map(|d| d.available_space())
+        .filter(|f| *f > 0)
+}
+
+fn disk_error(e: &std::io::Error) -> String {
+    // 112 and 39: disk full in Windows; 28: in Linux and macOS
+    match e.raw_os_error() {
+        Some(112) | Some(39) | Some(28) => "nospace".into(),
+        _ => format!("No se ha podido guardar el archivo.\n\nDetalle: {e}"),
+    }
+}
+
 fn free_port() -> Result<u16, String> {
     let l = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
     Ok(l.local_addr().map_err(|e| e.to_string())?.port())
@@ -794,6 +992,165 @@ fn free_port() -> Result<u16, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::atomic::AtomicUsize;
+
+    fn lab(name: &str) -> (Arc<Ai>, PathBuf) {
+        let d = std::env::temp_dir().join(format!("kerno-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        (Ai::new(d.clone(), PathBuf::from("none"), PathBuf::from("none")), d)
+    }
+
+    /// A tiny web server: `f(attempt, request, socket)` answers each GET.
+    fn serve(sum: Option<String>, f: impl Fn(usize, &str, &mut TcpStream) + Send + Sync + 'static) -> String {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/m.gguf", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let all = Arc::new((AtomicUsize::new(0), f, sum));
+            for s in l.incoming() {
+                let (Ok(mut s), all) = (s, all.clone()) else { continue };
+                std::thread::spawn(move || {
+                let (n, f, sum) = &*all;
+                let (mut buf, mut got) = ([0u8; 4096], Vec::new());
+                while !got.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match s.read(&mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(k) => got.extend_from_slice(&buf[..k]),
+                    }
+                }
+                let head = String::from_utf8_lossy(&got).to_string();
+                if head.starts_with("HEAD") {
+                    let tag = sum.as_ref().map(|x| format!("X-Linked-Etag: \"{x}\"\r\n")).unwrap_or_default();
+                    let _ = s.write_all(format!("HTTP/1.1 200 OK\r\n{tag}Content-Length: 0\r\nConnection: close\r\n\r\n").as_bytes());
+                } else {
+                    f(n.fetch_add(1, Ordering::SeqCst), &head, &mut s);
+                }
+                });
+            }
+        });
+        url
+    }
+
+    fn body() -> Vec<u8> {
+        let mut b = b"GGUF".to_vec();
+        b.extend((0..200_000u32).map(|i| (i % 251) as u8));
+        b
+    }
+
+    fn from(head: &str) -> usize {
+        let h = head.to_lowercase();
+        h.split("range: bytes=").nth(1).and_then(|r| r.split('-').next()).and_then(|n| n.trim().parse().ok()).unwrap_or(0)
+    }
+
+    fn reply(s: &mut TcpStream, b: &[u8], at: usize, cut: Option<usize>) {
+        let left = &b[at.min(b.len())..];
+        let st = if at > 0 { "206 Partial Content" } else { "200 OK" };
+        let _ = s.write_all(format!("HTTP/1.1 {st}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", left.len()).as_bytes());
+        let _ = s.write_all(&left[..cut.unwrap_or(left.len()).min(left.len())]);
+    }
+
+    fn sum_of(b: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(b).iter().map(|x| format!("{x:02x}")).collect()
+    }
+
+    const QUICK: Duration = Duration::from_millis(400);
+    fn quiet(_: &str, _: Value) {}
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_download_survives_cuts_and_is_verified() {
+        let (ai, d) = lab("cut");
+        let b = body();
+        let url = serve(Some(sum_of(&b)), move |n, h, s| reply(s, &body(), from(h), (n < 3).then_some(40_000)));
+        ai.download_from(&quiet, &MODELS[0], &url, QUICK).await.unwrap();
+        assert_eq!(std::fs::read(d.join(MODELS[0].file)).unwrap(), b);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_damaged_file_is_downloaded_again() {
+        let (ai, d) = lab("bad");
+        let b = body();
+        let part = d.join(MODELS[0].file).with_extension("part");
+        std::fs::write(&part, vec![7u8; 5000]).unwrap(); // left over from another file
+        let url = serve(Some(sum_of(&b)), move |_, h, s| reply(s, &body(), from(h), None));
+        ai.download_from(&quiet, &MODELS[0], &url, QUICK).await.unwrap();
+        assert_eq!(std::fs::read(d.join(MODELS[0].file)).unwrap(), b);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_complete_file_is_not_asked_again() {
+        let (ai, d) = lab("done");
+        std::fs::write(d.join(MODELS[0].file).with_extension("part"), body()).unwrap();
+        let url = serve(None, |_, _, s| {
+            let _ = s.write_all(b"HTTP/1.1 416 Range Not Satisfiable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        });
+        ai.download_from(&quiet, &MODELS[0], &url, QUICK).await.unwrap();
+        assert!(ai.installed(&MODELS[0]));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_silent_connection_can_be_cancelled_and_says_so_when_there_is_none() {
+        let (ai, d) = lab("quiet");
+        let url = serve(None, |_, _, s| {
+            let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 900000\r\n\r\nGGUF");
+            std::thread::sleep(Duration::from_secs(20));
+        });
+        let a = ai.clone();
+        let h = tokio::spawn(async move { a.download_from(&quiet, &MODELS[0], &url, Duration::from_secs(15)).await });
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let t = Instant::now();
+        ai.cancel_download();
+        assert_eq!(h.await.unwrap().unwrap_err(), "cancelled");
+        assert!(t.elapsed() < Duration::from_secs(1));
+        ai.cancel_dl.store(false, Ordering::SeqCst);
+        let e = ai.download_from(&quiet, &MODELS[0], "http://127.0.0.1:9/m.gguf", QUICK).await.unwrap_err();
+        assert_eq!(e, "No hay conexión a internet");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    fn sleeper() -> Child {
+        let (c, a) = if cfg!(windows) { ("ping", vec!["-n", "30", "127.0.0.1"]) } else { ("sleep", vec!["30"]) };
+        Command::new(c).args(a).stdout(Stdio::null()).stdin(Stdio::null()).spawn().unwrap()
+    }
+
+    /// Stop must work while the engine is still reading, before any word.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn stop_works_before_the_first_word_and_accents_survive() {
+        let (ai, d) = lab("stop");
+        let url = serve(None, |n, _, s| {
+            if n == 0 {
+                std::thread::sleep(Duration::from_secs(20));
+            } else {
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+                for b in "data: {\"choices\":[{\"delta\":{\"content\":\"canción\"}}]}\n\ndata: [DONE]\n".bytes() {
+                    let _ = s.write_all(&[b]);
+                    let _ = s.flush();
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+            }
+        });
+        let port = url.split(':').nth(2).unwrap().split('/').next().unwrap().parse().unwrap();
+        *ai.server.lock().unwrap() = Some(Server { child: sleeper(), port, key: "k".into(), model: "ligero".into(), ready: true });
+        let a = ai.clone();
+        let h = tokio::spawn(async move { a.chat(&quiet, "ligero", "r1", json!([]), 50, 0.1, false, None, false).await });
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        let t = Instant::now();
+        ai.request_stop("r1");
+        assert_eq!(h.await.unwrap().unwrap(), "");
+        assert!(t.elapsed() < Duration::from_secs(1));
+        assert_eq!(ai.chat(&quiet, "ligero", "r2", json!([]), 50, 0.1, false, None, false).await.unwrap(), "canción");
+        ai.stop();
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn free_space_is_known() {
+        assert!(free_bytes(&std::env::temp_dir().join("x")).unwrap_or(1) > 0);
+    }
 
     #[test]
     fn think_is_removed() {

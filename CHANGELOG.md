@@ -2,7 +2,38 @@
 
 All notable changes to Kerno are documented in this file.
 
-## [0.5.4] - Unreleased
+## [0.5.5] - Unreleased
+
+Nothing new to learn: what was already there, finished.
+
+### Writing
+- Select text across paragraphs, lists and tables with the mouse or the keyboard and delete it, type over it, copy it, move it or format it all at once. Undo brings it back.
+- Copying keeps the format, inside Kerno and in other apps.
+- Deleting next to an image, a table, a voice note or some code selects it instead of breaking it. Images, voice notes and files never show their code: they are renamed.
+- The format bar has icons, and the messages that only repeated what you could see are gone.
+
+### The first minutes
+- One welcome screen and one short guide note that you try out as you read. No more sample notes, tasks or cards.
+
+### Home
+- "Today" is now Home, with four tabs: today, calendar, tasks and ideas.
+- Today only shows what has a date: what is late, today and the next seven days. Undated tasks have their own place.
+- The calendar shows what each day has, and the selected day at its side.
+- Review opens from the sidebar, and its screen goes straight to the point.
+
+### Settings
+- Files, backups and exports are together. Nothing appears twice, and technical words are gone.
+- Folders are always called folders.
+- In English, the search window no longer mixes both languages.
+
+### Local AI (desktop)
+- Stop works at once, also while the AI is loading or reading a long text.
+- Downloads check that there is enough space, try again by themselves when the connection drops, continue where they left off and verify the file. The progress is always in sight.
+- Errors are explained in plain words, in your language.
+- Stopping halfway through a long text no longer offers to replace all of it.
+- Closing the recorder by accident keeps the recording.
+
+## [0.5.4] - 2026-12-22
 
 Templates that do the work, and an assistant with a face.
 

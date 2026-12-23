@@ -15,12 +15,16 @@ const T = {
     text: 'We open the beta to the first hundred people this quarter. The date is fixed, so the scope moves: everyday things first, the rest later.',
     table: '| Task | Owner | Status | Date | Done |\n| --- | --- | --- | --- | --- |\n| Design the cover | Ana | Done | 08/01/2027 | ✓ |\n| Test on Windows 11 | Marcos | In progress | 18/01/2027 |  |\n| Translate the guide | Lucía | To do | 22/01/2027 |  |',
     chart: '```chart\ntype: column\ntitle: Sign-ups per week\n| Week | People |\n| --- | --- |\n| W1 | 18 |\n| W2 | 34 |\n| W3 | 52 |\n| W4 | 71 |\n| W5 | 96 |\n```', tags: '#work #launch', search: 'product launch',
+    study: ['Biology · Unit 3', 'What do mitochondria produce? :: ATP, the energy of the cell', 'Where is RNA made? :: In the nucleus', 'The membrane is a bilayer of {{phospholipids}}'],
+    home: (d) => [['Website', `- [ ] Send the proposal ${d(-1)}`, `Team meeting ${d(0)} at 10:00`, `- [ ] Check the home page texts ${d(0)}`, `- [ ] Publish the final version ${d(3)}`, '- [ ] Ask the studio for the photos', 'Idea: tell the story of the company in three screens'], ['Home', `- [ ] Pay the rent 650 € ${d(1)}`, `Dinner with Marta ${d(1)} at 21:00`, '- [ ] Buy coffee', `Dentist ${d(6)} at 18:30`]],
   },
   es: {
     folders: ['Personal', 'Trabajo', 'Universidad'], note: 'Plan de lanzamiento', slash: 'Repaso semanal',
     text: 'Este trimestre abrimos la beta a las primeras cien personas. La fecha es fija, así que se mueve el alcance: primero lo de todos los días, después lo demás.',
     table: '| Tarea | Responsable | Estado | Fecha | Hecho |\n| --- | --- | --- | --- | --- |\n| Diseñar la portada | Ana | Hecho | 08/01/2027 | ✓ |\n| Probar en Windows 11 | Marcos | En curso | 18/01/2027 |  |\n| Traducir la guía | Lucía | Pendiente | 22/01/2027 |  |',
     chart: '```chart\ntipo: columnas\ntítulo: Altas por semana\n| Semana | Personas |\n| --- | --- |\n| S1 | 18 |\n| S2 | 34 |\n| S3 | 52 |\n| S4 | 71 |\n| S5 | 96 |\n```', tags: '#trabajo #lanzamiento', search: 'plan de lanzamiento',
+    study: ['Biología · Tema 3', '¿Qué producen las mitocondrias? :: ATP, la energía de la célula', '¿Dónde se fabrica el ARN? :: En el núcleo', 'La membrana es una bicapa de {{fosfolípidos}}'],
+    home: (d) => [['Página web', `- [ ] Enviar la propuesta ${d(-1)}`, `Reunión de equipo ${d(0)} a las 10:00`, `- [ ] Revisar los textos de la portada ${d(0)}`, `- [ ] Publicar la versión final ${d(3)}`, '- [ ] Pedir las fotos al estudio', 'Idea: contar la historia de la empresa en tres pantallas'], ['Casa', `- [ ] Pagar el alquiler 650 € ${d(1)}`, `Cena con Marta ${d(1)} a las 21:00`, '- [ ] Comprar café', `Dentista ${d(6)} a las 18:30`]],
   },
 };
 
@@ -45,6 +49,8 @@ async function launchNote(page, t) {
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 }
+const day = (k) => { const d = new Date(Date.now() + k * 864e5); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+const add = async (page, notes) => { await page.setInputFiles('#mdIn', notes.map((n) => ({ name: `${n[0]}.md`, mimeType: 'text/markdown', buffer: Buffer.from(`# ${n[0]}\n\n${n.slice(1).join('\n')}\n`) }))); await page.waitForTimeout(600); };
 const calm = async (page) => { await page.evaluate(() => { document.activeElement.blur(); document.querySelector('#toast')?.classList.remove('on'); document.querySelector('#tipB')?.remove(); }); await page.mouse.move(700, 790); await page.waitForTimeout(700); };
 
 if (only === 'all' || only === 'stills') {
@@ -68,6 +74,16 @@ if (only === 'all' || only === 'stills') {
     await page.screenshot({ path: `assets/slash-${lang}.png` });
     await page.context().close();
     page = await start(lang);
+    await add(page, T[lang].home(day));
+    await add(page, [T[lang].study]);
+    await page.keyboard.press('Control+.');
+    await page.waitForTimeout(400);
+    await page.click('#sb [data-nav=today]');
+    await calm(page);
+    await page.screenshot({ path: `assets/home-${lang}.png` });
+    await page.context().close();
+    page = await start(lang);
+    await add(page, [T[lang].study]);
     await calm(page);
     await page.keyboard.press('Alt+r');
     await page.waitForTimeout(500);

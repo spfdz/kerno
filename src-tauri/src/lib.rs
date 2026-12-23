@@ -314,7 +314,7 @@ fn ai_status(st: S) -> ai::Status {
 #[tauri::command]
 async fn ai_download(app: AppHandle, id: String) -> Result<(), String> {
     let a = app.state::<App>().ai.clone();
-    a.download(&app, &id).await
+    a.download(&move |e, v| { let _ = app.emit(e, v); }, &id).await
 }
 
 #[tauri::command]
@@ -364,7 +364,7 @@ async fn ai_chat(
     think: Option<bool>,
 ) -> Result<String, String> {
     let a = app.state::<App>().ai.clone();
-    a.chat(&app, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false), schema, think.unwrap_or(false))
+    a.chat(&move |e, v| { let _ = app.emit(e, v); }, &model, &req, messages, max_tokens.unwrap_or(800), temperature.unwrap_or(0.3), json.unwrap_or(false), schema, think.unwrap_or(false))
         .await
 }
 

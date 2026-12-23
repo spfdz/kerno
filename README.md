@@ -48,6 +48,7 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 ## Features
 
 **Writing**
+- Select text across paragraphs, lists and tables and delete, copy, move or format it, like in any editor.
 - Type `/` for headings, tasks, callouts, code, tables, formulas and images.
 - Markdown shortcuts as you type: `#`, `-`, `[]`, `>`, `---`, ` ``` `, `$$`.
 - Smart typing: `->` becomes →, `@today` or `@friday` become dates, sentences start with a capital letter. Press Backspace to undo any of them.
@@ -57,13 +58,21 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 **Tables, charts and templates**
 - Tables with text, number, money, date, status, list, checkbox, star and progress columns. Sort, filter and edit them in place.
 - Columns that calculate: add up another table, compare, get a weighted average or a percentage, without writing formulas.
-- Dates in a table show up in Today and in the calendar, and any row can open as its own note.
+- Dates in a table show up in Home, on their day, and any row can open as its own note.
 - Seven kinds of charts that can follow a table and update by themselves. Save or copy any of them as an image.
 - Ten templates that do the work: monthly finances, project, school year, habits, week, exam, lesson plan, goals, reading and trip. They ask what they need, and start the next month or week from the last one. Yours work the same way: turn any note into a template.
 
 <p align="center">
   <img src="assets/template-finances-en.png" alt="The monthly finances template: figures, expenses and budget that add up by themselves" width="49%">
   <img src="assets/template-project-en.png" alt="The project template: tasks with owner and date, and the progress of each person" width="49%">
+</p>
+
+**Home**
+- One place for what comes from all your notes: today and the next seven days, a calendar, your tasks and your ideas.
+- Nothing to file. Write "Call Ana on Friday" in any note and it shows up on its day. Tick it in either place.
+
+<p align="center">
+  <img src="assets/home-en.png" alt="Home: what is late, what is for today and the next seven days, taken from every note" width="860">
 </p>
 
 **Studying**
