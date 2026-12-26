@@ -1,9 +1,9 @@
 /* ---------- los chats guardados ----------
-   La lista, con su buscador: los fijados arriba y los demás por fechas. En el ordenador va en una columna, al lado de la
-   conversación; en el móvil es una página del chat. Cada conversación lleva, además de lo suyo, pin, arch y de quién es su
+   La lista, con su buscador: los fijados arriba y los demás por fechas. En el ordenador va en una columna, a la derecha de la
+   conversación, que se abre con el chat; en el móvil es una página del chat. Cada conversación lleva, además de lo suyo, pin, arch y de quién es su
    nombre: by 'me' (lo ha escrito quien usa Kerno) o 'ai' (lo ha puesto KernoAI). Sin by, son las primeras palabras. */
-const CLI = { pen: '<path d="M5 19l1.100-4.300L15.800 5a2 2 0 0 1 2.800 0l.400.400a2 2 0 0 1 0 2.800L9.300 17.900z"/><path d="M14 6.800l3.200 3.200"/>', side: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9.500 5v14"/>', bin: PI.bin, pin: PI.pin };
-const CL = { q: '', arch: false };
+const CLI = { pen: '<path d="M5 19l1.100-4.300L15.800 5a2 2 0 0 1 2.800 0l.400.400a2 2 0 0 1 0 2.800L9.300 17.900z"/><path d="M14 6.800l3.200 3.200"/>', side: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/>', bin: PI.bin, pin: PI.pin };
+const CL = { q: '', arch: false, on: true };
 const clTitle = c => c.title || L('Chat nuevo', 'New chat');
 /* las primeras palabras de lo que se pregunta, sin cortar ninguna */
 function clFirst(q) {
@@ -14,22 +14,25 @@ function clFirst(q) {
 
 /* ---------- la lista ---------- */
 const clBox = () => CH.el?.querySelector('.cxl');
-const clWide = () => !!CH.el && CH.el.clientWidth >= 820; // caben la lista y la conversación
-const clOn = () => clWide() && S.settings.chl !== 0 && chats().length > 0;
+const clWide = () => !!CH.el && CH.el.clientWidth >= (onPhone() ? 820 : 700); // caben la lista y la conversación
+const clOn = () => clWide() && CL.on;
 /* pone cada cosa en su sitio: columna, página o nada */
 function clLay() {
   const el = CH.el;
   if (!el) return;
   const w = clWide();
   if (w) CH.list = false;
+  el.classList.toggle('wide', w);
   el.classList.toggle('col', clOn());
   el.classList.toggle('lst', !!CH.list);
   document.body.classList.toggle('cxls', !!CH.list);
   el.querySelector('.cx-mn').inert = !!CH.list;
   clDraw();
+  EXT.bar?.();
 }
 function clOpen() {
-  if (clWide() && chats().length) { S.settings.chl = S.settings.chl === 0 ? 1 : 0; save(); clLay(); chatHead(); if (clOn()) clBox().querySelector('input').focus({ preventScroll: true }); return; }
+  if (clWide()) { CL.on = !CL.on; clLay(); chatHead(); return; }
+  if (CH.list) return clClose();
   CH.list = true;
   CL.q = '';
   CL.arch = false;

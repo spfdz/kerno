@@ -2,17 +2,17 @@
 let filt={kind:'all'};
 let SBA=null,SBN=innerWidth<760;const SB0=272,SBMIN=220,SBMAX=360,sbClamp=w=>Math.round(Math.max(SBMIN,Math.min(SBMAX,w)));
 // al abrir la app se ve antes la nota; la barra, que mira todas las notas, se prepara justo después
-let SBW=0;function renderSidebar(){if(SBW||!S)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
+let SBW=0;function renderSidebar(){if(!S)return;EXT.bar?.();if(SBW)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
 function renderSidebar0(){
  const due=dueCards();
  $('#mRn').textContent=due.length?due.length:'';moveInd();
  const lpOn=document.body.classList.contains('lp-open');
  const chev=(f,open)=>`<span class="chev${open?' open':''}" data-fold="${esc(f)}">${IC.chev}</span>`;
  const cx=!!$('#cx'),inV=VW.open&&!cx,on=(k,v)=>(lpOn&&!cx&&!inV&&filt.kind===k&&(v==null||filt.val===v))||(k==='folder'&&inV&&VW.tab==='books'&&VW.f===v)?' on':'';
- const tops=S.folders.filter(f=>!f.includes('/')).sort((a,b)=>a.localeCompare(b,'es'));
- const fRow=f=>{const kids=S.folders.filter(k=>k.startsWith(f+'/')).sort((a,b)=>a.localeCompare(b,'es'));const open=S.settings.open[f]!==false;
-  return `<div class="row f${on('folder',f)}" role="button" tabindex="0" data-folder="${esc(f)}"${kids.length?` aria-expanded="${open}"`:''}>${folIco(f)}<span class="nm" title="${esc(f)}">${esc(f)}</span><button class="mini" data-fmenu="${esc(f)}" aria-label="Opciones de ${esc(f)}" title="Opciones">${IC.dots}</button>${kids.length?chev(f,open):''}</div>`+(open?kids.map(k=>`<div class="row f sub${on('folder',k)}" role="button" tabindex="0" data-folder="${esc(k)}">${folIco(k)}<span class="nm" title="${esc(folderName(k))}">${esc(folderName(k))}</span><button class="mini" data-fmenu="${esc(k)}" aria-label="Opciones de ${esc(folderName(k))}" title="Opciones">${IC.dots}</button></div>`).join(''):'')};
- const fh=tops.map(fRow).join('');
+ const tops=bkTops();
+ const fRow=(f,d=0)=>{const kids=bkKids(f),open=S.settings.open[f]!==false,nm=folderName(f);
+  return `<div class="row f${d?' sub':''}${on('folder',f)}"${d?` style="--d:${Math.min(d,5)}"`:''} role="button" tabindex="0" data-folder="${esc(f)}"${kids.length?` aria-expanded="${open}"`:''}>${folIco(f)}<span class="nm" title="${esc(bkWay(f))}">${esc(nm)}</span><button class="mini" data-fmenu="${esc(f)}" aria-label="Opciones de ${esc(nm)}" title="Opciones">${IC.dots}</button>${kids.length?chev(f,open):''}</div>`+(open?kids.map(k=>fRow(k,d+1)).join(''):'')};
+ const fh=tops.map(f=>fRow(f)).join('');
  const tags=allTags(),tOpen=S.settings.tagsOpen;
  $('#sb').innerHTML=`<div class="brand"></div>
  <div class="sbt"><button class="row" id="sbNew">${IC.plus}<span class="nm">Nueva nota</span><kbd>${ALT}N</kbd></button><button class="row" id="sbSearch">${IC.search}<span class="nm">Buscar</span><kbd>${MOD}K</kbd></button></div>
@@ -27,15 +27,13 @@ function renderSidebar0(){
  ${sbOn()?sbSide(on,fRow):`<div class="sec bk-sec"><div class="bk-hd"><div class="row${inV&&VW.tab==='books'&&!VW.f?' on':''}" role="button" tabindex="0" data-nav="books">${sv(BKI)}<span class="nm">${LX('Carpetas','Folders')}</span></div><button class="mini" id="addF" aria-label="${LX('Nueva carpeta','New folder')}" title="${LX('Nueva carpeta','New folder')}">${IC.plus}</button></div>${fh}</div>`}
  ${tags.length&&uses('tags')?`<div class="sec"><button class="sech" id="tagT" aria-expanded="${tOpen}"><span class="sp">Etiquetas</span><span class="chev${tOpen?' open':''}">${IC.chev}</span></button>${tOpen?`<div class="chips">${tags.map(([t])=>`<button class="chip${on('tag',t)}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
  </div>
- <div class="sbf"><button class="ib" id="setB" aria-label="Ajustes" title="Ajustes">${IC.gear}</button><button class="ib${on('trash')}" id="trashB" aria-label="Papelera" title="Papelera">${IC.trash}</button><button class="ib" id="helpB" aria-label="Ayuda y atajos" title="Ayuda y atajos">${IC.help}</button><button class="ib" id="themeB" aria-label="Cambiar tema" title="Cambiar tema">${effDark()?IC.sun:IC.moon}</button>${vaultKey?`<button class="ib" id="lockNow" aria-label="Bloquear ahora" title="Bloquear ahora">${IC.lock}</button>`:''}</div>`}
+ <div class="sbf"><button class="ib" id="setB" aria-label="Ajustes" title="Ajustes">${IC.gear}</button><button class="ib${on('trash')}" id="trashB" aria-label="Papelera" title="Papelera">${IC.trash}</button>${vaultKey?`<button class="ib" id="lockNow" aria-label="Bloquear ahora" title="Bloquear ahora">${IC.lock}</button>`:''}</div>`}
 $('#sb').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#sbNew'))return newNoteOpen();
  if(t.closest('#sbSearch'))return openPalette();
  if(t.closest('#addF'))return folderDialog('');
  if(t.closest('#tagT')){S.settings.tagsOpen=!S.settings.tagsOpen;save();return renderSidebar()}
- if(t.closest('#themeB'))return toggleTheme(t.closest('#themeB'));
  if(t.closest('#setB'))return settingsDialog();
- if(t.closest('#helpB'))return helpDialog();
  if(t.closest('#trashB'))return showList({kind:'trash'},true);
  if(t.closest('#lockNow'))return lockNow();
  const fm=t.closest('[data-fmenu]');if(fm)return folderMenu(fm);

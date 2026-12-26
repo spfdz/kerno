@@ -64,7 +64,7 @@ async function makePdf(n){
   lines.forEach((ln,i)=>{need(lead);y-=lead;if(i===0&&marker)marker(y);if(quote)rule(quote,y-4,quote,y+lead-5,.7,1.2);let xx=x;if(rtl){const s=ln.map(t=>t.t).join('');txt(s,f,sz,x+w-twid(s,f,sz),y,g);return}for(const t of together(ln)){if(t.k)ops.push(`${t.k} ${xx.toFixed(2)} ${(y-sz*.28).toFixed(2)} ${t.w.toFixed(2)} ${(sz*1.24).toFixed(2)} re f`);txt(t.t,t.f,t.sz,xx,y,t.c||g);if(t.u)rule(xx,y-2.2,xx+t.w,y-2.2,.55,.6);xx+=t.w}});y-=after}
  const cardify=c=>{if(c.includes('`'))return c;let m=c.match(CARD3)||c.match(CARD);if(m)return `**${m[1].trim()}** — ${m[2].trim()}`;m=c.match(CARDM);return m?`**${m[1].trim()}**`:c};
  para(titleOf(n),{f:'B',sz:25,lead:30,after:4});
- para(fmtDate(n.updated)+(n.folder?'  ·  '+n.folder.replace('/',' › '):''),{f:'I',sz:10,lead:14,g:.45,after:20});
+ para(fmtDate(n.updated)+(n.folder?'  ·  '+n.folder.replaceAll('/',' › '):''),{f:'I',sz:10,lead:14,g:.45,after:20});
  let FL=null; // una imagen con el texto al lado, en su columna
  const LY=layout(n);n.blocks.forEach((b,i)=>{if(i===0)return;let x=ML+(b.indent||0)*16,w=CW-(b.indent||0)*16;const t=b.text;
   if(FL){const same=FL.pg===pages.length;if(!LY[i].sd){if(same)y=Math.min(y,FL.bot-8);FL=null}else{w-=FL.w+14;if(FL.p==='l')x+=FL.w+14}}

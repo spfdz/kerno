@@ -53,6 +53,7 @@ function chatOpen(o = {}) {
     CH.list = false;
     CL.q = '';
     CL.arch = false;
+    CL.on = true; // al abrir KernoAI se ven los chats
     chatWire(el);
     clWire(el);
     clMake();
@@ -64,7 +65,7 @@ function chatOpen(o = {}) {
   $('#tipB')?.remove();
   phSync();
   renderSidebar();
-  if (!onPhone()) setTimeout(() => CH.el?.querySelector('textarea')?.focus({ preventScroll: true }), 60);
+  if (!onPhone()) setTimeout(() => { if (CH.el && !CH.el.contains(document.activeElement)) CH.el.querySelector('textarea')?.focus({ preventScroll: true }); }, 60);
 }
 function chatClose() {
   const el = CH.el;
@@ -130,7 +131,7 @@ function chatHead() {
   const h = CH.el?.querySelector('.cx-h'), c = h && cxC();
   if (!h) return;
   const has = c.msgs.length > 0, col = clOn();
-  h.innerHTML = `${cxBtn('close', onPhone() ? CXI.back : CXI.x, onPhone() ? L('Volver', 'Back') : L('Cerrar', 'Close'))}${has ? `<button class="cx-tt" data-cx="menu" aria-haspopup="menu" title="${L('Opciones del chat', 'Chat options')}">${c.pin ? sv(PI.pin, 14) : ''}<b translate="no">${esc(clTitle(c))}</b>${sv(CXI.chev, 14)}</button>` : CH.tab ? `<h1>Chat</h1>` : `<b>${L('Chat nuevo', 'New chat')}</b>`}${col ? '' : cxBtn('new', CXI.add, L('Chat nuevo', 'New chat')) + (chats().length || onPhone() ? cxBtn('hist', clWide() ? CLI.side : CXI.hist, L('Tus chats', 'Your chats')) : '')}`;
+  h.innerHTML = `${cxBtn('close', onPhone() ? CXI.back : CXI.x, onPhone() ? L('Volver', 'Back') : L('Cerrar', 'Close'))}${has ? `<button class="cx-tt" data-cx="menu" aria-haspopup="menu" title="${L('Opciones del chat', 'Chat options')}">${c.pin ? sv(PI.pin, 14) : ''}<b translate="no">${esc(clTitle(c))}</b>${sv(CXI.chev, 14)}</button>` : CH.tab ? `<h1>Chat</h1>` : `<b>${L('Chat nuevo', 'New chat')}</b>`}${col ? '' : cxBtn('new', CXI.add, L('Chat nuevo', 'New chat')) + (onPhone() ? cxBtn('hist', clWide() ? CLI.side : CXI.hist, L('Tus chats', 'Your chats')) : '')}`;
 }
 function chatList(hello) {
   const el = CH.el, c = cxC(), box = el?.querySelector('.cx-i');
@@ -286,8 +287,8 @@ function chatPick(c, one, fn) {
   d.classList.add('cx-pk');
   const row = (k, id, ic, t, s, on) => `<button class="cx-r" data-k="${k}" data-id="${esc(id)}"${one ? '' : ` role="checkbox" aria-checked="${on}"`}><i>${ic}</i><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>${one ? '' : `<em>${sv(CXI.check, 15)}</em>`}</button>`;
   const draw = () => {
-    const q = nrm(d.querySelector('#cxq').value.trim()), Fs = one ? [] : S.folders.filter(f => !q || nrm(f).includes(q)).sort((a, b) => a.localeCompare(b)), Ns = all.filter(n => !q || nrm(titleOf(n)).includes(q)).sort((a, b) => N.has(b.id) - N.has(a.id)).slice(0, 80);
-    d.querySelector('.cx-pl').innerHTML = (one && !q ? row('new', '', sv(CXI.put, 19), L('Una nota nueva', 'A new note'), '') : '') + (Fs.length ? `<h4>${tr('Carpetas')}</h4>` + Fs.map(f => { const k = all.filter(n => n.folder === f || n.folder.startsWith(f + '/')).length; return row('f', f, folIco(f), f.replace('/', ' › '), k === 1 ? L('1 nota', '1 note') : L(`${k} notas`, `${k} notes`), F.has(f)); }).join('') : '') + (Ns.length ? `<h4>${tr('Notas')}</h4>` + Ns.map(n => row('n', n.id, isIco(n.icon) ? icoHTML(n.icon, 19) : sv(CXI.note, 19), titleOf(n), n.folder ? folderName(n.folder) : '', N.has(n.id))).join('') : '') || `<p class="cx-none">${L('No hay nada con ese nombre', 'Nothing with that name')}</p>`;
+    const q = nrm(d.querySelector('#cxq').value.trim()), Fs = one ? [] : bkTree().filter(f => !q || nrm(f).includes(q)), Ns = all.filter(n => !q || nrm(titleOf(n)).includes(q)).sort((a, b) => N.has(b.id) - N.has(a.id)).slice(0, 80);
+    d.querySelector('.cx-pl').innerHTML = (one && !q ? row('new', '', sv(CXI.put, 19), L('Una nota nueva', 'A new note'), '') : '') + (Fs.length ? `<h4>${tr('Carpetas')}</h4>` + Fs.map(f => { const k = all.filter(n => n.folder === f || n.folder.startsWith(f + '/')).length; return row('f', f, folIco(f), f.replaceAll('/', ' › '), k === 1 ? L('1 nota', '1 note') : L(`${k} notas`, `${k} notes`), F.has(f)); }).join('') : '') + (Ns.length ? `<h4>${tr('Notas')}</h4>` + Ns.map(n => row('n', n.id, isIco(n.icon) ? icoHTML(n.icon, 19) : sv(CXI.note, 19), titleOf(n), n.folder ? folderName(n.folder) : '', N.has(n.id))).join('') : '') || `<p class="cx-none">${L('No hay nada con ese nombre', 'Nothing with that name')}</p>`;
     const ok = d.querySelector('[data-ok]'), k = N.size + F.size;
     if (ok) { ok.textContent = k ? L(`Usar ${k}`, `Use ${k}`) : L('Listo', 'Done'); }
   };
@@ -551,4 +552,5 @@ async function chatEdit(c, m, q, R, n, kind) {
 }
 EXT.chat = chatOpen;
 EXT.chatClose = chatClose;
+EXT.chats = () => clOpen();
 KAI.chat = { kind: chatKind, target: chatTarget, diff: cxDiff };

@@ -85,7 +85,7 @@ function chartAsk(b) {
 /* ---------- los botones ---------- */
 const addBt = document.createElement('button');
 addBt.id = 'addBtn';
-addBt.className = 'ib chrome';
+addBt.className = 'ib';
 addBt.innerHTML = sv('<path d="M12 5v14M5 12h14"/>', 19);
 $('#srchBtn').before(addBt);
 addBt.addEventListener('mousedown', e => e.preventDefault());

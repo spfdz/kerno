@@ -1,0 +1,15 @@
+/* ---------- arrastrar carpetas ---------- */
+#fdg{position:fixed;left:0;top:0;z-index:calc(var(--z-top) + 4);pointer-events:none;transform-origin:0 0;will-change:transform}#fdg>b{display:block;margin:9px 0 0 2px;overflow:hidden;font:500 14px/1.3 var(--sans);color:var(--ink-h);text-overflow:ellipsis;white-space:nowrap;transition:opacity var(--t1)}
+#fdg .nbc{transition:filter var(--t2),scale var(--t2) var(--e)}#fdg.up .nbc{scale:1.04;filter:drop-shadow(0 10px 18px light-dark(rgba(20,40,90,.26),rgba(0,0,0,.6)))}
+#fdg.in{transition:transform .2s var(--e)}#fdg.in:not(.row)>b{opacity:0}
+:is(#fdg,.fd-k).row{display:flex;align-items:center;gap:9px;width:max-content;max-width:240px;box-sizing:border-box;min-height:36px;padding:6px 14px 6px 11px;border-radius:var(--r2);background:var(--bg3);box-shadow:var(--shw),0 0 0 1px var(--line)}:is(#fdg,.fd-k).row>b{min-width:0;margin:0}
+/* de dónde sale: en la cuadrícula deja su hueco; en la barra, se apaga */
+.nbk.fd-src{visibility:hidden}#sb .row.fd-src{opacity:.4}
+/* dónde va a caer: la carpeta se abre para recibirla */
+.nbk:is(.fd-in,.drop)>.nbc>.nbc-f{transform:perspective(500cqw) rotateX(-46deg)}.nbk:is(.fd-in,.drop)>.nbc>.nbc-s{transform:translateY(10%)}.nbk:is(.fd-in,.drop) .nbc>.nbc-i{transform:translateY(13%)}.nbk:is(.fd-in,.drop)>b{color:var(--acc-t)}
+:is(#sb .row,.bk-b).fd-to{background:color-mix(in srgb,var(--acc) 12%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--ink-h)}
+.fd-k{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.fd-k>b{display:none}.fd-k.row>b{display:block;color:var(--ink-h);font:500 14px/1.3 var(--sans)}
+body.dragfold,body.dragfold *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}body.dragfold #sb .row:hover:not(.on){background:transparent}body.dragfold .nbk:hover .nbc{transform:none}body.dragfold #trashB.fd-to{background:color-mix(in srgb,var(--dng) 14%,transparent);color:var(--dng)}
+body.ph .nbk{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* crear una dentro: en el móvil, solo el dibujo */
+body.ph #lp .bk-a .bk-n1{flex:none;width:46px;padding:0}body.ph #lp .bk-a .bk-n1 span{display:none}body.ph.tab #lp .bk-a .bk-n1 svg{display:block}

@@ -103,7 +103,7 @@ body:is(.o-pal,#_._) #bsbar{opacity:0}
 .ibtn:hover{background:var(--hov);color:var(--ink-h)}
 .sech{min-height:30px}
 .row .mini{width:24px;height:24px;border-radius:var(--r1);margin-left:auto;flex:none}
-#sb .row.sub{padding-left:36px}
+#sb .row.sub{padding-left:calc(14px + var(--d,1)*22px)}
 .chev{display:grid;place-items:center;width:20px;height:20px;flex:none;color:var(--ink3)}
 .chev.none{visibility:hidden}
 .badge{margin-left:auto;font:500 12px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);padding-right:4px}
@@ -167,8 +167,6 @@ body:is(.o-pal,#_._) #bsbar{opacity:0}
 .bars i{flex:1;background:var(--ink3);border-radius:2px;opacity:.55}
 .bars i:first-child{background:var(--ink-h);opacity:1}
 .mans{text-align:left}.mans .blk .c{font-size:17px}
-body.focus .chrome{opacity:0}
-body.focus .chrome:hover{opacity:1}
 body.focus #blocks:focus-within .blk:not(.editing){opacity:.22}
 body.focus #bl,body.focus #hint{opacity:.22}
 #toast{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:14px;align-items:center;margin:0}#toast span{min-width:0;text-align:left;text-wrap:balance}#toast button{flex:none}

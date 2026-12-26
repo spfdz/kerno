@@ -7,7 +7,7 @@
 <meta name="description" content="Kerno: notas rápidas, privadas y minimalistas con repaso espaciado. Sin cuentas, sin internet.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-15%20-6%20276%20277%22%3E%3Cstyle%3Epath%7Bfill%3A%231d1d1f%7D%40media%28prefers-color-scheme%3Adark%29%7Bpath%7Bfill%3A%23f5f5f7%7D%7D%3C/style%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M112%20263C103%20261%2015%20209%209%20203C-0%20194%20-0%20196%20-0%20132C-0%2062%20-1%2066%2028%2049C74%2023%20109%203%20114%202C127%20-3%20133%20-1%20163%2017C177%2025%20199%2038%20212%2046C236%2060%20239%2062%20243%2069L246%2074L246%20127C246%20179%20246%20180%20244%20184C239%20194%20226%20196%20218%20188L214%20184L213%20136C212%2085%20212%2084%20208%2082C203%2079%20206%2078%20132%20120C112%20132%20112%20131%20135%20150C186%20194%20202%20208%20203%20211C205%20218%20204%20223%20199%20228C195%20231%20139%20262%20134%20264C128%20265%20118%20265%20112%20263ZM136%20224C148%20215%20152%20220%2093%20169C62%20142%2062%20142%2060%20130C59%20122%2060%20118%2063%20115C64%20114%2079%20105%2097%2095C165%2055%20162%2057%20160%2053C160%2052%20154%2048%20145%2043C123%2031%20128%2030%2082%2056C62%2068%2044%2079%2042%2080C36%2086%2036%2087%2036%20134L36%20177L39%20181C41%20184%2046%20187%2062%20196C73%20202%2090%20212%20100%20218C118%20229%20119%20229%20124%20229C129%20228%20131%20228%20136%20224Z%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%232b95ff%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%230071e3%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230058c4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22132%22%20fill=%22url(%23g)%22/%3E%3Cg%20transform=%22translate(256%20256)%20scale(1.65)%22%3E%3Cpath%20d=%22M-96.99%20-50.80A9.00%209.00%200%200%201%20-92.49%20-58.60L-71.50%20-70.72A9.00%209.00%200%200%201%20-58.00%20-62.93L-58.00%2062.93A9.00%209.00%200%200%201%20-71.50%2070.72L-92.49%2058.60A9.00%209.00%200%200%201%20-96.99%2050.80Z%22%20fill=%22%23ffffff%22/%3E%3CclipPath%20id=%22m%22%3E%3Cpath%20d=%22M-37.81%202.21A5.40%205.40%200%200%201%20-37.81%20-2.21L4.92%20-97.70A9.00%209.00%200%200%201%2017.64%20-101.82L87.14%20-61.69A7.20%207.20%200%200%201%2087.64%20-49.53L20.76%20-3.29A4.00%204.00%200%200%200%2020.76%203.29L87.64%2049.53A7.20%207.20%200%200%201%2087.14%2061.69L17.64%20101.82A9.00%209.00%200%200%201%204.92%2097.70Z%22/%3E%3C/clipPath%3E%3Cg%20clip-path=%22url(%23m)%22%3E%3Cpath%20d=%22M-60-130H130V.3H-60z%22%20fill=%22%23ffffff%22/%3E%3Cpath%20d=%22M-60%200H130V130H-60z%22%20fill=%22%23c2dcff%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="Kerno es una app de notas local y privada que abre directamente una nota en blanco a pantalla completa. Se escribe con Markdown en vivo, comandos con barra, bloques desplegables, datos ocultos, tarjetas de repaso y enlaces entre notas. Tiene una barra lateral oculta con carpetas y etiquetas, un buscador central y un modo repaso. Diseño minimalista en claro y oscuro, parecido a Apple Notes, Logseq u Obsidian.">
 <style>/*__INTER__*/
 /*@ styles/base.css */
@@ -43,6 +43,7 @@
 /*@ styles/ocr.css */
 /*@ styles/modes.css */
 /*@ styles/books.css */
+/*@ styles/books-move.css */
 /*@ styles/search.css */
 /*@ styles/practice.css */
 /*@ styles/simple.css */
@@ -53,15 +54,18 @@
 /*@ styles/board.css */
 /*@ styles/color.css */
 /*@ styles/protect.css */
+/*@ styles/print.css */
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="-15 -6 276 277"><path fill="currentColor" fill-rule="evenodd" d="M112 263C103 261 15 209 9 203C-0 194 -0 196 -0 132C-0 62 -1 66 28 49C74 23 109 3 114 2C127 -3 133 -1 163 17C177 25 199 38 212 46C236 60 239 62 243 69L246 74L246 127C246 179 246 180 244 184C239 194 226 196 218 188L214 184L213 136C212 85 212 84 208 82C203 79 206 78 132 120C112 132 112 131 135 150C186 194 202 208 203 211C205 218 204 223 199 228C195 231 139 262 134 264C128 265 118 265 112 263ZM136 224C148 215 152 220 93 169C62 142 62 142 60 130C59 122 60 118 63 115C64 114 79 105 97 95C165 55 162 57 160 53C160 52 154 48 145 43C123 31 128 30 82 56C62 68 44 79 42 80C36 86 36 87 36 134L36 177L39 181C41 184 46 187 62 196C73 202 90 212 100 218C118 229 119 229 124 229C129 228 131 228 136 224Z"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 236 236"><g transform="translate(118 118)"><path fill="currentColor" d="M-96.99 -49.65A11.00 11.00 0 0 1 -91.49 -59.18L-66.50 -73.61A11.00 11.00 0 0 1 -50.00 -64.08L-50.00 64.08A11.00 11.00 0 0 1 -66.50 73.61L-91.49 59.18A11.00 11.00 0 0 1 -96.99 49.65ZM-35.88 2.61A6.60 6.60 0 0 1 -35.88 -2.61L4.11 -95.45A11.00 11.00 0 0 1 19.71 -100.62L85.03 -62.91A8.80 8.80 0 0 1 85.68 -48.08L21.68 -3.28A4.00 4.00 0 0 0 21.68 3.28L85.68 48.08A8.80 8.80 0 0 1 85.03 62.91L19.71 100.62A11.00 11.00 0 0 1 4.11 95.45Z"/></g></symbol><symbol id="logoc" viewBox="0 0 236 236"><g transform="translate(118 118)"><path fill="var(--lg-a)" d="M-96.99 -49.65A11.00 11.00 0 0 1 -91.49 -59.18L-66.50 -73.61A11.00 11.00 0 0 1 -50.00 -64.08L-50.00 64.08A11.00 11.00 0 0 1 -66.50 73.61L-91.49 59.18A11.00 11.00 0 0 1 -96.99 49.65Z"/><clipPath id="lgc"><path d="M-35.88 2.61A6.60 6.60 0 0 1 -35.88 -2.61L4.11 -95.45A11.00 11.00 0 0 1 19.71 -100.62L85.03 -62.91A8.80 8.80 0 0 1 85.68 -48.08L21.68 -3.28A4.00 4.00 0 0 0 21.68 3.28L85.68 48.08A8.80 8.80 0 0 1 85.03 62.91L19.71 100.62A11.00 11.00 0 0 1 4.11 95.45Z"/></clipPath><g clip-path="url(#lgc)"><path fill="var(--lg-b)" d="M-60-130H130V.3H-60z"/><path fill="var(--lg-c)" d="M-60 0H130V130H-60z"/></g></g></symbol></defs></svg>
  
-<div id="splash" aria-hidden="true"><svg width="56" height="56"><use href="#logo"/></svg></div>
-<div id="sbWord" aria-hidden="true">Kerno</div><button id="sbBtn" class="ib chrome" aria-label="Mostrar barra lateral" title="Barra lateral (Ctrl+.)"><svg width="20" height="20"><use href="#logo"/></svg></button>
-<button id="srchBtn" class="ib chrome" aria-label="Buscar" title="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
-<div class="cap chrome" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true" title="Modo escritura (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Escritura</button><button id="mR" aria-pressed="false" title="Modo repaso (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg>Repaso<span class="n" id="mRn"></span></button></div>
+<div id="splash" aria-hidden="true"><svg width="60" height="60"><use href="#logoc"/></svg></div>
+<header id="tbar">
+<div class="tb-l"><button id="tbMenu" class="ib" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button id="sbBtn" class="ib" aria-label="Mostrar barra lateral"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9.500 5v14"/></svg></button><button id="tbBack" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="tbFwd" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button></div>
+<div class="tb-c"><button id="srchBtn" class="ib" aria-label="Buscar" title="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button></div>
+<div class="tb-r"><div class="cap" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true" title="Modo escritura (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><u>Escritura</u></button><button id="mR" aria-pressed="false" title="Modo repaso (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><u>Repaso</u><span class="n" id="mRn"></span></button></div><button id="helpB" class="ib"></button><button id="themeB" class="ib"></button><button id="tbChats" class="ib" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg></button></div>
+</header>
 
 <aside id="sb" aria-label="Barra lateral"></aside><div id="sbR" role="separator" aria-orientation="vertical" aria-label="Ancho de la barra lateral" aria-valuemin="220" aria-valuenow="272" aria-valuemax="360" tabindex="0" title="Arrastra para cambiar el ancho · doble clic para restaurarlo"></div>
 <section id="lp" aria-label="Lista de notas"></section>
@@ -198,11 +202,13 @@
 /*@ ocr.js */
 /*@ modes.js */
 /*@ books.js */
+/*@ books-move.js */
 /*@ practice.js */
 /*@ subjects.js */
 /*@ simple.js */
 /*@ insert.js */
 /*@ board.js */
+/*@ topbar.js */
 /*@ color.js */
 /*@ propose.js */
 

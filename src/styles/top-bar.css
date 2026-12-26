@@ -1,15 +1,40 @@
-.chrome{transition:opacity var(--t3)}
-body.typing .chrome{opacity:0}body.typing .chrome:focus-visible,body.typing .chrome:focus-within{opacity:1}body.typing.sb-open #sbBtn{opacity:1}
 .ib{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:var(--r2);background:transparent;color:var(--ink2)}
 .ib:hover{background:var(--hov);color:var(--ink-h)}
-#sbBtn{position:fixed;top:12px;left:12px;z-index:calc(var(--z-side) + 5);color:var(--ink-h)}
-#srchBtn{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:var(--z-bar)}
-.cap{position:fixed;top:14px;right:14px;z-index:var(--z-bar);display:flex;padding:3px;border-radius:var(--rf);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+/* la barra de arriba: en la app es también la de la ventana, y por eso mide lo mismo que los botones de Windows */
+:root{--tb:0px;--wcw:0px}body:not(.ph){--tb:44px}
+#tbar{position:fixed;top:0;left:0;right:0;z-index:calc(var(--z-side) + 6);display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:12px;box-sizing:border-box;height:var(--tb);padding:0 6px;background:var(--bg2);border-bottom:1px solid var(--line2);user-select:none;-webkit-user-select:none}
+#tbar>div{display:flex;align-items:center;gap:2px}#tbar .tb-r{justify-content:flex-end;padding-right:var(--wcw)}
+#tbar .ib{flex:none;width:34px;height:32px}#tbar .ib:disabled{opacity:.36;background:none;color:var(--ink2)}#tbar .ib.on,body:is(.o-pop,#_) #tbMenu[aria-expanded=true]{background:var(--sel);color:var(--ink-h)}
+#pop .pk{display:flex;align-items:center;gap:28px}#pop .pk kbd{margin-left:auto;color:var(--ink2)}
+/* dentro del chat solo queda lo que sirve en el chat */
+body:is(.o-cx,#_) #tbar :is(#addBtn,#aiBtn,#micBtn){display:none}body:is(.o-cx,#_) .cap .ind{opacity:0}body:is(.o-cx,#_) .cap button[aria-pressed=true]{color:var(--ink2)}
+#tbBack svg,#tbFwd svg{transition:transform var(--t2) var(--e)}#tbBack:not(:disabled):active svg{transform:translateX(-2px)}#tbFwd:not(:disabled):active svg{transform:translateX(2px)}
+body.ph #tbar{display:none}
+/* los botones de la ventana, siempre a mano: por encima de Ajustes, de la bienvenida y de lo que haya */
+#wc{position:fixed;top:0;right:0;z-index:calc(var(--z-top) + 5);display:flex;height:calc(var(--tb) - 1px);color:var(--ink-h)}#wc[hidden],body.ph #wc{display:none}
+#wc button{display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:default;transition:background var(--t1)}#wc button:hover{background:var(--hov)}#wc button:active{background:var(--sel)}#wc [data-w=close]:hover{background:#c42b1c;color:#fff}#wc [data-w=close]:active{background:#b3271a;color:#fff}
+#wc svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+html.w-off :is(#tbar .ib,#wc button:not(:hover)) svg{opacity:.55}
+.cap{position:relative;display:flex;flex:none;margin-right:6px;padding:3px;border-radius:var(--rf);background:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.055))}
 .cap .ind{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--rf);background:var(--bg3);box-shadow:0 0 0 1px var(--line),var(--sh1);transition:transform var(--t3) var(--e),width var(--t3) var(--e)}
-.cap button{position:relative;z-index:1;display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 13px;border-radius:var(--rf);font:500 12px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink2);transition:color var(--t2)}
+.cap button{position:relative;z-index:1;display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 11px;border-radius:var(--rf);font:500 12px/1.4 var(--sans);letter-spacing:-.01em;color:var(--ink2);transition:color var(--t2)}
 .cap button:hover{color:var(--ink-h)}
 .cap button[aria-pressed=true]{color:var(--ink-h)}
 .cap .n{font:500 11px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3)}
 .cap .n:empty{display:none}
+/* con poco ancho: primero se van los nombres y, después, lo que también está en el menú */
+.cap u{text-decoration:none}@media (max-width:980px){.cap u{display:none}.cap button{padding-inline:9px}}
+@media (max-width:760px){#tbar{gap:4px}#tbar :is(#tbBack,#tbFwd,#addBtn,#helpB,#themeB){display:none}.cap{margin-right:0}}
+/* todo lo demás empieza debajo */
+body:not(.ph) :is(#sb,#sbR,#lp,#main,#rv,#vw,.cx,#setp){top:var(--tb)}
+body:not(.ph) #ed{padding-top:64px}body:not(.ph) .rvw{padding-top:60px}body:not(.ph) .rvw.rvhome,body:not(.ph) .vwrap{padding-top:44px}
+body:not(.ph) #topfade{display:none}body:not(.ph) #vw::before{display:none}body:not(.ph) .vbar{top:0}
+body:not(.ph) .find{top:calc(var(--tb) + 10px)}body:not(.ph) #chs{top:calc(var(--tb) + 14px)}body:not(.ph) #savebar{top:calc(var(--tb) + 10px)}
+body:not(.ph) .ov{padding-top:max(12vh,calc(var(--tb) + 12px))}body:not(.ph) #mdl .mdl.tgm{inset:var(--tb) 0 0;height:min(800px,calc(100dvh - var(--tb) - 32px))}
+body:not(.ph) :is(.iv-h,.ic-h){padding-right:calc(12px + var(--wcw))}body:is(.o-iv,#_) #wc{color:#fff}
+/* con Ajustes abierto, la barra se queda solo para la ventana */
+body:is(.o-setp,#_) #tbar>div{visibility:hidden}
+/* modo enfoque: la barra se borra hasta que se acerca el ratón */
+#tbar>div,#wc{transition:opacity var(--t3)}body.focus #tbar{background:var(--bg);border-color:transparent}body.focus #tbar:not(:hover,:focus-within)>div,body.focus #tbar:not(:hover)~#wc:not(:hover){opacity:0}
 #main:not([hidden]),#rv:not([hidden]){animation:modeIn var(--t3) var(--e)}
 @keyframes modeIn{from{opacity:0;transform:translateY(10px)}}

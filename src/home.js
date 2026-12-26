@@ -38,6 +38,7 @@ function openView(tab = homeTab(), o = {}) {
   vwEl.scrollTop = 0;
   renderSidebar();
   markStep('home');
+  if (tab === 'books') setTimeout(bkTip, 900);
   setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
 }
 /* lo que se está mirando se pone al día cuando algo cambia desde la lista de notas */

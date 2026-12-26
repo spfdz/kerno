@@ -6,7 +6,7 @@
 --line:light-dark(#e2e2e6,#3a3a3c);--line2:light-dark(#ebebee,#343437);--ctl:light-dark(#8e8e93,#7c7c82);
 --hov:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06));--sel:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));
 /* todo lo que lleva color sale de --acc: al cambiar el acento cambia entero */
---acc:#0071e3;--on-acc:#fff;--link:light-dark(color-mix(in srgb,var(--acc) 90%,#000),color-mix(in srgb,var(--acc) 62%,#fff));--acc-t:light-dark(color-mix(in srgb,var(--acc) 82%,#000),color-mix(in srgb,var(--acc) 54%,#fff));--dng:light-dark(#c4313a,#ff8b8f);--pos:light-dark(#17794a,#4cd08a);
+--acc:#0071e3;--lg-a:light-dark(#0a5ccc,#1a6fe0);--lg-b:light-dark(#55abff,#6db6ff);--lg-c:light-dark(#0a78ee,#2c8fff);--on-acc:#fff;--link:light-dark(color-mix(in srgb,var(--acc) 90%,#000),color-mix(in srgb,var(--acc) 62%,#fff));--acc-t:light-dark(color-mix(in srgb,var(--acc) 82%,#000),color-mix(in srgb,var(--acc) 54%,#fff));--dng:light-dark(#c4313a,#ff8b8f);--pos:light-dark(#17794a,#4cd08a);
 --mark:light-dark(color-mix(in srgb,var(--acc) 13%,transparent),color-mix(in srgb,var(--acc) 30%,transparent));--flash:light-dark(color-mix(in srgb,var(--acc) 10%,transparent),color-mix(in srgb,var(--acc) 22%,transparent));--pill:light-dark(#e3e3e6,#3a3a3c);--warn:light-dark(#b64400,#ff8a80);
 /* Forma: controles, filas y botones, tarjetas y menús, ventanas, píldora */
 --r1:6px;--r2:8px;--r3:12px;--r4:16px;--rf:999px;

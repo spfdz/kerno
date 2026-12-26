@@ -2,11 +2,8 @@
 @media (pointer:coarse){#sb kbd,#rv .hint,#bsbar,.pfoot{display:none!important}}
 @media (max-width:700px){
  html{--sbw:min(300px,84vw)!important}
- body.sb-open.lp-open #sbWord{opacity:0}
  body::before{content:"";position:fixed;inset:0;z-index:calc(var(--z-side) - 2);background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity var(--t2)}
  body.sb-open::before{opacity:1;pointer-events:auto}
- body.sb-open .cap,body.sb-open #srchBtn{opacity:0;pointer-events:none}
- html #srchBtn{left:60px;transform:none}html #addBtn{display:none}
  html #mdl{padding:12px}
  html .mdl{padding:20px;margin-top:2vh;max-height:calc(100dvh - 24px - 2vh)}
  

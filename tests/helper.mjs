@@ -24,7 +24,9 @@ export const engine = () => {
     dictate_stop: () => { if (window.__dictFails) throw 'The voice engine is not answering'; return ''; },
   };
   window.__TAURI_INTERNALS__ = {};
-  window.__TAURI__ = { core: { invoke: async (c, a) => (H[c] ? H[c](a || {}) : null) }, event: { listen: async (e, f) => { (L[e] ||= []).push(f); return () => {}; } }, window: { getCurrentWindow: () => ({ isFullscreen: async () => false, setFullscreen: async () => {} }) } };
+  const W = window.__win = { full: false, max: false, did: [] }, did = (k, f) => async (v) => { W.did.push(k); f?.(v); };
+  const WIN = { isFullscreen: async () => W.full, setFullscreen: did('full', v => { W.full = v; }), isMaximized: async () => W.max, toggleMaximize: did('max', () => { W.max = !W.max; }), minimize: did('min'), close: did('close'), startDragging: did('drag'), setDecorations: did('deco') };
+  window.__TAURI__ = { core: { invoke: async (c, a) => (H[c] ? H[c](a || {}) : null) }, event: { listen: async (e, f) => { (L[e] ||= []).push(f); return () => {}; } }, window: { getCurrentWindow: () => WIN } };
 };
 
 

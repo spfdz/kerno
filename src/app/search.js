@@ -47,7 +47,7 @@ function filterMenu(btn){const k=btn.dataset.f,f=P.f,set=v=>{P.f[k]=v;P.open.cle
  if(k==='pin')return set(f.pin?'':1);
  if(k==='cmds'){P.cmd=!P.cmd;if($('#pq').value.startsWith('>'))$('#pq').value='';runSearch();$('#pq').focus();return}
  const any=(l)=>({label:l,ck:!f[k],fn:()=>set('')});
- if(k==='dir'){const F=S.folders.slice().sort((a,b)=>a.localeCompare(b));return popMenu(btn,[any(LX('Todas','All')),...F.map(x=>({label:x.replace('/',' › '),raw:1,ck:f.dir===x,n:bkNotes(x).length,fn:()=>set(x)}))])}
+ if(k==='dir'){const F=bkTree();return popMenu(btn,[any(LX('Todas','All')),...F.map(x=>({label:x.replaceAll('/',' › '),raw:1,ck:f.dir===x,n:bkNotes(x).length,fn:()=>set(x)}))])}
  if(k==='tag')return popMenu(btn,[any(LX('Todas','All')),...allTags().slice(0,60).map(([t,c])=>({label:'#'+t,raw:1,ck:f.tag===t,n:c,fn:()=>set(t)}))]);
  if(k==='date')return popMenu(btn,[any(LX('Cualquier fecha','Any date')),...Object.keys(PDATE).map(d=>({label:LX(...PDATE[d]),ck:f.date===d,n:allNotes().filter(n=>!isEmpty(n)&&pfNote(n,{...f,date:d})).length,fn:()=>set(d)}))]);
  const H=Object.keys(PHAS).filter(phasUse).map(h=>[h,phasN(h)]).filter(x=>x[1]||f.has===x[0]);
@@ -116,11 +116,11 @@ function renderResults(){const K=P.K;let g=null,h='';
   if(r.kind==='more'||r.kind==='rest'){const t=r.kind==='more'?LX(r.c===1?'1 línea más':`${r.c} líneas más`,r.c===1?'1 more line':`${r.c} more lines`):LX(r.c===1?'Ver 1 nota más':`Ver ${r.c} notas más`,r.c===1?'See 1 more note':`See ${r.c} more notes`);h+=`<button class="pi ${r.kind==='more'?'pl ':''}pm${on}" ${at}><span class="lt">${t}</span></button>`;return}
   let ic,t1,t2='',t3='';const no=/^(note|task|fold|infold|tag|rq)$/.test(r.kind);
   if(r.kind==='note'){const n=r.n,sum=r.L.length?'':sumUp(n);ic=isIco(n.icon)?`<span class="folic">${icoHTML(n.icon,18)}</span>`:IC.note;t1=sqMark(titleOf(n),K);
-   t2=(n.folder?`<span class="pfo">${bkMini(n.folder,14)}<span>${sqMark(n.folder.replace('/',' › '),K)}</span></span>`:'')+(n.arch?`<span class="pfo">${tr('Archivada')}</span>`:'')+(sum?`<span class="psu">${esc(sum)}</span>`:'');t3=(n.pinned?sv(PI.pin,13):'')+esc(phWhen(edOf(n)))}
+   t2=(n.folder?`<span class="pfo">${bkMini(n.folder,14)}<span>${sqMark(n.folder.replaceAll('/',' › '),K)}</span></span>`:'')+(n.arch?`<span class="pfo">${tr('Archivada')}</span>`:'')+(sum?`<span class="psu">${esc(sum)}</span>`:'');t3=(n.pinned?sv(PI.pin,13):'')+esc(phWhen(edOf(n)))}
   else if(r.kind==='task'){ic=IC2.box;t1=esc(stripMd(r.t))||tr('Tarea sin texto');t2=esc(titleOf(r.n))}
   else if(r.kind==='tag'){ic=IC.hash;t1=K.length?sqMark(r.t,K):esc(r.t);t2=notesN(r.c)}
-  else if(r.kind==='fold'){ic=bkMini(r.f,20);t1=sqMark(r.f.replace('/',' › '),K);t2=bkCount(r.f)}
-  else if(r.kind==='infold'){ic=bkMini(r.f,20);t1=esc(r.f.replace('/',' › '));t2=tr('Buscar dentro de esta carpeta')}
+  else if(r.kind==='fold'){ic=bkMini(r.f,20);t1=sqMark(r.f.replaceAll('/',' › '),K);t2=bkCount(r.f)}
+  else if(r.kind==='infold'){ic=bkMini(r.f,20);t1=esc(r.f.replaceAll('/',' › '));t2=tr('Buscar dentro de esta carpeta')}
   else if(r.kind==='rq'){ic=IC2.clock;t1=esc(r.t)}
   else if(r.kind==='bin'){ic=sv(PI.bin,17);t1=LX(r.c===1?'Está en una nota de la papelera':`Está en ${r.c} notas de la papelera`,r.c===1?'It is in a note in the trash':`It is in ${r.c} notes in the trash`);t2=LX('Abrir la papelera','Open the trash')}
   else if(r.kind==='ask'){ic=sv(AIC.ask,16);t1=(LANG==='en'?'Ask your notes: ':'Preguntar a tus notas: ')+`«${esc(r.t)}»`;t2=LANG==='en'?'KernoAI answers with what you wrote':'KernoAI responde con lo que has escrito'}
@@ -133,11 +133,11 @@ function selectRes(i){P.idx=i;document.querySelectorAll('#pr .pi').forEach(x=>{c
 function preview(){const pv=$('#pv'),foot=$('#pfoot');if(onPhone()&&!onTab()){pv.innerHTML='';return}const r=P.res[P.idx],k=r?.kind,E=(a,b)=>`<span>${LX(a,b)}</span>`;
  foot.innerHTML=({note:E('↵ abrir','↵ open')+E('⇧↵ enlazar en la nota actual','⇧↵ link in current note'),line:E('↵ ir a la línea','↵ go to line')+E('⇧↵ enlazar su nota','⇧↵ link its note'),more:E('↵ ver las demás','↵ see the rest'),rest:E('↵ ver las demás','↵ see the rest'),task:E('↵ ir a la tarea','↵ go to task')+`<span>${MOD}${LX('↵ marcar como hecha','↵ mark as done')}</span>`,tag:E('↵ filtrar por etiqueta','↵ filter by tag'),infold:E('↵ buscar en la carpeta','↵ search in the folder'),fold:E('↵ abrir la carpeta','↵ open the folder'),rq:E('↵ repetir búsqueda','↵ repeat search'),ask:E('↵ preguntar','↵ ask'),cmd:E('↵ ejecutar','↵ run'),bin:E('↵ abrir la papelera','↵ open the trash'),create:E('↵ crear nota','↵ create note')}[k]||'')+E('↑↓ moverte','↑↓ move')+'<span class="sp"></span>'+`<span>${LX('"frase exacta" · &gt; comandos','"exact phrase" · &gt; commands')}</span>`;
  if(!r){pv.innerHTML='';return}
- const ctx=(n,bid)=>{const L=layout(n);let i=bid?n.blocks.findIndex(b=>b.id===bid):0;const from=Math.max(1,i-3),to=Math.min(n.blocks.length,from+10);let h=`<h3 translate="no">${esc(titleOf(n))}</h3><div class="meta">${fmtDate(n.updated)}${n.folder?' · '+esc(n.folder.replace('/',' › ')):''}</div>`;for(let j=from;j<to;j++){const x=blockHTML(n,n.blocks[j],j,{...L[j],hidden:false});h+=j===i&&bid?x.replace('class="blk','class="blk hl'):x}return h};
+ const ctx=(n,bid)=>{const L=layout(n);let i=bid?n.blocks.findIndex(b=>b.id===bid):0;const from=Math.max(1,i-3),to=Math.min(n.blocks.length,from+10);let h=`<h3 translate="no">${esc(titleOf(n))}</h3><div class="meta">${fmtDate(n.updated)}${n.folder?' · '+esc(n.folder.replaceAll('/',' › ')):''}</div>`;for(let j=from;j<to;j++){const x=blockHTML(n,n.blocks[j],j,{...L[j],hidden:false});h+=j===i&&bid?x.replace('class="blk','class="blk hl'):x}return h};
  const list=(t,ns)=>`<h3 translate="no">${esc(t)}</h3><div class="meta">${notesN(ns.length)}</div>`+ns.slice(0,12).map(n=>`<p class="pvn"><b translate="no">${esc(titleOf(n))}</b><span>${esc(fmtDate(n.updated))}</span></p>`).join('');
  if(k==='note'||k==='more')pv.innerHTML=ctx(r.n,k==='note'?r.L[0]?.b.id:'');else if(k==='line'||k==='task')pv.innerHTML=ctx(r.n,r.b.id);
  else if(k==='tag')pv.innerHTML=list('#'+r.t,notesList().filter(n=>tagsOf(n).includes(r.t)));
- else if(k==='fold'||k==='infold')pv.innerHTML=list(r.f.replace('/',' › '),bkNotes(r.f));
+ else if(k==='fold'||k==='infold')pv.innerHTML=list(r.f.replaceAll('/',' › '),bkNotes(r.f));
  else if(k==='cmd')pv.innerHTML=`<h3>${esc(tr(lab(r.c)))}</h3><div class="meta">${LX('Comando','Command')}${r.c.hint?' · '+esc(r.c.hint):''}</div><p class="pvt">${esc(tr(r.c.d||''))}</p>`;
  else if(k==='ask')pv.innerHTML=`<h3 translate="no">${esc(r.t)}</h3><div class="meta">${LANG==='en'?'Ask your notes':'Preguntar a tus notas'}</div><p class="pvt">${LANG==='en'?'KernoAI reads all your notes, answers in a few sentences and tells you which note it comes from. Nothing leaves your computer.':'KernoAI lee todas tus notas, responde en pocas frases y te dice de qué nota sale. Nada sale de tu dispositivo.'}</p>`;
  else if(k==='create')pv.innerHTML=`<h3 translate="no">${esc(r.t)}</h3><div class="meta">${LX('Nota nueva','New note')}</div>`;

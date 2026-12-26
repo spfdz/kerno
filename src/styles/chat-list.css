@@ -1,6 +1,7 @@
 /* ---------- los chats guardados ---------- */
 .cx-mn{flex:1;min-width:0;display:flex;flex-direction:column}
-.cxl{flex:none;display:none;flex-direction:column;min-height:0;background:var(--bg)}.cx.col .cxl{display:flex;width:clamp(248px,27%,300px);border-right:1px solid var(--line2);background:var(--bg2)}
+.cxl{flex:none;display:none;flex-direction:column;min-height:0;background:var(--bg)}/* a la derecha: entra y sale igual que la barra lateral, y la conversación ocupa lo que deja */
+.cx.wide{overflow:clip}.cx.wide .cxl{display:flex;order:2;box-sizing:border-box;width:232px;margin-right:-232px;border-left:1px solid var(--line2);background:var(--bg2);visibility:hidden;transition:margin-right var(--t2) var(--e),visibility 0s var(--t2)}.cx.wide.col .cxl{margin-right:0;visibility:visible;transition-delay:0s}@starting-style{.cx.wide.col .cxl{margin-right:-232px}}body:not(.ph) .cx:not(.out){transition:left var(--t2) var(--e)}body:not(.ph) .cxl [data-cx=hist]{display:none}
 .cx.lst .cxl{display:flex;flex:1;animation:cxFade .2s var(--e)}.cx.lst .cx-mn{display:none}
 /* arriba, en la conversación: su nombre, que abre sus opciones */
 .cx-tt{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:36px;margin-right:auto;padding:0 8px;border:0;border-radius:var(--r2);background:none;color:var(--ink2);cursor:pointer}.cx-tt:hover{background:var(--hov)}.cx-tt svg{flex:none}.cx-h .cx-tt b{padding:0}
@@ -19,6 +20,7 @@ body.ph .cx-tt{min-height:44px}.cx.root .cx-tt{margin-left:-8px}.cx.root .cx-tt 
 .cxl-m{position:absolute;right:6px;top:5px;width:28px;height:26px;opacity:0;background:var(--bg3);box-shadow:0 0 0 1px var(--line2);color:var(--ink2)}.cxl-r:is(:hover,:focus-within) .cxl-m{opacity:1}@media (hover:hover){.cxl-r:is(:hover,:focus-within) time{visibility:hidden}}@media (hover:none){.cxl-m{display:none}}
 .cxl-a{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:12px;padding:0 10px;border:0;border-radius:var(--r2);background:none;color:var(--ink2);font:500 14px var(--sans);text-align:left;cursor:pointer}.cxl-a:hover{background:var(--hov)}.cxl-a span{flex:1}.cxl-a small{font:13px var(--sans);font-variant-numeric:tabular-nums}
 .cxl-0{display:grid;justify-items:center;gap:6px;padding:15vh 24px 0;text-align:center;color:var(--ink2)}.cxl-0 b{margin-top:8px;font:600 17px/1.3 var(--sans);color:var(--ink-h)}.cxl-0 p{margin:0 0 14px;max-width:280px;font:14px/1.5 var(--sans);text-wrap:balance}
+.cx.wide .cxl-0{padding:18vh 16px 0}.cx.wide .cxl-0 :is(svg,.btn){display:none}.cx.wide .cxl-0 b{font-size:14px}.cx.wide .cxl-0 p{font-size:13px}
 .cxl-t{margin:8px 2px 0;font:13px/1.45 var(--sans);color:var(--ink2)}
 /* en el móvil: una página del chat */
 body.ph.cxls[data-ph=chat] #toast{bottom:calc(var(--pbh) + 24px)}
@@ -30,4 +32,4 @@ body.ph .cx.lst .swp>.cxl-r{position:relative;z-index:1;width:100%;box-sizing:bo
 body.ph .cx.lst .cxl-a{min-height:52px;padding:0;font-size:16px}body.ph .cxl .p-note{margin:8px 0 2px}
 body.tab .cx.lst :is(.cxl-h,.cxl-q,.cxl-l){width:100%;max-width:720px;box-sizing:border-box;margin-left:auto;margin-right:auto}body.tab .cx.lst .cxl-q{width:calc(100% - 40px);max-width:680px}
 body.tab .cx.col .swp{margin:0}body.tab .cx.col .swp>.cxl-r{position:relative;z-index:1;background:var(--bg2)}
-@media (prefers-reduced-motion:reduce){.cx.lst .cxl{animation:none}}
+@media (prefers-reduced-motion:reduce){.cx.lst .cxl{animation:none}.cx.wide .cxl,body:not(.ph) .cx:not(.out){transition:none}}

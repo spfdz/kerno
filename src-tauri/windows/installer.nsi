@@ -191,32 +191,26 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !endif
 !endif
 
-; Installer sidebar image
-!if "${SIDEBARIMAGE}" != ""
-  !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
-  ; Kerno: pixel-exact images for each screen scale live next to sidebar.bmp
-  !searchreplace KDIR "${SIDEBARIMAGE}" "sidebar.bmp" ""
-  !define KERNO_CRISP
-!endif
-
-; Enable header images for installer and uninstaller pages when either image is configured.
-!if "${HEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE
-!else if "${UNINSTALLERHEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE
-!endif
-
-; Installer header image
-!if "${HEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE_BITMAP "${HEADERIMAGE}"
-  ; Kerno: logo on the right, page titles on the left
-  !define MUI_HEADERIMAGE_RIGHT
-!endif
-
-; Uninstaller header image
-!if "${UNINSTALLERHEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE_UNBITMAP "${UNINSTALLERHEADERIMAGE}"
-!endif
+; Kerno: the pictures of the window live next to the one given as sidebar
+!searchreplace KDIR "${SIDEBARIMAGE}" "ui-panel-100.bmp" ""
+!include nsDialogs.nsh
+!include WinMessages.nsh
+!include /CHARSET=UTF8 "${KDIR}kerno-ui.nsh"
+!insertmacro KernoUI ""
+!insertmacro KernoUI "un."
+!define MUI_CUSTOMFUNCTION_GUIINIT KGuiInit
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.KGuiInit
+Caption "${PRODUCTNAME}"
+SubCaption 0 " "
+SubCaption 1 " "
+SubCaption 2 " "
+SubCaption 3 " "
+SubCaption 4 " "
+UninstallCaption "${PRODUCTNAME}"
+UninstallSubCaption 0 " "
+UninstallSubCaption 1 " "
+UninstallSubCaption 2 " "
+AutoCloseWindow true
 
 ; Uninstaller icon, unless an installer hook already defined one
 !if "${UNINSTALLERICON}" != ""
@@ -231,22 +225,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 
 ; Installer pages, must be ordered as they appear
-; 1. Welcome Page
-; Kerno: own welcome texts
-!define MUI_WELCOMEPAGE_TITLE "$(kernoWelcomeTitle)"
-!define MUI_WELCOMEPAGE_TEXT "$(kernoWelcomeText)"
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!ifdef KERNO_CRISP
-  !define MUI_PAGE_CUSTOMFUNCTION_SHOW KernoWelcomeShow
-  !define MUI_CUSTOMFUNCTION_GUIINIT KernoGuiInit
-!endif
-!insertmacro MUI_PAGE_WELCOME
-
-; 2. License Page (if defined)
-!if "${LICENSE}" != ""
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-  !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
-!endif
+; 1. Kerno: one page to install, update or repair, see KernoHome below
 
 ; 3. Install mode (if it is set to `both`)
 !if "${INSTALLMODE}" == "both"
@@ -254,16 +233,13 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !insertmacro MULTIUSER_PAGE_INSTALLMODE
 !endif
 
-; 4. Custom page to ask user if he wants to reinstall/uninstall
-;    only if a previous installation was detected
+; 2. Looking for an earlier installation. Its page is not shown: an update goes
+;    over the earlier version, and the notes are never in the program's folder
 !include "pages\reinstall.nsh"
 ; Kerno: "Local AI" page of the installer.
 ; Recommends a model from the computer's RAM and downloads it during setup
 ; with Windows' own curl, into the folder where Kerno looks for models.
 ; If the download cannot finish, Kerno resumes it the first time it opens.
-
-!include nsDialogs.nsh
-!include WinMessages.nsh
 
 Var KernoRAM
 Var KernoModel
@@ -271,13 +247,13 @@ Var KernoVoice
 Var KernoVoiceRec
 Var KernoHasAI
 Var KernoHasVoice
-Var KernoR1
-Var KernoR2
-Var KernoR3
-Var KernoV1
-Var KernoV2
-Var KernoV3
 Var KernoTotal
+Var KernoList1   ; the two lists of the extras
+Var KernoList2
+Var KernoState   ; new, old (an update), same or newer
+Var KernoDesk    ; shortcut on the desktop
+Var KernoPath
+Var KernoBox
 
 !define KERNO_MODELS "$LOCALAPPDATA\${BUNDLEID}\models"
 !define KERNO_BIG_FILE "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
@@ -330,27 +306,163 @@ Function KernoLookAtPC
   ${EndIf}
 FunctionEnd
 
-; What will be downloaded with what is ticked now.
+; ---------- 1. install, update or repair ----------
+Function KernoHome
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+  ReadRegStr $ExistingUninstallString SHCTX "${UNINSTKEY}" "UninstallString"
+  ReadRegStr $ExistingVersion SHCTX "${UNINSTKEY}" "DisplayVersion"
+  StrCpy $KernoState "new"
+  ${If} $ExistingUninstallString != ""
+    StrCpy $KernoState "old"
+    ${If} $ExistingVersion != ""
+      nsis_tauri_utils::SemverCompare "${VERSION}" $ExistingVersion
+      Pop $VersionCompareResult
+      ${If} $VersionCompareResult = 0
+        StrCpy $KernoState "same"
+      ${ElseIf} $VersionCompareResult = -1
+        StrCpy $KernoState "newer"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ${If} $KernoDesk == ""
+    StrCpy $KernoDesk 1
+  ${EndIf}
+
+  StrCpy $R2 "$(kernoGo)"
+  ${If} $KernoState == "new"
+    StrCpy $R3 "$(kernoHomeTitle)"
+    StrCpy $R4 "$(kernoHomeText)"
+  ${ElseIf} $KernoState == "old"
+    StrCpy $R3 "$(kernoUpTitle)"
+    StrCpy $R4 "$(kernoUpText)"
+    StrCpy $R2 "$(kernoUp)"
+  ${ElseIf} $KernoState == "same"
+    StrCpy $R3 "$(kernoSameTitle)"
+    StrCpy $R4 "$(kernoSameText)"
+    StrCpy $R2 "$(kernoSame)"
+  ${Else}
+    StrCpy $R3 "$(kernoNewerTitle)"
+    StrCpy $R4 "$(kernoNewerText)"
+    StrCpy $R2 "$(kernoInstall)"
+  ${EndIf}
+  Call KPage
+
+  ${If} $KernoState == "new"
+    ${KText} 48 190 372 18 "$(kernoWhere)" $KF4 ${KUI_GREY}
+    ${KText} 48 210 290 20 "$INSTDIR" $KF2 ${KUI_INK}
+    StrCpy $KernoPath $0
+    ${NSD_AddStyle} $KernoPath 0x8000
+    ${KPx} $1 364
+    ${KPx} $2 210
+    ${KPx} $3 58
+    ${KPx} $4 20
+    ${NSD_CreateLink} $1 $2 $3 $4 "$(kernoChange)"
+    Pop $0
+    SendMessage $0 ${WM_SETFONT} $KF2 1
+    SetCtlColors $0 ${KUI_BLUE} 0xFFFFFF
+    ${NSD_OnClick} $0 KernoFolder
+    ${KPx} $1 48
+    ${KPx} $2 252
+    ${KPx} $3 372
+    ${KPx} $4 22
+    ${NSD_CreateCheckbox} $1 $2 $3 $4 "$(createDesktop)"
+    Pop $KernoBox
+    SendMessage $KernoBox ${WM_SETFONT} $KF2 1
+    SetCtlColors $KernoBox ${KUI_INK} 0xFFFFFF
+    ${If} $KernoDesk = 1
+      ${NSD_Check} $KernoBox
+    ${EndIf}
+  ${ElseIf} $KernoState == "same"
+    ${KPx} $1 48
+    ${KPx} $2 190
+    ${KPx} $3 200
+    ${KPx} $4 22
+    ${NSD_CreateLink} $1 $2 $3 $4 "$(uninstallApp)"
+    Pop $0
+    SendMessage $0 ${WM_SETFONT} $KF2 1
+    SetCtlColors $0 ${KUI_BLUE} 0xFFFFFF
+    ${NSD_OnClick} $0 KernoRemove
+  ${EndIf}
+  ${KText} 48 340 372 18 "$(kernoVersion) ${VERSION}  ·  $(kernoFree)" $KF4 ${KUI_GREY}
+
+  StrCpy $R0 1
+  Call KSet
+  StrCpy $R2 ""
+  StrCpy $R0 2
+  Call KSet
+  StrCpy $R0 3
+  Call KSet
+  nsDialogs::Show
+FunctionEnd
+
+Function KernoFolder
+  Pop $0
+  nsDialogs::SelectFolderDialog "$(kernoPick)" "$INSTDIR"
+  Pop $0
+  ${If} $0 == error
+  ${OrIf} $0 == ""
+    Return
+  ${EndIf}
+  ; always in a folder of its own: when uninstalling, that folder is emptied
+  ${GetFileName} "$0" $1
+  ${If} $1 != "${PRODUCTNAME}"
+    StrCpy $2 $0 1 -1
+    ${If} $2 != "\"
+      StrCpy $0 "$0\"
+    ${EndIf}
+    StrCpy $0 "$0${PRODUCTNAME}"
+  ${EndIf}
+  StrCpy $INSTDIR $0
+  ${NSD_SetText} $KernoPath "$INSTDIR"
+FunctionEnd
+
+Function KernoRemove
+  Pop $0
+  Exec "$ExistingUninstallString"
+  SendMessage $HWNDPARENT ${WM_CLOSE} 0 0
+FunctionEnd
+
+Function KernoHomeLeave
+  Call KPageEnd
+  ${If} $KernoState == "new"
+    ${NSD_GetState} $KernoBox $KernoDesk
+    ; better to know now that the folder cannot be used
+    ClearErrors
+    CreateDirectory "$INSTDIR"
+    FileOpen $0 "$INSTDIR\kerno-test.tmp" w
+    ${If} ${Errors}
+      MessageBox MB_OK|MB_ICONINFORMATION "$(kernoNoFolder)"
+      GetFunctionAddress $0 KHover
+      nsDialogs::CreateTimer $0 60
+      Abort
+    ${EndIf}
+    FileClose $0
+    Delete "$INSTDIR\kerno-test.tmp"
+  ${EndIf}
+FunctionEnd
+
+; ---------- 2. dictation and KernoAI ----------
+; Kerno itself is small and works without them, and both can be added or
+; removed later from Settings.
+; What will be downloaded with what is chosen now.
 Function KernoSum
   StrCpy $0 0
   ${If} $KernoHasVoice != 1
-    ${NSD_GetState} $KernoV1 $1
-    ${If} $1 == ${BST_CHECKED}
-      IntOp $0 $0 + ${KERNO_VOICE_MB}
-    ${EndIf}
-    ${NSD_GetState} $KernoV2 $1
-    ${If} $1 == ${BST_CHECKED}
+    SendMessage $KernoList1 ${CB_GETCURSEL} 0 0 $1
+    ${If} $1 = 1
       IntOp $0 $0 + ${KERNO_VOICES_MB}
+    ${ElseIf} $1 = 2
+      IntOp $0 $0 + ${KERNO_VOICE_MB}
     ${EndIf}
   ${EndIf}
   ${If} $KernoHasAI != 1
-    ${NSD_GetState} $KernoR1 $1
-    ${If} $1 == ${BST_CHECKED}
-      IntOp $0 $0 + ${KERNO_BIG_MB}
-    ${EndIf}
-    ${NSD_GetState} $KernoR2 $1
-    ${If} $1 == ${BST_CHECKED}
+    SendMessage $KernoList2 ${CB_GETCURSEL} 0 0 $1
+    ${If} $1 = 1
       IntOp $0 $0 + ${KERNO_SMALL_MB}
+    ${ElseIf} $1 = 2
+      IntOp $0 $0 + ${KERNO_BIG_MB}
     ${EndIf}
   ${EndIf}
   ${If} $0 = 0
@@ -372,8 +484,30 @@ Function KernoSumClick
   Call KernoSum
 FunctionEnd
 
-; Optional parts: dictation and local AI. Kerno itself is small and works
-; without them, and both can be added or removed later from Settings.
+; one extra: name, what it is and its list, at the height Y. $R5 light, $R6 precise
+!macro KernoExtra Y NAME SUB HAS LIST
+  IntOp $5 ${Y} + 0
+  ${KText} 48 $5 372 20 "${NAME}" $KF3 ${KUI_INK}
+  IntOp $5 ${Y} + 21
+  ${KText} 48 $5 372 18 "${SUB}" $KF4 ${KUI_GREY}
+  IntOp $5 ${Y} + 43
+  ${If} ${HAS} = 1
+    ${KText} 48 $5 372 20 "$(kernoHas)" $KF4 ${KUI_BLUE}
+  ${Else}
+    ${KPx} $1 48
+    ${KPx} $2 $5
+    ${KPx} $3 372
+    ${KPx} $4 160
+    ${NSD_CreateDropList} $1 $2 $3 $4 ""
+    Pop ${LIST}
+    SendMessage ${LIST} ${WM_SETFONT} $KF2 1
+    ${NSD_CB_AddString} ${LIST} "$(kernoAINone)"
+    ${NSD_CB_AddString} ${LIST} "$R5"
+    ${NSD_CB_AddString} ${LIST} "$R6"
+    ${NSD_OnChange} ${LIST} KernoSumClick
+  ${EndIf}
+!macroend
+
 Function KernoAIPage
   ${If} $PassiveMode = 1
   ${OrIf} $UpdateMode = 1
@@ -392,7 +526,13 @@ Function KernoAIPage
     StrCpy $KernoHasVoice 1
     StrCpy $KernoVoice "none"
   ${EndIf}
-  ; Everything is already there (reinstall or update): nothing to ask.
+  ; An update only updates: the extras are in Settings.
+  ${If} $KernoState != "new"
+    StrCpy $KernoModel "none"
+    StrCpy $KernoVoice "none"
+    Abort
+  ${EndIf}
+  ; Everything is already there: nothing to ask.
   ${If} $KernoHasAI = 1
   ${AndIf} $KernoHasVoice = 1
     Abort
@@ -403,116 +543,122 @@ Function KernoAIPage
   ${If} $KernoVoice == ""
     StrCpy $KernoVoice $KernoVoiceRec
   ${EndIf}
-  !insertmacro MUI_HEADER_TEXT "$(kernoAITitle)" "$(kernoAISub)"
-  nsDialogs::Create 1018
-  Pop $0
-  ${If} $0 == error
-    Abort
-  ${EndIf}
-  CreateFont $3 "Segoe UI" 9 700
+  StrCpy $R3 "$(kernoAITitle)"
+  StrCpy $R4 "$(kernoAISub)"
+  Call KPage
 
-  ; one group of options for each extra: WS_GROUP keeps them apart
-  ${If} $KernoHasVoice = 1
-    ${NSD_CreateLabel} 0 0 100% 10u "$(kernoVoiceHas)"
+  StrCpy $R5 "$(kernoVoiceSmall)"
+  StrCpy $R6 "$(kernoVoiceBig)"
+  ${If} $KernoVoiceRec == "voz"
+    StrCpy $R6 "$R6   ·   $(kernoAIRec)"
   ${Else}
-    ${NSD_CreateLabel} 0 0 100% 10u "$(kernoVoice)"
+    StrCpy $R5 "$R5   ·   $(kernoAIRec)"
   ${EndIf}
-  Pop $0
-  SendMessage $0 ${WM_SETFONT} $3 1
-  ${NSD_CreateLabel} 0 11u 100% 10u "$(kernoVoiceSub)"
-  Pop $0
+  !insertmacro KernoExtra 160 "$(kernoVoice)" "$(kernoVoiceSub)" $KernoHasVoice $KernoList1
+  StrCpy $R5 "$(kernoAISmall)"
+  StrCpy $R6 "$(kernoAIBig)"
+  ${If} $KernoRAM >= 8
+    StrCpy $R6 "$R6   ·   $(kernoAIRec)"
+  ${Else}
+    StrCpy $R5 "$R5   ·   $(kernoAIRec)"
+  ${EndIf}
+  !insertmacro KernoExtra 250 "$(kernoAIName)" "$(kernoAIHeadSub)" $KernoHasAI $KernoList2
+
   ${If} $KernoHasVoice != 1
-    StrCpy $4 ""
-    StrCpy $5 "   ·   $(kernoAIRec)"
-    ${If} $KernoVoiceRec == "voz"
-      StrCpy $4 $5
-      StrCpy $5 ""
+    StrCpy $1 0
+    ${If} $KernoVoice == "voz-ligera"
+      StrCpy $1 1
+    ${ElseIf} $KernoVoice == "voz"
+      StrCpy $1 2
     ${EndIf}
-    ${NSD_CreateRadioButton} 8u 22u 95% 11u "$(kernoVoiceBig)$4"
-    Pop $KernoV1
-    ${NSD_AddStyle} $KernoV1 ${WS_GROUP}
-    ${NSD_OnClick} $KernoV1 KernoSumClick
-    ${NSD_CreateRadioButton} 8u 34u 95% 11u "$(kernoVoiceSmall)$5"
-    Pop $KernoV2
-    ${NSD_OnClick} $KernoV2 KernoSumClick
-    ${NSD_CreateRadioButton} 8u 46u 95% 11u "$(kernoAINone)"
-    Pop $KernoV3
-    ${NSD_OnClick} $KernoV3 KernoSumClick
-    ${If} $KernoVoice == "voz"
-      ${NSD_Check} $KernoV1
-    ${ElseIf} $KernoVoice == "voz-ligera"
-      ${NSD_Check} $KernoV2
-    ${Else}
-      ${NSD_Check} $KernoV3
-    ${EndIf}
+    SendMessage $KernoList1 ${CB_SETCURSEL} $1 0
   ${EndIf}
-
-  ${If} $KernoHasAI = 1
-    ${NSD_CreateLabel} 0 63u 100% 10u "$(kernoAIHas)"
-  ${Else}
-    ${NSD_CreateLabel} 0 63u 100% 10u "$(kernoAIName)"
-  ${EndIf}
-  Pop $0
-  SendMessage $0 ${WM_SETFONT} $3 1
-  ${NSD_CreateLabel} 0 74u 100% 10u "$(kernoAIHeadSub)"
-  Pop $0
   ${If} $KernoHasAI != 1
-    StrCpy $4 ""
-    StrCpy $5 "   ·   $(kernoAIRecF)"
-    ${If} $KernoRAM >= 8
-      StrCpy $4 $5
-      StrCpy $5 ""
+    StrCpy $1 0
+    ${If} $KernoModel == "ligero"
+      StrCpy $1 1
+    ${ElseIf} $KernoModel == "avanzado"
+      StrCpy $1 2
     ${EndIf}
-    ${NSD_CreateRadioButton} 8u 85u 95% 11u "$(kernoAIBig)$4"
-    Pop $KernoR1
-    ${NSD_AddStyle} $KernoR1 ${WS_GROUP}
-    ${NSD_OnClick} $KernoR1 KernoSumClick
-    ${NSD_CreateRadioButton} 8u 97u 95% 11u "$(kernoAISmall)$5"
-    Pop $KernoR2
-    ${NSD_OnClick} $KernoR2 KernoSumClick
-    ${NSD_CreateRadioButton} 8u 109u 95% 11u "$(kernoAINone)"
-    Pop $KernoR3
-    ${NSD_OnClick} $KernoR3 KernoSumClick
-    ${If} $KernoModel == "avanzado"
-      ${NSD_Check} $KernoR1
-    ${ElseIf} $KernoModel == "ligero"
-      ${NSD_Check} $KernoR2
-    ${Else}
-      ${NSD_Check} $KernoR3
-    ${EndIf}
+    SendMessage $KernoList2 ${CB_SETCURSEL} $1 0
   ${EndIf}
-
-  ${NSD_CreateLabel} 0 127u 100% 12u ""
-  Pop $KernoTotal
+  ${KText} 48 340 372 36 "" $KF4 ${KUI_GREY}
+  StrCpy $KernoTotal $0
   Call KernoSum
+
+  StrCpy $R0 1
+  StrCpy $R2 "$(kernoInstall)"
+  Call KSet
+  StrCpy $R0 3
+  StrCpy $R2 "$(kernoBack)"
+  Call KSet
+  StrCpy $R0 2
+  StrCpy $R2 ""
+  Call KSet
   nsDialogs::Show
 FunctionEnd
 
 Function KernoAIPageLeave
+  Call KPageEnd
   ${If} $KernoHasVoice != 1
-    ${NSD_GetState} $KernoV1 $0
-    ${NSD_GetState} $KernoV2 $1
-    ${If} $0 == ${BST_CHECKED}
-      StrCpy $KernoVoice "voz"
-    ${ElseIf} $1 == ${BST_CHECKED}
+    SendMessage $KernoList1 ${CB_GETCURSEL} 0 0 $0
+    StrCpy $KernoVoice "none"
+    ${If} $0 = 1
       StrCpy $KernoVoice "voz-ligera"
-    ${Else}
-      StrCpy $KernoVoice "none"
+    ${ElseIf} $0 = 2
+      StrCpy $KernoVoice "voz"
     ${EndIf}
   ${EndIf}
   ${If} $KernoHasAI != 1
-    ${NSD_GetState} $KernoR1 $0
-    ${NSD_GetState} $KernoR2 $1
-    ${If} $0 == ${BST_CHECKED}
-      StrCpy $KernoModel "avanzado"
-    ${ElseIf} $1 == ${BST_CHECKED}
+    SendMessage $KernoList2 ${CB_GETCURSEL} 0 0 $0
+    StrCpy $KernoModel "none"
+    ${If} $0 = 1
       StrCpy $KernoModel "ligero"
-    ${Else}
-      StrCpy $KernoModel "none"
+    ${ElseIf} $0 = 2
+      StrCpy $KernoModel "avanzado"
     ${EndIf}
   ${EndIf}
 FunctionEnd
 
+; ---------- 3. progress and 4. ready ----------
+Function KernoRunning
+  StrCpy $R3 "$(kernoRunTitle)"
+  ${If} $KernoState == "old"
+    StrCpy $R3 "$(kernoRunUp)"
+  ${EndIf}
+  StrCpy $R4 "$(kernoRunText)"
+  Call KProgress
+FunctionEnd
+
+Function KernoDone
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+  StrCpy $R3 "$(kernoFinishTitle)"
+  StrCpy $R4 "$(kernoFinishText)"
+  ${If} $KernoState == "old"
+    StrCpy $R3 "$(kernoDoneUp)"
+    StrCpy $R4 "$(kernoDoneUpText)"
+  ${EndIf}
+  Call KPage
+  StrCpy $R0 1
+  StrCpy $R2 "$(kernoOpen)"
+  Call KSet
+  StrCpy $R0 2
+  StrCpy $R2 "$(kernoClose)"
+  Call KSet
+  StrCpy $R0 3
+  StrCpy $R2 ""
+  Call KSet
+  nsDialogs::Show
+FunctionEnd
+
+Function KernoDoneLeave
+  Call KPageEnd
+  Call RunMainBinary
+FunctionEnd
+
+; ---------- downloads ----------
 ; Runs inside the install section, after the app files are in place.
 Function KernoDownloadModel
   StrCpy $R0 "${KERNO_MODELS}"
@@ -615,65 +761,95 @@ Function KernoFetch
   ${EndIf}
 FunctionEnd
 
-Page custom PageReinstall PageLeaveReinstall
-
-; 5. Choose install directory page
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!insertmacro MUI_PAGE_DIRECTORY
-
-; Kerno: choose the local AI model
+Page custom KernoHome KernoHomeLeave
 Page custom KernoAIPage KernoAIPageLeave
 
-; 6. Start menu shortcut page
+; Start menu folder: the one of the configuration, without asking
+!define MUI_PAGE_CUSTOMFUNCTION_PRE Skip
 !if "${STARTMENUFOLDER}" != ""
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
   !define MUI_STARTMENUPAGE_DEFAULTFOLDER "${STARTMENUFOLDER}"
-!else
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE Skip
 !endif
 !insertmacro MUI_PAGE_STARTMENU Application $AppStartMenuFolder
 
-; 7. Installation page
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW KernoRunning
 !insertmacro MUI_PAGE_INSTFILES
 
-; 8. Finish page
-;
-; Don't auto jump to finish page after installation page,
-; because the installation page has useful info that can be used debug any issues with the installer.
-!define MUI_FINISHPAGE_NOAUTOCLOSE
-; Use show readme button in the finish page as a button create a desktop shortcut
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateOrUpdateDesktopShortcut
-; Show run app after installation.
-!define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_FUNCTION RunMainBinary
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-; Allow hooks to `!undef` or redefine the finish page defines above
-!ifmacrodef NSIS_HOOK_PREFINISHPAGE
-  !insertmacro NSIS_HOOK_PREFINISHPAGE
-!endif
-!define MUI_FINISHPAGE_TITLE "$(kernoFinishTitle)"
-!define MUI_FINISHPAGE_TEXT "$(kernoFinishText)"
-!ifdef KERNO_CRISP
-  !define MUI_PAGE_CUSTOMFUNCTION_SHOW KernoFinishShow
-!endif
-!insertmacro MUI_PAGE_FINISH
+Page custom KernoDone KernoDoneLeave
 
 Function RunMainBinary
   nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
 FunctionEnd
 
 ; Uninstaller Pages
-; 1. Confirm uninstall page
 !include "pages\uninstall-confirm.nsh"
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ConfirmShow
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.ConfirmLeave
-!define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
-!insertmacro MUI_UNPAGE_CONFIRM
 
-; 2. Uninstalling Page
+Function un.KernoHome
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+  StrCpy $R3 "$(kernoUnTitle)"
+  StrCpy $R4 "$(kernoUnText)"
+  Call un.KPage
+  ${KPx} $1 48
+  ${KPx} $2 190
+  ${KPx} $3 372
+  ${KPx} $4 22
+  ${NSD_CreateCheckbox} $1 $2 $3 $4 "$(kernoUnAll)"
+  Pop $DeleteAppDataCheckbox
+  SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $KF2 1
+  SetCtlColors $DeleteAppDataCheckbox ${KUI_INK} 0xFFFFFF
+  ${If} $DeleteAppDataCheckboxState = 1
+    ${NSD_Check} $DeleteAppDataCheckbox
+  ${EndIf}
+  ${KText} 68 214 352 36 "$(kernoUnAllSub)" $KF4 ${KUI_GREY}
+  StrCpy $R0 1
+  StrCpy $R2 "$(kernoUn)"
+  Call un.KSet
+  StrCpy $R0 2
+  StrCpy $R2 "$(kernoCancel)"
+  Call un.KSet
+  StrCpy $R0 3
+  StrCpy $R2 ""
+  Call un.KSet
+  nsDialogs::Show
+FunctionEnd
+Function un.KernoHomeLeave
+  Call un.KPageEnd
+  ${NSD_GetState} $DeleteAppDataCheckbox $DeleteAppDataCheckboxState
+FunctionEnd
+Function un.KernoRunning
+  StrCpy $R3 "$(kernoUnRun)"
+  StrCpy $R4 ""
+  Call un.KProgress
+FunctionEnd
+Function un.KernoDone
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+  StrCpy $R3 "$(kernoUnDone)"
+  StrCpy $R4 "$(kernoUnDoneText)"
+  ${If} $DeleteAppDataCheckboxState = 1
+    StrCpy $R4 "$(kernoUnDoneAll)"
+  ${EndIf}
+  Call un.KPage
+  StrCpy $R0 1
+  StrCpy $R2 "$(kernoClose)"
+  Call un.KSet
+  StrCpy $R2 ""
+  StrCpy $R0 2
+  Call un.KSet
+  StrCpy $R0 3
+  Call un.KSet
+  nsDialogs::Show
+FunctionEnd
+Function un.KernoDoneLeave
+  Call un.KPageEnd
+FunctionEnd
+
+UninstPage custom un.KernoHome un.KernoHomeLeave
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.KernoRunning
 !insertmacro MUI_UNPAGE_INSTFILES
+UninstPage custom un.KernoDone un.KernoDoneLeave
 
 ;Languages
 ; PageReinstall reads the misspelled `choowHowToInstall` as a fallback, and makensis warns
@@ -690,60 +866,126 @@ LangString choowHowToInstall 0 ""
 
 ; Kerno texts
 !ifdef LANG_SPANISH
-LangString kernoWelcomeTitle ${LANG_SPANISH} "Te damos la bienvenida a Kerno"
-LangString kernoWelcomeText ${LANG_SPANISH} "Notas rápidas y privadas que ordenan solas tus tareas, fechas e ideas, y convierten lo que aprendes en tarjetas de repaso.$\r$\n$\r$\nSin cuentas y sin servidores: tus notas se quedan en este ordenador.$\r$\n$\r$\nLa instalación tarda unos segundos. Pulsa Siguiente para continuar."
+LangString kernoHomeTitle ${LANG_SPANISH} "Instala Kerno"
+LangString kernoHomeText ${LANG_SPANISH} "Notas rápidas y privadas, sin cuentas. Todo lo que escribas se queda en este ordenador."
+LangString kernoWhere ${LANG_SPANISH} "Se instalará en"
+LangString kernoChange ${LANG_SPANISH} "Cambiar"
+LangString kernoPick ${LANG_SPANISH} "Elige dónde instalar Kerno."
+LangString kernoNoFolder ${LANG_SPANISH} "No se puede escribir en esa carpeta. Elige otra."
+LangString kernoVersion ${LANG_SPANISH} "Versión"
+LangString kernoFree ${LANG_SPANISH} "Gratis y de código abierto"
+LangString kernoGo ${LANG_SPANISH} "Continuar"
+LangString kernoInstall ${LANG_SPANISH} "Instalar"
+LangString kernoBack ${LANG_SPANISH} "Atrás"
+LangString kernoCancel ${LANG_SPANISH} "Cancelar"
+LangString kernoClose ${LANG_SPANISH} "Cerrar"
+LangString kernoOpen ${LANG_SPANISH} "Abrir Kerno"
+LangString kernoUpTitle ${LANG_SPANISH} "Actualiza Kerno"
+LangString kernoUpText ${LANG_SPANISH} "Tienes la versión $ExistingVersion. Pasarás a la ${VERSION} y tus notas seguirán como están."
+LangString kernoUp ${LANG_SPANISH} "Actualizar"
+LangString kernoSameTitle ${LANG_SPANISH} "Kerno ya está instalado"
+LangString kernoSameText ${LANG_SPANISH} "Tienes la última versión, la ${VERSION}. Si algo no funciona bien, reinstálalo: tus notas no se tocan."
+LangString kernoSame ${LANG_SPANISH} "Reinstalar"
+LangString kernoNewerTitle ${LANG_SPANISH} "Tienes un Kerno más nuevo"
+LangString kernoNewerText ${LANG_SPANISH} "Está instalada la versión $ExistingVersion y esta es la ${VERSION}. Lo mejor es quedarte con la que tienes."
+LangString kernoRunTitle ${LANG_SPANISH} "Instalando Kerno"
+LangString kernoRunUp ${LANG_SPANISH} "Actualizando Kerno"
+LangString kernoRunText ${LANG_SPANISH} "Puedes seguir usando el ordenador."
+LangString kernoCopy ${LANG_SPANISH} "Copiando archivos"
 LangString kernoFinishTitle ${LANG_SPANISH} "Kerno está listo"
-LangString kernoFinishText ${LANG_SPANISH} "Kerno se ha instalado en tu ordenador.$\r$\n$\r$\nEscribe / para ver todo lo que puede hacer una nota. El dictado y la IA local están en Ajustes."
-LangString kernoAITitle ${LANG_SPANISH} "Extras opcionales"
-LangString kernoAISub ${LANG_SPANISH} "Kerno ya funciona sin ellos. Puedes añadirlos o quitarlos cuando quieras en Ajustes."
-LangString kernoVoice ${LANG_SPANISH} "Dictado por voz"
-LangString kernoVoiceSub ${LANG_SPANISH} "Habla y Kerno lo escribe, en 99 idiomas. Tu voz no sale de este ordenador."
-LangString kernoVoiceHas ${LANG_SPANISH} "Dictado por voz   ·   Ya instalado"
-LangString kernoAIName ${LANG_SPANISH} "IA local"
+LangString kernoFinishText ${LANG_SPANISH} "Escribe / dentro de una nota para ver todo lo que puede hacer."
+LangString kernoDoneUp ${LANG_SPANISH} "Kerno está al día"
+LangString kernoDoneUpText ${LANG_SPANISH} "Ya tienes la versión ${VERSION}. Tus notas siguen donde estaban."
+LangString kernoAITitle ${LANG_SPANISH} "Dictado y KernoAI"
+LangString kernoAISub ${LANG_SPANISH} "Son opcionales. Puedes añadirlos o quitarlos cuando quieras en Ajustes."
+LangString kernoVoice ${LANG_SPANISH} "Dictado"
+LangString kernoVoiceSub ${LANG_SPANISH} "Habla y Kerno lo escribe, en 99 idiomas."
+LangString kernoAIName ${LANG_SPANISH} "KernoAI"
+LangString kernoAIHeadSub ${LANG_SPANISH} "Escribe, resume y responde sobre tus notas, sin internet."
+LangString kernoHas ${LANG_SPANISH} "Ya instalado"
 LangString kernoVoiceBig ${LANG_SPANISH} "Preciso   ·   ${KERNO_VOICE_MB} MB"
 LangString kernoVoiceSmall ${LANG_SPANISH} "Ligero   ·   ${KERNO_VOICES_MB} MB"
-LangString kernoAIRecF ${LANG_SPANISH} "Recomendada para tu ordenador"
-LangString kernoAIHas ${LANG_SPANISH} "IA local   ·   Ya instalada"
-LangString kernoAIHeadSub ${LANG_SPANISH} "Escribe, resume y responde sobre tus notas, sin internet."
-LangString kernoAIRec ${LANG_SPANISH} "Recomendado para tu ordenador"
+LangString kernoAIRec ${LANG_SPANISH} "Recomendado"
 LangString kernoAINone ${LANG_SPANISH} "Ahora no"
-LangString kernoAISmall ${LANG_SPANISH} "Ligera   ·   1,1 GB"
-LangString kernoAIBig ${LANG_SPANISH} "Precisa   ·   2,5 GB"
+LangString kernoAISmall ${LANG_SPANISH} "Ligero   ·   1,1 GB"
+LangString kernoAIBig ${LANG_SPANISH} "Preciso   ·   2,5 GB"
 LangString kernoAINothing ${LANG_SPANISH} "No se descargará nada más."
 LangString kernoAITotal ${LANG_SPANISH} "Se descargarán"
-LangString kernoAIOnce ${LANG_SPANISH} "Solo ocurre una vez y puede tardar unos minutos."
+LangString kernoAIOnce ${LANG_SPANISH} "Solo una vez."
 LangString kernoDot ${LANG_SPANISH} ","
 LangString kernoDlStart ${LANG_SPANISH} "Descargando:"
 LangString kernoDlDone ${LANG_SPANISH} "listo."
 LangString kernoDlLater ${LANG_SPANISH} "terminará de descargarse la primera vez que abras Kerno."
+LangString kernoUnTitle ${LANG_SPANISH} "Desinstalar Kerno"
+LangString kernoUnText ${LANG_SPANISH} "Tus notas se quedan en este ordenador, por si vuelves."
+LangString kernoUn ${LANG_SPANISH} "Desinstalar"
+LangString kernoUnAll ${LANG_SPANISH} "Borrar también mis notas"
+LangString kernoUnAllSub ${LANG_SPANISH} "Se borran para siempre las notas, las copias y lo descargado para KernoAI y el dictado."
+LangString kernoUnRun ${LANG_SPANISH} "Desinstalando Kerno"
+LangString kernoUnDone ${LANG_SPANISH} "Kerno se ha desinstalado"
+LangString kernoUnDoneText ${LANG_SPANISH} "Si vuelves a instalarlo, encontrarás tus notas como las dejaste."
+LangString kernoUnDoneAll ${LANG_SPANISH} "También se han borrado tus notas y las descargas."
 !endif
 !ifdef LANG_ENGLISH
-LangString kernoWelcomeTitle ${LANG_ENGLISH} "Welcome to Kerno"
-LangString kernoWelcomeText ${LANG_ENGLISH} "Fast, private notes that organize your tasks, dates and ideas on their own, and turn what you learn into flashcards.$\r$\n$\r$\nNo accounts and no servers: your notes stay on this computer.$\r$\n$\r$\nSetup takes a few seconds. Click Next to continue."
+LangString kernoHomeTitle ${LANG_ENGLISH} "Install Kerno"
+LangString kernoHomeText ${LANG_ENGLISH} "Fast, private notes, with no account. Everything you write stays on this computer."
+LangString kernoWhere ${LANG_ENGLISH} "It will be installed in"
+LangString kernoChange ${LANG_ENGLISH} "Change"
+LangString kernoPick ${LANG_ENGLISH} "Choose where to install Kerno."
+LangString kernoNoFolder ${LANG_ENGLISH} "That folder cannot be written to. Choose another one."
+LangString kernoVersion ${LANG_ENGLISH} "Version"
+LangString kernoFree ${LANG_ENGLISH} "Free and open source"
+LangString kernoGo ${LANG_ENGLISH} "Continue"
+LangString kernoInstall ${LANG_ENGLISH} "Install"
+LangString kernoBack ${LANG_ENGLISH} "Back"
+LangString kernoCancel ${LANG_ENGLISH} "Cancel"
+LangString kernoClose ${LANG_ENGLISH} "Close"
+LangString kernoOpen ${LANG_ENGLISH} "Open Kerno"
+LangString kernoUpTitle ${LANG_ENGLISH} "Update Kerno"
+LangString kernoUpText ${LANG_ENGLISH} "You have version $ExistingVersion. You will move to ${VERSION} and your notes will stay as they are."
+LangString kernoUp ${LANG_ENGLISH} "Update"
+LangString kernoSameTitle ${LANG_ENGLISH} "Kerno is already installed"
+LangString kernoSameText ${LANG_ENGLISH} "You have the latest version, ${VERSION}. If something is not working well, reinstall it: your notes are not touched."
+LangString kernoSame ${LANG_ENGLISH} "Reinstall"
+LangString kernoNewerTitle ${LANG_ENGLISH} "You have a newer Kerno"
+LangString kernoNewerText ${LANG_ENGLISH} "Version $ExistingVersion is installed and this one is ${VERSION}. It is best to keep the one you have."
+LangString kernoRunTitle ${LANG_ENGLISH} "Installing Kerno"
+LangString kernoRunUp ${LANG_ENGLISH} "Updating Kerno"
+LangString kernoRunText ${LANG_ENGLISH} "You can keep using your computer."
+LangString kernoCopy ${LANG_ENGLISH} "Copying files"
 LangString kernoFinishTitle ${LANG_ENGLISH} "Kerno is ready"
-LangString kernoFinishText ${LANG_ENGLISH} "Kerno has been installed on your computer.$\r$\n$\r$\nType / to see everything a note can do. Dictation and the local AI are in Settings."
-LangString kernoAITitle ${LANG_ENGLISH} "Optional extras"
-LangString kernoAISub ${LANG_ENGLISH} "Kerno already works without them. You can add or remove them any time in Settings."
-LangString kernoVoice ${LANG_ENGLISH} "Voice dictation"
-LangString kernoVoiceSub ${LANG_ENGLISH} "Speak and Kerno writes it, in 99 languages. Your voice never leaves this computer."
-LangString kernoVoiceHas ${LANG_ENGLISH} "Voice dictation   ·   Already installed"
-LangString kernoAIName ${LANG_ENGLISH} "Local AI"
+LangString kernoFinishText ${LANG_ENGLISH} "Type / inside a note to see everything it can do."
+LangString kernoDoneUp ${LANG_ENGLISH} "Kerno is up to date"
+LangString kernoDoneUpText ${LANG_ENGLISH} "You now have version ${VERSION}. Your notes are where they were."
+LangString kernoAITitle ${LANG_ENGLISH} "Dictation and KernoAI"
+LangString kernoAISub ${LANG_ENGLISH} "Both are optional. You can add or remove them any time in Settings."
+LangString kernoVoice ${LANG_ENGLISH} "Dictation"
+LangString kernoVoiceSub ${LANG_ENGLISH} "Speak and Kerno writes it, in 99 languages."
+LangString kernoAIName ${LANG_ENGLISH} "KernoAI"
+LangString kernoAIHeadSub ${LANG_ENGLISH} "Writes, summarises and answers about your notes, offline."
+LangString kernoHas ${LANG_ENGLISH} "Already installed"
 LangString kernoVoiceBig ${LANG_ENGLISH} "Precise   ·   ${KERNO_VOICE_MB} MB"
 LangString kernoVoiceSmall ${LANG_ENGLISH} "Light   ·   ${KERNO_VOICES_MB} MB"
-LangString kernoAIRecF ${LANG_ENGLISH} "Recommended for your computer"
-LangString kernoAIHas ${LANG_ENGLISH} "Local AI   ·   Already installed"
-LangString kernoAIHeadSub ${LANG_ENGLISH} "Writes, summarises and answers questions about your notes, offline."
-LangString kernoAIRec ${LANG_ENGLISH} "Recommended for your computer"
+LangString kernoAIRec ${LANG_ENGLISH} "Recommended"
 LangString kernoAINone ${LANG_ENGLISH} "Not now"
 LangString kernoAISmall ${LANG_ENGLISH} "Light   ·   1.1 GB"
 LangString kernoAIBig ${LANG_ENGLISH} "Precise   ·   2.5 GB"
 LangString kernoAINothing ${LANG_ENGLISH} "Nothing else will be downloaded."
 LangString kernoAITotal ${LANG_ENGLISH} "This will download"
-LangString kernoAIOnce ${LANG_ENGLISH} "It only happens once and may take a few minutes."
+LangString kernoAIOnce ${LANG_ENGLISH} "Only once."
 LangString kernoDot ${LANG_ENGLISH} "."
 LangString kernoDlStart ${LANG_ENGLISH} "Downloading:"
 LangString kernoDlDone ${LANG_ENGLISH} "ready."
 LangString kernoDlLater ${LANG_ENGLISH} "it will finish downloading the first time you open Kerno."
+LangString kernoUnTitle ${LANG_ENGLISH} "Uninstall Kerno"
+LangString kernoUnText ${LANG_ENGLISH} "Your notes stay on this computer, in case you come back."
+LangString kernoUn ${LANG_ENGLISH} "Uninstall"
+LangString kernoUnAll ${LANG_ENGLISH} "Delete my notes too"
+LangString kernoUnAllSub ${LANG_ENGLISH} "Notes, backups and what was downloaded for KernoAI and dictation are deleted forever."
+LangString kernoUnRun ${LANG_ENGLISH} "Uninstalling Kerno"
+LangString kernoUnDone ${LANG_ENGLISH} "Kerno has been uninstalled"
+LangString kernoUnDoneText ${LANG_ENGLISH} "If you install it again, you will find your notes as you left them."
+LangString kernoUnDoneAll ${LANG_ENGLISH} "Your notes and the downloads have been deleted too."
 !endif
 {{#each language_files}}
   !include "{{this}}"
@@ -849,6 +1091,9 @@ Section Install
 
   !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
 
+  SetDetailsPrint textonly
+  DetailPrint "$(kernoCopy)"
+  SetDetailsPrint none
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
 
@@ -933,12 +1178,18 @@ Section Install
     Call CreateOrUpdateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  ; Create desktop shortcut for silent and passive installers
-  ; because finish page will be skipped
+  ; Create desktop shortcut: if it was asked for, or in silent and passive installers
   ${If} $PassiveMode = 1
   ${OrIf} ${Silent}
     Call CreateOrUpdateDesktopShortcut
+  ${ElseIf} $KernoState == "new"
+  ${AndIf} $KernoDesk = 1
+    Call CreateOrUpdateDesktopShortcut
   ${EndIf}
+
+  ; Windows keeps the icons it has already seen: tell it that they may be new
+  System::Call "shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)"
+  SetDetailsPrint both
 
   ; Kerno: download the AI model chosen in the installer
   Call KernoDownloadModel
@@ -1124,6 +1375,7 @@ Section Uninstall
   ${OrIf} $UpdateMode = 1
     SetAutoClose true
   ${EndIf}
+  SetAutoClose true
 SectionEnd
 
 !if "${INSTALLMODE}" == "both"
@@ -1164,73 +1416,6 @@ Function Skip
   Abort
 FunctionEnd
 
-
-; ---------- Kerno: crisp images on scaled screens ----------
-; Windows stretches bitmaps with a rough filter, which makes the logo look
-; blurry at 125 % or 150 %. Instead, measure the real size of each image
-; control and load the bitmap rendered for that exact size.
-!ifdef KERNO_CRISP
-!macro KernoMeasure HWND
-  System::Call "*(i 0, i 0, i 0, i 0) p.r1"
-  System::Call "user32::GetClientRect(p ${HWND}, p r1)"
-  System::Call "*$1(i, i, i .r2, i .r3)"
-  System::Free $1
-!macroend
-!macro KernoSide HWND OLDBMP
-  !insertmacro KernoMeasure ${HWND}
-  ${If} $3 <= 314
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside314.bmp"
-  ${ElseIf} $3 <= 353
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside353.bmp"
-  ${ElseIf} $3 <= 393
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside393.bmp"
-  ${ElseIf} $3 <= 432
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside432.bmp"
-  ${ElseIf} $3 <= 471
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside471.bmp"
-  ${ElseIf} $3 <= 510
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside510.bmp"
-  ${ElseIf} $3 <= 550
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside550.bmp"
-  ${Else}
-    File "/oname=$PLUGINSDIR\kside.bmp" "${KDIR}kside628.bmp"
-  ${EndIf}
-  ${If} $3 > 0
-    ${NSD_FreeImage} ${OLDBMP}
-    ${NSD_SetImage} ${HWND} "$PLUGINSDIR\kside.bmp" ${OLDBMP}
-  ${EndIf}
-!macroend
-Function KernoWelcomeShow
-  !insertmacro KernoSide $mui.WelcomePage.Image $mui.WelcomePage.Image.Bitmap
-FunctionEnd
-Function KernoFinishShow
-  !insertmacro KernoSide $mui.FinishPage.Image $mui.FinishPage.Image.Bitmap
-FunctionEnd
-Function KernoGuiInit
-  GetDlgItem $0 $HWNDPARENT 1046
-  ${If} $0 != 0
-    !insertmacro KernoMeasure $0
-    ${If} $3 <= 57
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead57.bmp"
-    ${ElseIf} $3 <= 64
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead64.bmp"
-    ${ElseIf} $3 <= 71
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead71.bmp"
-    ${ElseIf} $3 <= 78
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead78.bmp"
-    ${ElseIf} $3 <= 86
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead86.bmp"
-    ${ElseIf} $3 <= 100
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead100.bmp"
-    ${Else}
-      File "/oname=$PLUGINSDIR\khead.bmp" "${KDIR}khead114.bmp"
-    ${EndIf}
-    ${If} $3 > 0
-      SetBrandingImage /IMGID=1046 "$PLUGINSDIR\khead.bmp"
-    ${EndIf}
-  ${EndIf}
-FunctionEnd
-!endif
 
 Function SkipIfPassive
   ${IfThen} $PassiveMode = 1  ${|} Abort ${|}

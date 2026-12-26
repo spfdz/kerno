@@ -2,7 +2,7 @@
 #pb,#pt,#tb,#psc{display:none}
 body.ph{--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--pbh:calc(64px + var(--sab));-webkit-tap-highlight-color:transparent}
 /* lo del ordenador que aquí no pinta nada */
-body.ph :is(#sbBtn,#sbWord,#srchBtn,#addBtn,.cap,#aiBtn,#micBtn,#sb,#sbR,#topfade,#toc,#selbar,.mfoot,#bsbar kbd,.pin kbd,.mi kbd,#rv .hint){display:none!important}
+body.ph :is(#tbar,#sb,#sbR,#topfade,#toc,#selbar,.mfoot,#bsbar kbd,.pin kbd,.mi kbd,#rv .hint){display:none!important}
 body.ph :is(button,.li,.vi,.pi,.mi){touch-action:manipulation;-webkit-touch-callout:none}
 body.ph :is(button,#pb,#pt,#tb){user-select:none;-webkit-user-select:none}
 body.ph::before{display:none}

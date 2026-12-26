@@ -1,7 +1,7 @@
 /* ---------- modo repaso ---------- */
 let RV={cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};
 function moveInd(){const on=mode==='write'?$('#mW'):$('#mR');const ind=$('#capInd');if(!on||!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`}
-function setMode(m0,...r0){$('#tipB')?.remove();return setMode0(m0,...r0)}
+function setMode(m0,...r0){$('#tipB')?.remove();if(!r0[0]&&$('#cx'))EXT.chatClose();return setMode0(m0,...r0)}
 function setMode0(m,silent){clearBsel();setTimeout(()=>{try{renderToc()}catch(e){}},0);if(typeof VW!=='undefined'&&VW.open)closeView(true);
  if(m==='review'&&!silent){if(editing)commitEdit();mode='review';RV={home:true,cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};if(innerWidth<=700)document.body.classList.remove('sb-open','lp-open')}
  else mode=m;

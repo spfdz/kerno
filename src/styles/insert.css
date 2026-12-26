@@ -1,5 +1,4 @@
 /* añadir: el botón, los dibujos del menú y elegir un gráfico */
-#addBtn{position:fixed;top:12px;left:50%;transform:translateX(calc(-50% - 38px));z-index:var(--z-bar);transition:left var(--t2) var(--e),opacity var(--t3)}
 body.vw-open #addBtn,body:is(.o-nomain,#_._) #addBtn{display:none}
 #hint{flex-wrap:wrap}
 #hint button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:var(--rf);background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2);text-decoration:none;font:500 13px var(--sans);transition:background var(--t1),color var(--t1)}

@@ -1,0 +1,12 @@
+/* ---------- la nota en papel: solo ella, en claro y sin los botones de escribir ---------- */
+@media print{
+ @page{margin:18mm 16mm}
+ html,html.k-dark,:root[data-theme=dark]{color-scheme:light!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+ body>:not(#main,style,script){display:none!important}
+ body #main{position:static!important;inset:auto!important;overflow:visible!important;visibility:visible!important;animation:none!important;transform:none!important}
+ body #main>#ed{max-width:none!important;padding:0!important;zoom:1}
+ #main :is(#bl,#hint,.hd,.ad,.tadd,.tyb,.kc,.ch-b,.bd-add,.x-add){display:none!important}
+ #main .blk{break-inside:avoid;content-visibility:visible!important}#main .blk:has(.tbl,pre){break-inside:auto}#main :is(tr,img,figure,.ch,.callout){break-inside:avoid}#main :is(.t-h1,.t-h2,.t-h3){break-after:avoid}
+ #main *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body.focus #blocks .blk{opacity:1!important}
+}

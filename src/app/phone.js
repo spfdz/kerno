@@ -87,7 +87,7 @@ function phIn() {
 }
 // cuántas veces se puede volver atrás desde aquí: es lo que se le cuenta al botón o al gesto del teléfono
 function phDepth() {
-  const h0 = hasHome() ? 0 : 1, root = w => (w === 'home' ? (VW.tab === homeTab() ? (VW.f ? 1 : 0) : 1) : w === 'notes' ? (filt.kind === 'all' ? 1 : filt.kind === 'folder' && filt.val.includes('/') ? 3 : 2) - h0 : w === 'home0' ? 0 : w === 'review' ? 1 : 2);
+  const h0 = hasHome() ? 0 : 1, root = w => (w === 'home' ? (VW.tab === homeTab() ? (VW.f ? 1 : 0) : 1) : w === 'notes' ? (filt.kind === 'all' ? 1 : filt.kind === 'folder' ? 1 + filt.val.split('/').length : 2) - h0 : w === 'home0' ? 0 : w === 'review' ? 1 : 2);
   const w = phWhere(), on = s => { const e = $(s); return e && !e.hidden && !/\b(closing|out)\b/.test(e.className) ? 1 : 0; };
   let d = simOn() ? (w === 'note' ? PH.stack.length + (PH.root === 'sheet' ? 0 : PH.root === 'notes' ? 2 : 3) : w === 'notes' ? (filt.kind === 'all' ? 1 : 2) : w === 'home' && VW.tab !== homeTab() ? 3 : w === 'study' ? 3 : 2) : w === 'note' ? 1 + (PH.root === 'home' || PH.tab ? 0 : 1) + PH.stack.length : w === 'search' ? 1 : root(w);
   return d + (phIn() ? 1 : 0) + (SW.el ? 1 : 0) + (SEL.on ? 1 : 0) + on('#pop') + on('#mdl') + on('#setp') + (M.mode || (PH.aa && PH.pan === 1) ? 1 : 0) + (CSH ? 1 : 0) + (IV ? 1 : 0) + (ICR ? 1 : 0) + ($('#kai') ? 1 : 0) + ($('#cx') ? EXT.chatSteps() : 0);
@@ -109,7 +109,7 @@ function phBack() {
   if ($('#cx')) return EXT.chatBack();
   const w = phWhere();
   if (w === 'search') return closePalette();
-  if (w === 'notes' && filt.kind === 'folder' && filt.val.includes('/') && !simOn()) return bkShut(() => showList({ kind: 'folder', val: filt.val.split('/')[0] }));
+  if (w === 'notes' && filt.kind === 'folder' && bkUp(filt.val) && !simOn()) return bkShut(() => showList({ kind: 'folder', val: bkUp(filt.val) }));
   if (w === 'notes' && filt.kind === 'folder') return bkShut(() => showList({ kind: 'all' }));
   if (w === 'trash' || (w === 'notes' && filt.kind !== 'all')) return showList({ kind: 'all' });
   if (w === 'study') return rvOut();
@@ -249,7 +249,7 @@ function newSheet() {
     { label: tr('Nueva nota'), ic: PI.pen, fn: () => phGo('new') },
     ...(uses('tpl') ? [{ label: tr('Usar una plantilla'), ic: PI.tpl, fn: () => templateDialog() }] : []),
     { label: tr('Nota de hoy'), ic: PI.notes, fn: () => todayNote() },
-    { label: LX('Nueva carpeta', 'New folder'), ic: BKI, fn: () => folderDialog(phWhere() === 'notes' && filt.kind === 'folder' && !filt.val.includes('/') ? filt.val : '') }]);
+    { label: LX('Nueva carpeta', 'New folder'), ic: BKI, fn: () => folderDialog(phWhere() === 'notes' && filt.kind === 'folder' ? filt.val : '') }]);
 }
 function phSync() {
   if (!PH.on || !S) return;
@@ -712,8 +712,8 @@ function phListHTML(r) {
   const k = filt.kind, rows = L => L.slice(0, LCH).map(phLi).join('');
   const sel = SEL.on ? `<div class="ph-h ph-sel"><h1 id="selT"></h1><button class="ph-more tx" id="selA"></button><button class="ph-more" id="selX" aria-label="${LX('Dejar de seleccionar', 'Stop selecting')}">${sv(PI.x, 24)}</button></div>` : '';
   if (k === 'folder') {
-    const f = filt.val, sub = f.includes('/'), K = SEL.on ? '' : bkSubs(f);
-    return `${sel || `<div class="ph-h bk-bar"><button class="bk-b" data-bkback>${sv('<path d="M15 5l-7 7 7 7"/>', 22)}<span${sub ? ' translate="no"' : ''}>${sub ? esc(f.split('/')[0]) : LX('Carpetas', 'Folders')}</span></button><span class="sp"></span>${phFind()}<button class="ph-more" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}">${sv('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', 22)}</button></div>${bkHead(f)}`}<div class="lpl">${K}${r.length ? rows(r) : K ? '' : bkEmpty(f)}</div>`;
+    const f = filt.val, sub = bkUp(f), K = SEL.on ? '' : bkSubs(f);
+    return `${sel || `<div class="ph-h bk-bar"><button class="bk-b" data-bkback>${sv('<path d="M15 5l-7 7 7 7"/>', 22)}<span${sub ? ' translate="no"' : ''}>${sub ? esc(folderName(sub)) : LX('Carpetas', 'Folders')}</span></button><span class="sp"></span>${phFind()}<button class="ph-more" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}">${sv('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', 22)}</button></div>${bkHead(f)}`}<div class="lpl">${K}${r.length ? rows(r) : K ? '' : bkEmpty(f)}</div>`;
   }
   const tags = [...new Set(notesList().flatMap(n => tagsOf(n)))];
   const chip = (x, i, on) => `<button class="pch" role="tab" aria-selected="${on}" data-pf="${i}">${esc(x.t)}</button>`;

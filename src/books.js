@@ -8,7 +8,7 @@ const NBC = { blue: '#2f6fd6', green: '#2b7a5c', orange: '#b85c22', violet: '#6b
 const NBCN = { blue: ['Azul', 'Blue'], green: ['Verde', 'Green'], orange: ['Naranja', 'Orange'], violet: ['Violeta', 'Violet'], pink: ['Rosa', 'Pink'], teal: ['Turquesa', 'Teal'], sand: ['Arena', 'Sand'], ink: ['Gris', 'Grey'] };
 const BKO = 'a2.500 2.500 0 0 1 2.500-2.500h3a2.500 2.500 0 0 1 1.900.9l1 1.100H18a2.500 2.500 0 0 1 2.500 2.500';
 const BKI = `<path d="M3.500 7${BKO}v7.500a2.500 2.500 0 0 1-2.500 2.500H6a2.500 2.500 0 0 1-2.500-2.500z"/>`;
-const BKIN = `<path d="M11.500 19.500H6a2.500 2.500 0 0 1-2.500-2.500V7${BKO}v2"/><path d="M17.500 14v6.500M14.250 17.250h6.500"/>`, BKOUT = `<path d="M11.500 19.500H6a2.500 2.500 0 0 1-2.500-2.500V7${BKO}v2"/><path d="M14 17.250h7M18 14.250l3 3-3 3"/>`;
+const BKADD = `<path d="M11.500 19.500H6a2.500 2.500 0 0 1-2.500-2.500V7${BKO}v2"/><path d="M17.500 14v6.500M14.250 17.250h6.500"/>`, BKIN = `<path d="M11.500 19.500H6a2.500 2.500 0 0 1-2.500-2.500V7${BKO}v2"/><path d="M21 17.250h-7M17 14.250l-3 3 3 3"/>`, BKOUT = `<path d="M11.500 19.500H6a2.500 2.500 0 0 1-2.500-2.500V7${BKO}v2"/><path d="M14 17.250h7M18 14.250l3 3-3 3"/>`;
 
 /* Una carpeta sin color toma el que menos se usa, o el de aquella en la que está, y se lo queda. */
 function bkKey(f) {
@@ -27,7 +27,14 @@ function bkKey(f) {
   return k;
 }
 const bkCol = f => NBC[bkKey(f)];
-const bkTops = () => S.folders.filter(f => !f.includes('/')).sort((a, b) => a.localeCompare(b)), bkKids = f => S.folders.filter(k => k.startsWith(f + '/')).sort((a, b) => a.localeCompare(b));
+/* Una carpeta es su camino: «Personal/Casa». Van por su nombre hasta que se ordenan a mano: entonces cada una lleva su sitio en
+   S.fic[f].o, y las que se crean después van al final. */
+const bkUp = f => f.slice(0, Math.max(0, f.lastIndexOf('/')));
+const bkWay = f => f.replaceAll('/', ' › ');
+const bkO = f => S.fic?.[f]?.o ?? 1e9;
+const bkAt = up => S.folders.filter(f => bkUp(f) === up).sort((a, b) => bkO(a) - bkO(b) || a.localeCompare(b));
+const bkTops = () => bkAt(''), bkKids = bkAt, bkIn = f => S.folders.filter(k => k.startsWith(f + '/'));
+const bkTree = (up = '') => bkAt(up).flatMap(f => [f, ...bkTree(f)]);
 /* las notas de una carpeta, con las de las que tiene dentro; own: solo las suyas */
 const bkNotes = (f, own) => notesList().filter(n => n.folder === f || (!own && n.folder.startsWith(f + '/')));
 const bkLoose = () => { const F = new Set(S.folders); return notesList().filter(n => !n.folder || !F.has(n.folder)); };
@@ -59,9 +66,9 @@ function bkShelf() {
 }
 
 /* ---------- por dentro ---------- */
-const bkActs = f => `<div class="bk-a"><button class="btn pri" data-bkw="${esc(f)}">${sv(PI.pen, 18)}<span>${tr('Nueva nota')}</span></button><button class="btn" data-bkin="${esc(f)}">${sv(BKIN, 18)}<span>${LX('Meter notas', 'Add notes')}</span></button></div>`;
-const bkHead = f => `<header class="bk-h"><button class="bk-c" data-bkedit="${esc(f)}" aria-label="${LX('Cambiar el nombre y el icono', 'Change the name and the icon')}" title="${LX('Nombre e icono', 'Name and icon')}">${bkFold(f, 1)}</button><div><h1 translate="no">${esc(folderName(f))}</h1><p>${f.includes('/') ? `<span translate="no">${esc(LX('Dentro de ', 'Inside ') + f.split('/')[0])}</span> · ` : ''}${esc(bkCount(f))}</p></div></header>${bkActs(f)}`;
-const bkSubs = f => { const K = f.includes('/') ? [] : bkKids(f); return K.length ? `<section class="bks" aria-label="${LX('Carpetas dentro', 'Folders inside')}">${K.map(bkTile).join('')}</section>` : ''; };
+const bkActs = f => `<div class="bk-a"><button class="btn pri" data-bkw="${esc(f)}">${sv(PI.pen, 18)}<span>${tr('Nueva nota')}</span></button><button class="btn" data-bkin="${esc(f)}">${sv(BKIN, 18)}<span>${LX('Meter notas', 'Add notes')}</span></button><button class="btn bk-n1" data-bknew="${esc(f)}" aria-label="${LX('Nueva carpeta', 'New folder')}">${sv(BKADD, 18)}<span>${LX('Nueva carpeta', 'New folder')}</span></button></div>`;
+const bkHead = f => `<header class="bk-h"><button class="bk-c" data-bkedit="${esc(f)}" aria-label="${LX('Cambiar el nombre y el icono', 'Change the name and the icon')}" title="${LX('Nombre e icono', 'Name and icon')}">${bkFold(f, 1)}</button><div><h1 translate="no">${esc(folderName(f))}</h1><p>${f.includes('/') ? `<span translate="no">${esc(LX('Dentro de ', 'Inside ') + bkWay(bkUp(f)))}</span> · ` : ''}${esc(bkCount(f))}</p></div></header>${bkActs(f)}`;
+const bkSubs = f => { const K = bkKids(f); return K.length ? `<section class="bks" aria-label="${LX('Carpetas dentro', 'Folders inside')}">${K.map(bkTile).join('')}</section>` : ''; };
 const bkEmpty = f => `<div class="ph-none bk-0"><b>${LX('Esta carpeta está vacía', 'This folder is empty')}</b><p>${LX('Escribe una nota nueva o mete aquí las que ya tienes.', 'Write a new note or add the ones you already have.')}</p></div>`;
 
 /* ---------- la página del ordenador ---------- */
@@ -69,7 +76,7 @@ const bkRow = n => `<button class="bkn" data-id="${n.id}"><i>${isIco(n.icon) ? i
 const bkRows = L => { const so = S.settings.sort, R = L.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || (so === 'name' ? titleOf(a).localeCompare(titleOf(b)) : so === 'created' ? b.created - a.created : edOf(b) - edOf(a))); return `<div class="bkns">${R.slice(0, VW.cap).map(bkRow).join('')}</div>${R.length > VW.cap ? restBtn(R.length - VW.cap) : ''}`; };
 function bkPage() {
   const f = VW.f;
-  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${f.includes('/') ? ' translate="no"' : ''}>${f.includes('/') ? esc(f.split('/')[0]) : LX('Carpetas', 'Folders')}</span></button><span></span><button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button></div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
+  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${bkUp(f) ? ' translate="no"' : ''}>${bkUp(f) ? esc(folderName(bkUp(f))) : LX('Carpetas', 'Folders')}</span></button><span></span><button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button></div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
   const L = bkTops(), S0 = bkLoose();
   return `<h1>${LX('Carpetas', 'Folders')}</h1>${L.length ? '' : `<p class="bk-p">${LX('Junta en una carpeta las notas de lo mismo: una asignatura, un viaje, el trabajo.', 'Keep notes about the same thing in a folder: a subject, a trip, work.')}</p>`}${bkGrid(L)}${S0.length ? `<div class="bk-s"><h2>${LX('Notas sueltas', 'Loose notes')}<span>${S0.length}</span></h2>${L.length ? `<p>${LX('Arrastra una hasta una carpeta para meterla.', 'Drag one onto a folder to put it in.')}</p>` : ''}</div>${bkRows(S0)}` : ''}`;
 }
@@ -178,9 +185,9 @@ function bkShut(go) {
 
 /* ---------- crear una o cambiarla ---------- */
 function bkDialog(f, o = {}) {
-  const up = f != null ? (f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '') : o.parent || '', id = f != null ? 'rn' : 'fn';
+  const up = f != null ? bkUp(f) : o.parent || '', id = f != null ? 'rn' : 'fn';
   const v = { c: BKHUE || (f != null ? bkKey(f) : up ? bkKey(up) : (() => { const U = bkTops().map(bkKey); return Object.keys(NBC).sort((a, b) => U.filter(x => x === a).length - U.filter(x => x === b).length)[0]; })()), i: f != null ? folIc(f) : '' };
-  const d = modal(`<h2>${f != null ? LX('Nombre e icono', 'Name and icon') : up ? esc(LX(`Nueva carpeta en ${up}`, `New folder in ${up}`)) : LX('Nueva carpeta', 'New folder')}</h2><form id="${f != null ? 'rf' : 'ff'}" class="bkf"><div class="bkf-c"></div><div><label for="${id}">${tr('Nombre')}</label><input class="inp" id="${id}" maxlength="40" autocomplete="off" placeholder="${LX('Biología, Viajes, Trabajo…', 'Biology, Trips, Work…')}" value="${f != null ? esc(folderName(f)) : ''}" autofocus><div class="err" id="${f != null ? 're' : 'fe'}" role="alert"></div>${BKHUE ? '' : `<div class="bkf-s" role="radiogroup" aria-label="${LX('Color', 'Colour')}">${Object.entries(NBC).map(([k, c]) => `<button type="button" role="radio" data-nc="${k}" aria-label="${LX(...NBCN[k])}" title="${LX(...NBCN[k])}"><i style="background:${c}"></i></button>`).join('')}</div>`}<button type="button" class="btn sm bkf-i" data-ficb></button></div><div class="act"><button type="button" class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri">${f != null ? tr('Guardar') : LX('Crear', 'Create')}</button></div></form>`);
+  const d = modal(`<h2>${f != null ? LX('Nombre e icono', 'Name and icon') : up ? esc(LX(`Nueva carpeta en ${folderName(up)}`, `New folder in ${folderName(up)}`)) : LX('Nueva carpeta', 'New folder')}</h2><form id="${f != null ? 'rf' : 'ff'}" class="bkf"><div class="bkf-c"></div><div><label for="${id}">${tr('Nombre')}</label><input class="inp" id="${id}" maxlength="40" autocomplete="off" placeholder="${LX('Biología, Viajes, Trabajo…', 'Biology, Trips, Work…')}" value="${f != null ? esc(folderName(f)) : ''}" autofocus><div class="err" id="${f != null ? 're' : 'fe'}" role="alert"></div>${BKHUE ? '' : `<div class="bkf-s" role="radiogroup" aria-label="${LX('Color', 'Colour')}">${Object.entries(NBC).map(([k, c]) => `<button type="button" role="radio" data-nc="${k}" aria-label="${LX(...NBCN[k])}" title="${LX(...NBCN[k])}"><i style="background:${c}"></i></button>`).join('')}</div>`}<button type="button" class="btn sm bkf-i" data-ficb></button></div><div class="act"><button type="button" class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri">${f != null ? tr('Guardar') : LX('Crear', 'Create')}</button></div></form>`);
   d.classList.add('bkd');
   const i = d.querySelector('.inp'), er = d.querySelector('.err'), ib = d.querySelector('[data-ficb]');
   const draw = () => {
@@ -217,43 +224,59 @@ function bkDialog(f, o = {}) {
   });
 }
 function bkRename(f, to) {
-  const mv = x => (x === f ? to : x.startsWith(f + '/') ? to + x.slice(f.length) : x);
+  const mv = x => (x === f ? to : x.startsWith(f + '/') ? to + x.slice(f.length) : x), t = Date.now(), old = S.folders.filter(x => mv(x) !== x), X = {};
+  S.fic ||= {};
+  for (const x of old) { X[mv(x)] = { i: '', ...S.fic[x], t }; delete X[mv(x)].g; }
+  bkGone(old);
+  Object.assign(S.fic, X);
   S.folders = S.folders.map(mv);
-  if (S.fic) for (const k of Object.keys(S.fic)) if (mv(k) !== k) { S.fic[mv(k)] = S.fic[k]; delete S.fic[k]; }
-  Object.values(S.notes).forEach(n => { n.folder = mv(n.folder); });
-  S.trash.forEach(t => { t.note.folder = mv(t.note.folder); });
-  if (S.settings.open[f] != null) { S.settings.open[to] = S.settings.open[f]; delete S.settings.open[f]; }
+  Object.values(S.notes).forEach(n => { if (n.folder && mv(n.folder) !== n.folder) flagNote(n, 'folder', mv(n.folder)); });
+  S.trash.forEach(x => { x.note.folder = mv(x.note.folder || ''); });
+  S.chats?.forEach(c => { if (c.folders?.length) c.folders = c.folders.map(mv); });
+  for (const k of Object.keys(S.settings.open)) if (mv(k) !== k) { S.settings.open[mv(k)] = S.settings.open[k]; delete S.settings.open[k]; }
   if (filt.kind === 'folder') filt.val = mv(filt.val);
   if (VW.f) VW.f = mv(VW.f);
+}
+/* Lo que ya no está se recuerda (g), para que otro dispositivo no lo traiga de vuelta. Si dentro hay alguna nota, vuelve. */
+function bkGone(L) { const t = Date.now(); S.fic ||= {}; for (const x of L) S.fic[x] = { i: '', g: 1, t }; }
+function bkTidy() {
+  const was = S.folders.slice().sort().join('\n'), used = new Set();
+  for (const n of Object.values(S.notes)) for (let f = n.folder || ''; f; f = bkUp(f)) used.add(f);
+  for (const f of S.folders) if (!S.fic?.[f]?.g) for (let u = bkUp(f); u; u = bkUp(u)) used.add(u);
+  for (const f of used) { if (S.fic?.[f]?.g) delete S.fic[f].g; if (!S.folders.includes(f)) S.folders.push(f); }
+  S.folders = S.folders.filter(f => !S.fic?.[f]?.g);
+  return S.folders.slice().sort().join('\n') !== was;
 }
 /* lo que se ve de las carpetas se pone al día */
 function bkSee() { if (document.body.classList.contains('lp-open')) renderList(); if (VW.open) renderView(); }
 const folderDialog = (parent, then) => bkDialog(null, { parent, then }), renameFolderDialog = f => bkDialog(f);
 function deleteFolderDialog(f) {
-  const k = bkNotes(f).length + allNotes().filter(n => n.arch && (n.folder === f || n.folder.startsWith(f + '/'))).length, s = bkKids(f).length;
+  const k = bkNotes(f).length + allNotes().filter(n => n.arch && (n.folder === f || n.folder.startsWith(f + '/'))).length, s = bkIn(f).length;
   const d = modal(`<h2>${esc(LX(`Eliminar «${folderName(f)}»`, `Delete “${folderName(f)}”`))}</h2><p>${k ? LX(`${k === 1 ? 'Su nota no se borra: queda suelta' : `Sus ${k} notas no se borran: quedan sueltas`} en Notas.`, k === 1 ? 'Its note is not deleted: it stays loose in Notes.' : `Its ${k} notes are not deleted: they stay loose in Notes.`) : LX('Está vacío.', 'It is empty.')}${s ? ' ' + LX('También se eliminan las carpetas que tiene dentro.', 'The folders inside it are deleted too.') : ''}</p><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri" id="ok">${LX('Eliminar carpeta', 'Delete folder')}</button></div>`);
   d.querySelector('#ok').addEventListener('click', () => {
     const inn = x => x === f || x.startsWith(f + '/'), F = S.folders.slice(), fic = { ...S.fic }, N = Object.values(S.notes).filter(n => inn(n.folder)).map(n => [n, n.folder]);
     const at = filt.kind === 'folder' && inn(filt.val);
     S.folders = S.folders.filter(x => !inn(x));
-    if (S.fic) for (const x of Object.keys(S.fic)) if (inn(x)) delete S.fic[x];
+    bkGone(F.filter(inn));
     N.forEach(([n]) => { flagNote(n, 'folder', ''); });
-    if (VW.f && inn(VW.f)) VW.f = f.includes('/') ? f.split('/')[0] : '';
+    if (VW.f && inn(VW.f)) VW.f = bkUp(f);
     save();
     closeModal();
-    if (at) { if (onPhone()) showList(f.includes('/') ? { kind: 'folder', val: f.split('/')[0] } : { kind: 'all' }); else { filt = { kind: 'all' }; closeList(); } }
+    if (at) { if (onPhone()) showList(bkUp(f) ? { kind: 'folder', val: bkUp(f) } : { kind: 'all' }); else { filt = { kind: 'all' }; closeList(); } }
     renderSidebar();
     bkSee();
-    toast(LX('Carpeta eliminada', 'Folder deleted'), { label: 'Deshacer', fn: () => { S.folders = F; S.fic = fic; N.forEach(([n, x]) => { if (S.notes[n.id]) flagNote(n, 'folder', x); }); save(); renderSidebar(); bkSee(); } });
+    toast(LX('Carpeta eliminada', 'Folder deleted'), { label: 'Deshacer', fn: () => { const t = Date.now(); S.folders = F; for (const x of F.filter(inn)) S.fic[x] = { i: '', ...fic[x], t }; N.forEach(([n, x]) => { if (S.notes[n.id]) flagNote(n, 'folder', x); }); save(); renderSidebar(); bkSee(); } });
   });
 }
 function folderMenu(btn) {
-  const f = btn.dataset.fmenu, sub = f.includes('/');
+  const f = btn.dataset.fmenu;
   popMenu(btn, [
     { label: LX('Nueva nota aquí', 'New note here'), ic: PI.pen, fn: () => newNoteOpen(f) },
     { label: LX('Meter notas…', 'Add notes…'), ic: BKIN, fn: () => bkPick(f) },
-    ...(sub ? [] : [{ label: LX('Nueva carpeta dentro…', 'New folder inside…'), ic: BKI, fn: () => folderDialog(f, to => { bkSee(); toast(LX('Carpeta creada', 'Folder created')); }) }]),
+    { label: LX('Nueva carpeta dentro…', 'New folder inside…'), ic: BKADD, fn: () => folderDialog(f, to => { bkSee(); toast(LX('Carpeta creada', 'Folder created')); }) },
     { label: LX('Nombre e icono…', 'Name and icon…'), ic: '<path d="M5.500 7.500v-2h13v2M12 5.500v13M9.500 18.500h5"/>', fn: () => bkDialog(f) },
+    ...(S.folders.length > 1 ? [{ label: LX('Mover la carpeta…', 'Move the folder…'), ic: BKOUT, fn: () => bkMoveDialog(f) }] : []),
+    ...(bkAt(bkUp(f)).some(x => bkO(x) < 1e9) ? [{ label: LX('Ordenar de la A a la Z', 'Sort from A to Z'), ic: PI.sort, fn: () => bkAZ(bkUp(f)) }] : []),
     ...(onPhone() && document.body.classList.contains('lp-open') && filt.kind === 'folder' && filt.val === f && bkNotes(f, 1).length ? [{ label: LX('Seleccionar notas', 'Select notes'), ic: PI.sel, fn: () => selStart() }, { label: tr('Ordenar'), ic: PI.sort, fn: () => popMenu(phAt(), [['updated', 'Última edición'], ['created', 'Fecha de creación'], ['name', 'Nombre (A–Z)']].map(([v, l]) => ({ label: tr(l), ck: S.settings.sort === v, fn: () => setSetting('sort', v) }))) }] : []),
     { label: LX('Eliminar carpeta', 'Delete folder'), ic: PI.bin, danger: 1, sep: 1, fn: () => deleteFolderDialog(f) }]);
 }
@@ -299,7 +322,7 @@ function bkPick(f) {
 /* ---------- los toques ---------- */
 document.addEventListener('click', e => {
   const t = e.target, q = s => t.closest?.(s);
-  if (!S || ndJustDropped) return;
+  if (!S || ndJustDropped || FD?.on) return;
   let b;
   if ((b = q('[data-bk]'))) bkOpen(b.dataset.bk, b);
   else if ((b = q('[data-bknew]'))) folderDialog(b.dataset.bknew);
@@ -308,7 +331,7 @@ document.addEventListener('click', e => {
   else if ((b = q('[data-bkedit]'))) bkDialog(b.dataset.bkedit);
   else if ((b = q('[data-bkmenu]'))) folderMenu({ dataset: { fmenu: b.dataset.bkmenu }, getBoundingClientRect: () => b.getBoundingClientRect() });
   else if ((b = q('[data-bkall]'))) { BKALL = BKALL ? 0 : 1; renderList(); }
-  else if (q('[data-bkback]')) onPhone() ? (onTab() ? bkShut(() => showList(filt.kind === 'folder' && filt.val.includes('/') ? { kind: 'folder', val: filt.val.split('/')[0] } : { kind: 'all' })) : phBack()) : bkShut(() => openView('books', { f: VW.f.includes('/') ? VW.f.split('/')[0] : '' }));
+  else if (q('[data-bkback]')) onPhone() ? (onTab() ? bkShut(() => showList(filt.kind === 'folder' && bkUp(filt.val) ? { kind: 'folder', val: bkUp(filt.val) } : { kind: 'all' })) : phBack()) : bkShut(() => openView('books', { f: bkUp(VW.f) }));
   else if ((b = q('.bkn[data-id]'))) openNote(b.dataset.id);
 });
 document.addEventListener('contextmenu', e => {
@@ -316,5 +339,6 @@ document.addEventListener('contextmenu', e => {
   if (!b && !n) return;
   e.preventDefault();
   e.stopPropagation();
+  if (FD) return; // se está arrastrando o a punto
   n ? noteMenu({ x: e.clientX, y: e.clientY }, n.dataset.id) : folderMenu({ dataset: { fmenu: b.dataset.bk }, x: e.clientX, y: e.clientY });
 }, true);

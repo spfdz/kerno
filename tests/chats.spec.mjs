@@ -37,20 +37,20 @@ test('on a computer: the list beside the conversation, by dates, and it can be p
   await expect(page.locator('.cx-tt')).toHaveText('Trip to Rome');
   await expect(page.locator('.cx-m.a')).toContainText('Book the hotel');
   await expect(page.locator('[data-cl=b]')).toHaveClass(/\bon\b/);
-  await page.click('.cxl-h [data-cx=hist]');
+  await page.click('#tbChats');
   await expect(page.locator('#cx .cxl')).toBeHidden();
   await page.click('[data-cx=close]');
   await page.evaluate(() => document.querySelector('#sb [data-nav=chat]').click());
-  await expect(page.locator('#cx .cxl')).toBeHidden(); // it remembers
-  await page.click('.cx-h [data-cx=hist]');
+  // opening KernoAI always shows the chats
   await expect(page.locator('#cx .cxl')).toBeVisible();
-  await page.setViewportSize({ width: 760, height: 700 }); // there is no room for both: it becomes a page
+  await page.setViewportSize({ width: 640, height: 700 }); // there is no room for both: it becomes a page
   await expect(page.locator('#cx .cxl')).toBeHidden();
-  await page.click('.cx-h [data-cx=hist]');
+  await page.click('#tbChats');
   await expect(page.locator('#cx .cxl')).toBeVisible();
-  await expect(page.locator('.cx textarea')).toBeHidden();
+  await expect(page.locator('#cx textarea')).toBeHidden();
   await page.locator('.cxl-b').first().click();
-  await expect(page.locator('.cx textarea')).toBeVisible();
+  await expect(page.locator('#cx textarea')).toBeVisible();
+  await expect(page.locator('.cx')).toHaveCount(1);
   expect(page.errors).toEqual([]);
 });
 
@@ -89,7 +89,7 @@ test('pin, archive, delete and undo, and nothing is lost', async ({ browser }) =
 
 test('the name: the first words, then the one KernoAI gives, and yours always wins', async ({ browser }) => {
   const page = await open(browser, {}, true);
-  await expect(page.locator('#cx .cxl')).toBeHidden(); // nothing to list yet
+  await expect(page.locator('#cx .cxl-0')).toBeVisible(); // nothing to list yet
   await page.evaluate(() => { window.__name = '"Planting the garden".'; });
   await send(page, '¿what should I plant in the garden this spring, and where should each thing go so that it gets enough sun?');
   await expect(page.locator('.cx-tt')).toHaveText('What should I plant in the garden this spring, and…');

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Kerno",
-  "version": "0.5.11",
+  "version": "0.5.12",
   "identifier": "app.kerno.desktop",
   "build": {
     "frontendDist": "../desktop-ui",
@@ -20,7 +20,9 @@
         "center": true,
         "visible": false,
         "backgroundColor": "#ffffff",
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "decorations": false,
+        "shadow": true
       }
     ],
     "security": {
@@ -63,8 +65,7 @@
         ],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico",
-        "headerImage": "windows/header.bmp",
-        "sidebarImage": "windows/sidebar.bmp",
+        "sidebarImage": "windows/ui-panel-100.bmp",
         "compression": "lzma",
         "startMenuFolder": "Kerno",
         "template": "windows/installer.nsi"

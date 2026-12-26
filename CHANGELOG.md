@@ -2,6 +2,29 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.12] - 2026-12-26
+
+### A new logo
+- Kerno has a new logo: a K made of a spine and two open sheets. It is in the app, in the icon, in the installer and on the website, with its own blues for light and for dark.
+
+### One bar at the top
+- The bar of the window and the one of Kerno are now the same: menu, sidebar, back and forward on the left; add, search, KernoAI and dictate in the middle; writing or review, shortcuts and light or dark on the right. Drag it from any gap to move the window, or double-click it to make it bigger.
+- Go back and forward between your notes, Home, Review and the chat with the arrows, with Alt + ← and Alt + →, or with the side buttons of the mouse.
+- The menu has a new note, import, export, print, backups, settings and help.
+- Print a note as you see it, always on white and without the buttons.
+
+### Chats
+- Your chats are on the right, in a narrower column that opens by itself with KernoAI. The button next to the window ones opens and closes it.
+
+### Folders inside folders
+- Put a folder inside another as many times as you need: with the new button inside each folder, from its menu, or dragging one onto another. It opens to receive it, and everything it had goes with it.
+- Drag them to put them in the order you want, on the page of folders, in the sidebar and, holding them down, on the phone. "Sort from A to Z" is in their menu.
+- Drag a folder onto the arrow at the top, or onto "Folders" in the sidebar, to take it out. Everything can be undone.
+- With linked devices, a folder that was moved, renamed or deleted no longer comes back empty.
+
+### Installer
+- The installer and the uninstaller have a new design, in Spanish and in English.
+
 ## [0.5.11] - 2026-12-26
 
 ### Text in photos

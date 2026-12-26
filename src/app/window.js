@@ -1,5 +1,4 @@
 /* ---------- barra lateral: ancho a medida y cierre automático en ventanas estrechas ---------- */
-if(isMac)$('#sbBtn').title='Barra lateral (⌘.)';
 function sbWidth(w,keep){w=sbClamp(w||SB0);document.documentElement.style.setProperty('--sbw',w+'px');$('#sbR').setAttribute('aria-valuenow',w);if(keep&&S){S.settings.sbw=w===SB0?undefined:w;save()}return w}
 {const R=$('#sbR');R.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();R.setPointerCapture(e.pointerId);document.body.classList.add('sbz');let w=0;const mv=x=>{w=sbWidth(x.clientX)};const up=()=>{R.removeEventListener('pointermove',mv);document.body.classList.remove('sbz');if(w)sbWidth(w,true)};R.addEventListener('pointermove',mv);R.addEventListener('pointerup',up,{once:true});R.addEventListener('pointercancel',up,{once:true})});
  R.addEventListener('dblclick',()=>sbWidth(SB0,true));R.addEventListener('keydown',e=>{const d={ArrowLeft:-8,ArrowRight:8}[e.key];if(d){e.preventDefault();sbWidth((S.settings.sbw||SB0)+d,true)}else if(e.key==='Home'){e.preventDefault();sbWidth(SB0,true)}})}
@@ -8,7 +7,7 @@ addEventListener('resize',()=>{const nar=innerWidth<760;if(nar===SBN)return;SBN=
 
 function demoQR(){const N=25,c=11;let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;let r='';const fin=(x,y)=>{r+=`<rect x="${x}" y="${y}" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".8"/>`};
  const inF=(x,y)=>(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(inF(x,y))continue;if(Math.abs(x-12)<=2&&Math.abs(y-12)<=2)continue;if(rnd()<.47)r+=`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" rx=".25"/>`}
- fin(.5,.5);fin(N-7.5,.5);fin(.5,N-7.5);return `<svg viewBox="-1 -1 ${N+2} ${N+2}" width="148" height="148" fill="currentColor">${r}<svg x="10.2" y="10.2" width="4.6" height="4.6" viewBox="-15 -6 276 277"><use href="#logo"/></svg></svg>`}
+ fin(.5,.5);fin(N-7.5,.5);fin(.5,N-7.5);return `<svg viewBox="-1 -1 ${N+2} ${N+2}" width="148" height="148" fill="currentColor">${r}<svg x="10.2" y="10.2" width="4.6" height="4.6" viewBox="0 0 236 236"><use href="#logo"/></svg></svg>`}
 
 document.addEventListener('click',e=>{if(e.target===document.body&&document.body.classList.contains('sb-open')&&innerWidth<=700){closeList&&document.body.classList.contains('lp-open')?closeList():null;toggleSidebar(false)}});
 {let lt=null,lx=0,ly=0,fired=false;const lpEl=$('#lp');
@@ -27,7 +26,7 @@ function keepFocus(root,fn){const ae=document.activeElement,k=ae&&ae!==root&&roo
 /* hidden panels must not be reachable with Tab */
 function syncInert(){const c=document.body.classList,ob=$('#onb'),sp=$('#setp'),setOpen=!!sp&&!sp.hidden,block=(!ob.hidden&&!ob.classList.contains('out'))||!$('#lock').hidden||setOpen;
  if(sp)sp.inert=!$('#mdl').hidden||!$('#lock').hidden;
- ['#main','#sbBtn','#srchBtn','#addBtn','.cap','#sbR','#toc','#bsbar','#find','#vw','#aiBtn','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block});
+ ['#main','#tbar .tb-l','#tbar .tb-c','#tbar .tb-r','#sbR','#toc','#bsbar','#find','#vw','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block});
  const sb=$('#sb'),lp=$('#lp');if(sb)sb.inert=block||!c.contains('sb-open');if(lp)lp.inert=block||!c.contains('lp-open')}
 new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(syncInert).observe($('#onb'),{attributes:true,attributeFilter:['hidden','class']});new MutationObserver(syncInert).observe($('#lock'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(syncInert).observe($('#mdl'),{attributes:true,attributeFilter:['hidden']});
 /* remember where the caret was, so closing a dialog puts you back exactly there */
