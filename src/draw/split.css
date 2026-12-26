@@ -1,0 +1,8 @@
+/* ---------- el cuaderno y la nota, a la vez ---------- */
+body.dws #dw{right:50%;animation:none;box-shadow:1px 0 0 var(--line),0 0 30px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.4))}html body.dws #main{left:50%!important}
+body.dwsv #dw{right:0;bottom:auto;height:var(--dwh);box-shadow:0 1px 0 var(--line),0 6px 24px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.4))}html body.dwsv #main{left:0!important;top:var(--dwh)}
+body.dwsv #ed{padding-top:22px!important}body.dws :is(#sbq,#srchBtn,#addBtn,#aiBtn,#micBtn,#sbBtn,.cap,#pt,#pb,#toc,#mode,#stp:not(.brk)){display:none!important}
+.dw-q .clp{display:none!important}body.dws .dw-q:not(.wr,.bgo) .clp{display:grid!important}
+/* lo que se rodea en una hoja */
+.ar-q{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;border-radius:14px;background:light-dark(#fff,#2f2f32);box-shadow:var(--shadow),0 0 0 1px var(--line2);animation:imtIn .16s var(--e)}.ar-q[hidden]{display:none}#dw .ar-q button{display:flex;align-items:center;gap:7px;height:42px;padding:0 12px 0 10px;border-radius:10px;background:none;color:var(--ink);font:500 14px var(--sans);white-space:nowrap}#dw .ar-q button:hover{background:var(--hov)}
+@container dw (max-width:480px){#dw .ar-q button{padding:0 9px 0 8px;gap:5px;font-size:13px}}

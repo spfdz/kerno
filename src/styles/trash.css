@@ -1,0 +1,56 @@
+/* a note that is dragged, and the bin that takes it */
+#ghost{position:fixed;left:0;top:0;z-index:calc(var(--z-top) + 4);pointer-events:none;margin:0;background:var(--bg3);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t2),opacity var(--t2),scale var(--t2),rotate var(--t2);will-change:transform}
+#ghost.up{box-shadow:var(--shw),0 0 0 1px var(--line);scale:1.03;rotate:-1.5deg}
+#ghost.totrash{opacity:.7;scale:.8;rotate:-6deg}
+#ghost.fall{transition:transform var(--t3) var(--e2),opacity var(--t3),scale var(--t3);opacity:.15}
+#ghost.back{transition:transform var(--t3) var(--e),box-shadow var(--t3),scale var(--t3),rotate var(--t3);box-shadow:0 0 0 1px var(--line);scale:1;rotate:0deg}
+#ghost.fade{opacity:0;scale:.9}
+.li.lifted{opacity:.3}
+body.dragnote,body.dragnote *{cursor:grabbing!important;user-select:none}
+#trashB .lid{transform-box:view-box;transform-origin:5px 7px;transition:transform var(--t3) var(--e)}
+body.dragnote #trashB{background:var(--hov);color:var(--ink-h);animation:none}
+#trashB.near{background:var(--sel)!important;color:var(--ink-h)!important;transform:scale(1.12)}
+#trashB.near .lid{transform:translate(-1px,-2.5px) rotate(-32deg)}
+#trashB.drop{background:light-dark(rgba(182,68,0,.14),rgba(255,105,97,.22))!important;color:var(--dng)!important;transform:scale(1.25)}
+#trashB.drop .lid{transform:translate(-1.5px,-4px) rotate(-48deg)}
+#trashB.gulp{animation:gulp var(--t3) var(--e)}
+@keyframes gulp{0%{transform:scale(1.25)}35%{transform:scale(.86)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+#ghost.mini{transition:transform var(--t2) var(--e),scale var(--t2),opacity var(--t2),rotate var(--t2);scale:.55;transform-origin:0 0;opacity:.9}
+#ghost{transform-origin:0 0}
+#ghost.up,#ghost.totrash,#ghost.fall{rotate:0deg}
+#ghost.mini{scale:1}
+#ghost.up{transition:box-shadow var(--t2),opacity var(--t2),scale var(--t2),rotate var(--t2)}
+#ghost.totrash{opacity:.92;scale:1;rotate:0deg;transition:transform var(--t2) var(--e),rotate var(--t2),opacity var(--t2)}
+#ghost.fall{transition:transform var(--t3) var(--e2),opacity var(--t3);opacity:.2;rotate:0deg}
+#trashB svg{overflow:visible}
+#trashB .lid{transform-box:view-box;transform-origin:19px 7px;transition:transform var(--t3) var(--e)}
+#trashB.near{transform:scale(1.14)}
+#trashB.near .lid{transform:translateY(-1.5px) rotate(-16deg)}
+#trashB.drop{transform:scale(1.24)}
+#trashB.drop .lid{transform:translate(1px,-3.5px) rotate(-38deg)}
+@keyframes gulp{0%{transform:scale(1.24)}35%{transform:scale(.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+#trashB svg{overflow:visible}
+#trashB .lid{transform-box:view-box;transform-origin:20.25px 6.25px;transition:transform var(--t3) var(--e)}
+#trashB .can{transition:transform var(--t3) var(--e);transform-box:view-box;transform-origin:12px 21px}
+#trashB.near .lid{transform:translateY(-.8px) rotate(16deg)}
+#trashB.drop .lid{transform:translateY(-1.6px) rotate(34deg)}
+#trashB.gulp .lid{animation:lidShut var(--t3) var(--e)}
+@keyframes lidShut{0%{transform:translateY(-1.6px) rotate(34deg)}45%{transform:translateY(.4px) rotate(-3deg)}100%{transform:none}}
+.li.tr.rs-out{background:light-dark(rgba(40,160,80,.1),rgba(60,200,110,.12));box-shadow:inset 0 0 0 1px light-dark(rgba(40,160,80,.25),rgba(60,200,110,.3))}
+.rsg{background:var(--bg3);border-radius:var(--r3);box-shadow:0 0 0 1px var(--line);transform-origin:0 0;transition:transform var(--t2) var(--e),box-shadow var(--t2),opacity var(--t3)}
+.rsg.lift{box-shadow:var(--shw),0 0 0 1px light-dark(rgba(40,160,80,.35),rgba(60,200,110,.4))}
+.rsg.fly{transition:transform var(--t3) var(--e2),opacity var(--t3) var(--e2);opacity:0}
+.flash-nav{animation:flashNav .9s var(--e)}
+@keyframes flashNav{0%{background:light-dark(rgba(40,160,80,.18),rgba(60,200,110,.2))}100%{background:transparent}}
+#trashB.release .lid{animation:lidPop var(--t3) var(--e)}
+@keyframes lidPop{0%{transform:none}40%{transform:translateY(-1.6px) rotate(30deg)}100%{transform:none}}
+.li.tr.kill{animation:killOut var(--t3) var(--e2) forwards}
+.li.tr.kill *{transition:none}
+@keyframes killOut{0%{opacity:1;filter:none;transform:none;background:transparent}30%{background:light-dark(rgba(182,68,0,.1),rgba(255,105,97,.14))}100%{opacity:0;filter:blur(6px);transform:scale(.94);background:light-dark(rgba(182,68,0,.1),rgba(255,105,97,.14))}}
+.kp{position:fixed;width:4px;height:4px;border-radius:50%;background:var(--warn);pointer-events:none;z-index:calc(var(--z-top) + 4);opacity:0;animation:kp var(--t3) var(--e) forwards}
+.kp:nth-child(3n){background:var(--ink3);width:3px;height:3px}
+@keyframes kp{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.kp{display:none}}
+body.dragnote .sbf button:not(#trashB){opacity:.3;pointer-events:none;transition:opacity var(--t2)}
+body.dragnote #sb a,body.dragnote #sb button:not(#trashB),body.dragnote #lp button:not(.li){pointer-events:none}body.dragnote #lp .li:hover{background:transparent}
+body.dragnote #sb *:hover:not(#trashB):not(.drop){background:transparent}

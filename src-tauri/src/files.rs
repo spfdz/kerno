@@ -197,6 +197,18 @@ pub fn remove(f: &Files, rel: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Deletes a file without keeping it in `.papelera`.
+pub fn wipe(f: &Files, rel: &str) -> Result<(), String> {
+    ready(f)?;
+    let p = f.resolve(rel)?;
+    if !p.exists() {
+        return Ok(());
+    }
+    fs::remove_file(&p).map_err(|e| e.to_string())?;
+    drop_empty(f, &p);
+    Ok(())
+}
+
 #[derive(Serialize)]
 pub struct Scan {
     pub files: Vec<Entry>,

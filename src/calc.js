@@ -18,7 +18,7 @@ function setCx(b, c, o) {
 }
 const ckey = s => nrm(stripInline(String(s ?? ''))).trim();
 const colAt = (rows, h) => (h == null ? -1 : rows[0].findIndex(x => ckey(x) === ckey(h)));
-const isDoneV = v => chSem(v) === '#2bb673';
+const isDoneV = v => chSemK(v) === 6; // el verde de «hecho» (CH_SEM)
 
 /* moneda según dónde está la persona: la app en inglés puede usarse en España */
 function CUR() {
@@ -56,6 +56,9 @@ function rowDone(rows, ct, r) {
   const c = ct.indexOf('check');
   return c >= 0 ? checkOn(rows[r][c]) : undefined;
 }
+/* ya no hay nada que hacer con ella: hecha, o descartada */
+const isOffV = v => /^(descartad|rejected|cancelad|cancelled|no viene|not coming)/.test(ckey(v || ''));
+const rowOver = (rows, ct, r) => { const s = ct.indexOf('status'); return !!rows[r] && (!!rowDone(rows, ct, r) || (s >= 0 && isOffV(rows[r][s]))); };
 const colMoney = (d, c) => c >= 0 && (d.ct[c] === 'money' || dataRows(d.rows).some(r => unitOf(r[c])));
 
 /* un cálculo para una fila: {v, f, u} · undefined = no se puede calcular (se deja lo que había) */
@@ -141,6 +144,7 @@ function syncCalcs(n) {
 function redrawTbl(b) {
   const el = blockEl(b.id);
   if (!el || editing === b.id) return;
+  if (bdOn(b)) return bdPaint(b);
   const w = el.querySelector('.tblw');
   if (w) {
     const x = w.querySelector('.tbl')?.scrollLeft || 0;
@@ -287,7 +291,7 @@ function newRow(b, rows, ct) {
 const rowEmpty = (b, r) => r.every((x, c) => !x.trim() || cxOf(b, c).cf || cxOf(b, c).def);
 
 /* ---------- fechas de las tablas en «Hoy» y en el calendario ---------- */
-/* b.ag = 1 siempre, 0 nunca. Sin decir nada, entran las tablas con fecha y estado (o casilla), solo de hoy en adelante. */
+/* b.ag = 1 siempre, 0 nunca, 2 con el título de la nota (la ficha de una reunión). Sin decir nada, entran las tablas con fecha y estado (o casilla), solo de hoy en adelante. */
 const agendaOn = (b, ct) => (b.ag != null ? !!b.ag : ct.includes('date') && (ct.includes('status') || ct.includes('check')));
 function tblItems(n, b, i) {
   const { rows, ct } = tblData(b);
@@ -298,11 +302,11 @@ function tblItems(n, b, i) {
   const amtC = ct.indexOf('money');
   rows.forEach((r, k) => {
     if (!k || TOTR(r)) return;
-    const d = parseDateStr(r[dc]), text = stripInline(r[lc] || '').trim();
+    const d = parseDateStr(r[dc]), text = b.ag === 2 ? stripInline(titleOf(n)).trim() : stripInline(r[lc] || '').trim();
     if (!d || !text) return;
-    const done = rowDone(rows, ct, k), at = +startOf(d), tm = r.map(x => x.trim()).find(x => /^([01]?\d|2[0-3]):[0-5]\d$/.test(x));
-    if (b.ag == null && at < t0) return;
-    out.push({ n: n.id, b: b.id, r: k, k: done === undefined ? 'event' : 'task', d: at, t: tm ? tm.padStart(5, '0') : null, amt: amtC >= 0 && r[amtC].trim() ? r[amtC].trim() : null, text, clean: text, done: !!done, sec, tbl: 1, explicit: 1 });
+    const al = leadsOf(r.join(' ')), done = rowDone(rows, ct, k), at = +startOf(d), tm = r.map(x => x.trim()).find(x => /^([01]?\d|2[0-3]):[0-5]\d$/.test(x));
+    if ((b.ag == null && at < t0) || (!done && rowOver(rows, ct, k))) return;
+    out.push({ n: n.id, b: b.id, r: k, k: done === undefined ? 'event' : 'task', d: at, t: tm ? tm.padStart(5, '0') : null, amt: amtC >= 0 && r[amtC].trim() ? r[amtC].trim() : null, text, clean: text, done: !!done, sec, tbl: 1, explicit: 1, ...(al ? { al } : {}) });
   });
   return out;
 }
@@ -316,7 +320,7 @@ function toggleRow(nid, bid, r) {
   if (s >= 0) { const O = statusOptions(rows, s, b); R[r][s] = done ? O.find(isDoneV) || LX('Hecho', 'Done') : O.find(x => !isDoneV(x)) || LX('Pendiente', 'To do'); }
   else { const c = ct.indexOf('check'); if (c < 0) return null; R[r][c] = done ? '✓' : ''; }
   if (!Array.isArray(b.ct) || !b.ct.length) b.ct = ct.slice();
-  const put = t => { b.text = t; syncCalcs(n); syncLinks(n); n.updated = Date.now(); save(); if (nid === cur && !editing) renderNote(); renderSidebar(); };
+  const put = t => { b.text = t; syncCalcs(n); syncLinks(n); stamp(n); save(); if (nid === cur && !editing) renderNote(); renderSidebar(); };
   put(tableToMd(R));
   return { done, undo: () => put(old) };
 }
@@ -334,7 +338,7 @@ function openRow(b, r) {
   if (editing) commitEdit();
   const n = S.notes[cur], { rows } = tblData(b), t = stripInline(rows[r]?.[0] || '').trim();
   if (!t) return;
-  let x = notesList().find(y => ckey(titleOf(y)) === ckey(t));
+  let x = allNotes().find(y => ckey(titleOf(y)) === ckey(t));
   if (!x) {
     x = mkNote([t, `${LX('De', 'From')} [[${titleOf(n)}]]`, ...(ROWN[b.rn] || ROWN.libre)().map(([text, ph]) => ({ text, ...(ph ? { ph } : {}) }))], { folder: n.folder || '' });
     toast(LX('Nota creada y enlazada', 'Note created and linked'));
@@ -396,65 +400,21 @@ function calcDialog(b, ci, rows, ct, done) {
 }
 
 /* ---------- cifras clave: editor ---------- */
-const FIGOPS = () => [['suma', LX('Sumar una columna', 'Add up a column')], ['media', LX('Media de una columna', 'Average of a column')], ['filas', LX('Contar filas', 'Count rows')], ['max', LX('El valor más alto', 'The highest value')], ['min', LX('El valor más bajo', 'The lowest value')], ['-', LX('Restar dos cifras', 'Subtract two figures')], ['+', LX('Sumar dos cifras', 'Add two figures')], ['%', LX('Porcentaje entre dos cifras', 'Percentage of two figures')], ['dias', LX('Días que faltan hasta', 'Days left until')], ['txt', LX('Fórmula', 'Formula')]];
 function figParse(e) {
   let m;
-  if ((m = e.match(FAGG)) && figTokens(e).length === 1) { const op = { sum: 'suma', average: 'media', avg: 'media', rows: 'filas', count: 'filas', contar: 'filas' }[nrm(m[1])] || nrm(m[1]); if (['suma', 'media', 'filas', 'max', 'min'].includes(op)) return { op, v: m[2] || '', t: m[3].split('&').map(x => x.trim()), wc: m[4] || '', wo: m[5] || '=', wv: m[6] || '' }; }
+  if ((m = e.match(FAGG)) && figTokens(e).length === 1) { const op = { sum: 'suma', average: 'media', avg: 'media', rows: 'filas', count: 'filas', contar: 'filas', ticks: 'marcas' }[nrm(m[1])] || nrm(m[1]); if (['suma', 'media', 'filas', 'max', 'min', 'marcas'].includes(op)) return { op, v: m[2] || '', t: m[3].split('&').map(x => x.trim()), wc: m[4] || '', wo: m[5] || '=', wv: m[6] || '' }; }
   if ((m = e.match(/^«([^»]+)» ([-+%]) «([^»]+)»$/))) return { op: m[2], a: m[1], b: m[3] };
   if ((m = e.match(/^(?:d[ií]as hasta|days until)\s+(\d{4}-\d{2}-\d{2})$/i))) return { op: 'dias', d: m[1] };
   return { op: 'txt', e };
 }
 const figBuild = f => (['-', '+', '%'].includes(f.op) ? `«${f.a}» ${f.op} «${f.b}»` : f.op === 'dias' ? `días hasta ${f.d}` : f.op === 'txt' ? f.e : `${f.op}${f.v && f.op !== 'filas' ? ` «${f.v}»` : ''} de ${[].concat(f.t).join(' & ')}${f.wc ? ` donde «${f.wc}» ${f.wo || '='} ${f.wv}` : ''}`);
-/* el objetivo es un número o, si sale de otra tabla, se dice de cuál */
-function figGoal(n, f, i) {
-  const p = f.g ? figParse(f.g) : null, t = p?.t ? tblRefs(n, p.t)[0] : null;
-  if (t) return `<span class="fg-g">${p.op === 'filas' ? LX('Todas las filas de', 'All rows in') : `${LX('Total de', 'Total of')} «${esc(p.v)}» ${LX('en', 'in')}`} ${esc(tableName(n, t))}<button class="chd-dr" data-fz="${i}" aria-label="${LX('Quitar objetivo', 'Remove target')}">${IC.x}</button></span>`;
-  return `<input class="chc-in" data-fg="${i}" value="${esc(f.g)}" inputmode="decimal" placeholder="${LX('Opcional', 'Optional')}">`;
-}
-function figsHTML(n, o) {
-  const T = n.blocks.filter(isTbl), op = (L, v) => L.map(x => { const [k, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(k)}"${ckey(k) === ckey(v) ? ' selected' : ''}>${esc(l)}</option>`; }).join('');
-  return `<div class="chd-h"><b>${LX('Cifras', 'Figures')}</b><span>${LX('Se calculan con las tablas de esta nota', 'Calculated from the tables in this note')}</span></div><div class="chd-pbody fgs">${o.figs.map((f, i) => {
-    const p = figParse(f.e), t = p.t ? tblRefs(n, p.t)[0] : null, D = t && tblData(t), H = D ? D.rows[0].map(stripInline) : [], prev = o.figs.slice(0, i).map(x => x.l), S1 = (k, L, v, l) => `<select class="chc-sel" data-fk="${i},${k}" aria-label="${esc(l)}">${op(L, v)}</select>`;
-    let h = `<div class="fg"><div class="fg-1"><input class="chc-in" data-fl="${i}" value="${esc(f.l)}" maxlength="40" aria-label="${LX('Nombre', 'Name')}"><button class="chd-dr" data-fd="${i}" aria-label="${LX('Quitar cifra', 'Remove figure')}">${IC.x}</button></div><div class="fg-2">${S1('op', FIGOPS().filter(([k]) => !/^[-+%]$/.test(k) || prev.length > 1 || p.op === k).filter(([k]) => k !== 'txt' || p.op === 'txt'), p.op, LX('Qué calcula', 'What it calculates'))}`;
-    if (D) {
-      // una cifra puede sumar varias tablas: gastos y gastos fijos
-      const TT = tblRefs(n, p.t);
-      TT.forEach((x, j) => (h += S1('t' + j, [...T.map(y => [y.id, tableName(n, y)]), ...(j ? [['', LX('— quitar', '— remove')]] : [])], x.id, tr('Tabla'))));
-      if (TT.length < T.length && TT.length < 4) h += `<button class="fg-t" data-ft="${i}">+ ${LX('otra tabla', 'another table')}</button>`;
-      if (p.op !== 'filas') h += S1('v', H.filter((x, c) => /^(number|money|progress|calc|stars)$/.test(D.ct[c]) || ckey(x) === ckey(p.v)), p.v, LX('Columna', 'Column'));
-      h += `</div><div class="fg-2 fg-w"><span>${LX('solo si', 'only if')}</span>${S1('wc', [['', LX('— todas las filas', '— all rows')], ...H], p.wc, LX('Condición', 'Condition'))}`;
-      if (p.wc) h += S1('wo', [['=', LX('es', 'is')], ['≠', LX('no es', 'is not')]], p.wo, LX('Condición', 'Condition')) + `<input class="chc-in" data-fk="${i},wv" value="${esc(p.wv)}" list="fgl${i}" aria-label="${LX('Valor', 'Value')}"><datalist id="fgl${i}">${listOptions(n, t, D.rows, Math.max(0, colAt(D.rows, p.wc))).slice(0, 30).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
-    } else if (/^[-+%]$/.test(p.op)) h += S1('a', prev, p.a, LX('Primera cifra', 'First figure')) + S1('b', prev, p.b, LX('Segunda cifra', 'Second figure'));
-    else if (p.op === 'dias') h += `<input class="chc-in" type="date" data-fk="${i},d" value="${esc(p.d || '')}" aria-label="${tr('Fecha')}">`;
-    else h += `<input class="chc-in" data-fk="${i},e" value="${esc(mapRefs('cifra: x = ' + p.e, y => tblNum(n, y)).slice(11))}" aria-label="${LX('Fórmula', 'Formula')}">`;
-    return h + `</div><div class="fg-2 fg-w"><span>${LX('Objetivo', 'Target')}</span>${figGoal(n, f, i)}</div></div>`;
-  }).join('')}<button class="chd-addr" data-fa>+ ${LX('Añadir una cifra', 'Add a figure')}</button></div>`;
-}
-/* devuelve true si el cambio era suyo */
-function figsEdit(n, o, t, kind) {
-  const T = n.blocks.filter(isTbl), fresh = t0 => { const D = tblData(t0), c = D.ct.findIndex(x => /^(money|number|calc|progress)$/.test(x)); return c >= 0 ? `suma «${stripInline(D.rows[0][c])}» de ${t0.id}` : `filas de ${t0.id}`; };
-  if (kind === 'click') {
-    if (t.dataset.fd != null) { o.figs.splice(+t.dataset.fd, 1); return 2; }
-    if (t.dataset.fz != null) { o.figs[+t.dataset.fz].g = ''; return 2; }
-    if (t.dataset.ft != null) { const f = o.figs[+t.dataset.ft], p = figParse(f.e), x = T.find(y => !p.t.includes(y.id)); if (!x) return 0; p.t = [...p.t, x.id]; f.e = figBuild(p); return 2; }
-    if (t.dataset.fa != null) { if (!T.length) return 0; let l = LX('Total', 'Total'), k = 2; while (o.figs.some(f => ckey(f.l) === ckey(l))) l = LX('Cifra ', 'Figure ') + k++; o.figs.push({ l, e: fresh(T[0]), g: '' }); return 2; }
-    return 0;
-  }
-  if (t.dataset.fl != null) { const f = o.figs[+t.dataset.fl], v = t.value.replace(/[=;«»]/g, '').trim(); if (v) { o.figs.forEach(x => { x.e = x.e.split(`«${f.l}»`).join(`«${v}»`); }); f.l = v; } return 1; }
-  if (t.dataset.fg != null) { o.figs[+t.dataset.fg].g = t.value.replace(/;/g, '').trim(); return 1; }
-  if (t.dataset.fk) {
-    const [i, k] = t.dataset.fk.split(','), f = o.figs[+i], p = figParse(f.e);
-    if (/^t\d$/.test(k)) { p.t = p.t.slice(); if (t.value) p.t[+k[1]] = t.value; else p.t.splice(+k[1], 1); }
-    else p[k] = t.value;
-    if (k === 'op') {
-      const prev = o.figs.slice(0, +i).map(x => x.l);
-      if (/^[-+%]$/.test(p.op)) { p.a = p.a || prev[0]; p.b = p.b || prev[1] || prev[0]; }
-      else if (p.op === 'dias') p.d = p.d || isoOf(tDay(30));
-      else if (p.op !== 'txt' && !tblRefs(n, p.t).length) p.t = T.length ? [T[0].id] : [];
-    }
-    if (p.t && tblRefs(n, p.t).length && !/^[-+%]$|dias|txt/.test(p.op)) { const D = tblData(tblRefs(n, p.t)[0]); if (p.op !== 'filas' && colAt(D.rows, p.v || null) < 0) { const c = D.ct.findIndex(x => /^(money|number|calc|progress|stars)$/.test(x)); if (c < 0) p.op = 'filas'; else p.v = stripInline(D.rows[0][c]); } if (p.wc && colAt(D.rows, p.wc) < 0) p.wc = ''; if (k === 'wc') p.wv = ''; }
-    f.e = figBuild(p);
-    return t.tagName === 'SELECT' ? 2 : 1;
-  }
-  return 0;
+/* una cifra nueva: la suma de la primera columna con números de la primera tabla */
+function figAdd(n, o) {
+  const T = n.blocks.filter(isTbl), t0 = T[0];
+  if (!t0) return false;
+  const D = tblData(t0), c = D.ct.findIndex(x => /^(money|number|calc|progress)$/.test(x));
+  let l = LX('Total', 'Total'), k = 2;
+  while (o.figs.some(f => ckey(f.l) === ckey(l))) l = LX('Cifra ', 'Figure ') + k++;
+  o.figs.push({ l, e: c >= 0 ? `suma «${stripInline(D.rows[0][c])}» de ${t0.id}` : `filas de ${t0.id}`, g: '' });
+  return true;
 }

@@ -1,0 +1,31 @@
+/* ---------- lo elegido en un dibujo ---------- */
+.dw-f{position:absolute;box-sizing:border-box;border:2px solid var(--acc);border-radius:3px;cursor:move;touch-action:none}.dw-f[hidden],.dw-q[hidden]{display:none}
+/* los tiradores: se ven pequeños y se cogen por fuera, para que dentro quede sitio para mover */
+.dw-f i{position:absolute;display:none;width:14px;height:14px;margin:-8px;box-sizing:border-box;border:2px solid var(--acc);border-radius:50%;background:#fff}.dw-f i::after{content:"";position:absolute;inset:-18px}
+.dw-f [data-h=nw]{left:0;top:0;cursor:nwse-resize}.dw-f [data-h=ne]{right:0;top:0;cursor:nesw-resize}.dw-f [data-h=sw]{left:0;bottom:0;cursor:nesw-resize}.dw-f [data-h=se]{right:0;bottom:0;cursor:nwse-resize}
+.dw-f [data-h=nw]::after{right:-5px;bottom:-5px}.dw-f [data-h=ne]::after{left:-5px;bottom:-5px}.dw-f [data-h=sw]::after{right:-5px;top:-5px}.dw-f [data-h=se]::after{left:-5px;top:-5px}
+.dw-f:is(.k4,.k6,.k8) :is([data-h=nw],[data-h=ne],[data-h=sw],[data-h=se]){display:block}
+.dw-f :is([data-h=e],[data-h=w]){top:50%;width:8px;height:20px;margin:-10px -5px;border-radius:5px;cursor:ew-resize}.dw-f [data-h=e]{right:0}.dw-f [data-h=w]{left:0}.dw-f [data-h=e]::after{inset:-2px -20px -2px -7px}.dw-f [data-h=w]::after{inset:-2px -7px -2px -20px}
+.dw-f.k6 :is([data-h=e],[data-h=w]){display:block}
+/* en una forma, cada lado se mueve entero */
+.dw-f.k8 :is([data-h=n],[data-h=s],[data-h=e],[data-h=w]){display:block;border:0;background:none;margin:0;border-radius:0}.dw-f.k8 :is([data-h=n],[data-h=s]){left:12px;right:12px;width:auto;height:1px;cursor:ns-resize}.dw-f [data-h=n]{top:0}.dw-f [data-h=s]{bottom:0}.dw-f.k8 :is([data-h=e],[data-h=w]){top:12px;bottom:12px;width:1px;height:auto}
+.dw-f.k8 [data-h=n]::after{inset:-16px 0 -3px}.dw-f.k8 [data-h=s]::after{inset:-3px 0 -16px}.dw-f.k8 [data-h=e]::after{inset:0 -16px 0 -3px}.dw-f.k8 [data-h=w]::after{inset:0 -3px 0 -16px}
+/* una línea o una flecha: sus dos puntas */
+.dw-f.k2{border-color:transparent;pointer-events:none}.dw-f.k2 :is([data-h=a],[data-h=b]){display:block;pointer-events:auto;cursor:move}.dw-f.k2 i::after{inset:-16px}
+/* los botones de lo elegido */
+.dw-q{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;border-radius:14px;background:light-dark(#fff,#2f2f32);box-shadow:var(--shadow),0 0 0 1px var(--line2);animation:imtIn .16s var(--e)}#dw .dw-q button{display:grid;place-items:center;width:44px;height:42px;padding:0;border-radius:10px;background:none;color:var(--ink)}#dw .dw-q .dng{color:var(--dng)}
+.ob-q{display:flex;gap:2px}.ob-q:empty{display:none}.dw-q:not(.wr,.bgo) .ob-q:not(:empty){padding-right:4px;margin-right:2px;box-shadow:1px 0 0 var(--line2)}#dw .ob-q .on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc-t)}
+.dw-q:is(.wr,.bgo)>button{display:none!important}.ob-q .bgs i{display:block;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}.ob-q .bgs .no{background:linear-gradient(135deg,transparent 47%,var(--dng) 47% 53%,transparent 53%)}#dw .ob-q .bgs[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);background:none}
+@container dw (max-width:759px){#dw .dw-q.tight button{width:40px}#dw .dw-q.tight .tx{padding:0;justify-content:center}.dw-q.tight .tx span{display:none}}
+/* escribir */
+.nb-x{position:absolute;z-index:2;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:3px;outline:1.500px dashed var(--acc)!important;outline-offset:5px;background:none;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--acc);touch-action:auto;user-select:text;-webkit-user-select:text}.nb-x.st{border-radius:5px;outline-offset:2px;box-shadow:0 3px 10px rgba(20,20,30,.22);caret-color:#26262a}
+/* lo que se puede añadir */
+.dw-w.dwa{flex-direction:column;align-items:stretch;min-width:216px;padding:6px;border-radius:18px}#dw .dw-w.dwa button{display:flex;align-items:center;gap:12px;width:auto;height:46px;padding:0 14px 0 12px;border-radius:12px;color:var(--ink);font:500 14px var(--sans);text-align:left}.dw-w.dwa svg{color:var(--ink2)}#dw .dw-w button{color:var(--ink)}#dw .dw-w button.on svg{color:var(--acc-t)}
+.dw-ts [data-t=o].on .k,.dw-ts [data-t=x].on .k{stroke:var(--dc)}.dw-ts .tpt{fill:var(--dt)}
+/* las cintas: levantarlas o ponerlas todas a la vez */
+#dw .tp-b{position:absolute;right:14px;top:calc(66px + var(--sat,0px));z-index:2;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px 0 12px;border-radius:var(--rf);background:light-dark(#fff,#2f2f32);box-shadow:var(--shadow),0 0 0 1px var(--line2);color:var(--ink);font:500 14px var(--sans);white-space:nowrap}#dw .tp-b[hidden]{display:none}
+/* ---------- la pizarra, en la nota ---------- */
+.img .im.dr.wbd{width:100%;aspect-ratio:1.6;overflow:hidden;border-radius:var(--r3);background:radial-gradient(light-dark(rgba(0,0,0,.13),rgba(255,255,255,.13)) 1px,transparent 1.300px) 0 0/22px 22px light-dark(#fff,#232326);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.im-one:not([style]):has(.wbd){width:100%}.img .im.wbd .ik{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;padding:0!important}
+.wb-t{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);box-sizing:border-box;padding:6px 11px 6px 9px;border-radius:var(--rf);background:color-mix(in srgb,var(--bg3) 90%,transparent);box-shadow:0 0 0 1px var(--line2);color:var(--ink2)}.wb-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.3 var(--sans)}.wb-0{position:absolute;inset:0;display:grid;place-items:center;padding:20px 20px 34px;font:14px/1.4 var(--sans);color:var(--ink2);text-align:center}
+.wb-m{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--bg3) 90%,transparent);box-shadow:0 0 0 1px var(--line2);color:var(--ink2);cursor:pointer;transition:opacity var(--t1)}.wb-m::after{content:"";position:absolute;inset:-6px}@media (hover:hover){.im.wbd:not(:hover,.cur) .wb-m:not(:focus-visible){opacity:0}}
+#dw .dw-h .zm{width:auto;min-width:58px;padding:0 6px;font:500 13px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2)}

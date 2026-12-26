@@ -1,0 +1,93 @@
+/* ---------- settings: full screen ---------- */
+#setp{position:fixed;inset:0;z-index:var(--z-set);background:var(--bg);animation:setIn var(--t2) var(--e)}
+#setp.out{animation:setOut var(--t2) var(--e2) forwards}
+@keyframes setIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes setOut{to{opacity:0;transform:scale(.99)}}
+#setp .set{display:grid;grid-template-columns:272px minmax(0,1fr);height:100%}
+#setp .setn{display:flex;flex-direction:column;gap:4px;background:var(--bg2);border-right:1px solid var(--line2);padding:18px 14px;overflow-y:auto;min-height:0}
+.sethd{display:flex;align-items:center;gap:8px;padding:2px 4px 12px}
+.sethd h2{margin:0;font:600 20px/1.2 var(--disp);letter-spacing:-.02em;color:var(--ink-h)}
+.setx{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--r2);background:none;color:var(--ink2);cursor:pointer}
+.setx:hover{background:var(--hov);color:var(--ink-h)}
+.setq{display:flex;flex:none;align-items:center;gap:8px;margin:0 2px 10px;padding:0 10px;height:34px;border-radius:var(--r2);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink3)}
+.setq:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.setq input{all:unset;flex:1;font:14px var(--sans);color:var(--ink-h)}
+.setq input::placeholder{color:var(--ink3)}
+.setq input::-webkit-search-cancel-button{display:none}
+.setg{display:grid;gap:1px;margin-bottom:12px}
+.setg>span{font:600 12px var(--sans);letter-spacing:0;color:var(--ink3);padding:6px 10px 4px}
+#setp .setn button[data-tab]{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:8px 10px;border-radius:var(--r2);font:500 14px var(--sans);color:var(--ink);cursor:pointer;transition:background var(--t1),color var(--t1)}
+#setp .setn button[data-tab] svg{color:var(--ink2);flex:none}
+#setp .setn button[data-tab]:hover{background:var(--hov)}
+#setp .setn button[data-tab].on{background:var(--sel);color:var(--ink-h);font-weight:600}
+#setp .setn button[data-tab].on svg{color:var(--acc-t)}
+#setp .setb{overflow-y:auto;min-height:0;scrollbar-gutter:stable}
+.setin{max-width:720px;margin:0 auto;padding:44px 40px 80px;display:grid;align-content:start}
+.sethead{margin-bottom:18px}
+.sethead h1{margin:0;font:600 26px/1.15 var(--disp);letter-spacing:-.025em;color:var(--ink-h)}
+.sethead p{margin:6px 0 0;color:var(--ink2);font-size:14px}
+#setp .setin>h3{margin:26px 0 8px;font:600 13px var(--sans);letter-spacing:.2px;color:var(--ink2)}
+#setp .setin>p.small,#setp .setin>ul,#setp .setin>.pair{margin-bottom:12px}
+.sgrp{background:var(--bg3);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--line2);padding:0 18px;margin:4px 0 8px}
+[data-theme=dark] .sgrp,.sgrp{background:light-dark(#fff,#161617)}
+.sgrp>.srow,.sgrp>label.sw,.sgrp>.dk-peer{border-bottom:1px solid var(--line2);padding:14px 0}
+#setp .sgrp>:last-child{border-bottom:0}
+.sgrp>.srow.flash,.sgrp>label.sw.flash{animation:setFlash 1.4s var(--e2)}
+@keyframes setFlash{0%,40%{box-shadow:0 0 0 2px var(--acc);border-radius:var(--r2)}100%{box-shadow:none}}
+.shit{all:unset;box-sizing:border-box;width:100%;cursor:pointer;color:var(--ink)}
+.shit:hover b{color:var(--acc-t)}.shit svg{color:var(--ink3);flex:none}
+.shit:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r1)}
+.sg.acc{gap:6px;background:none;box-shadow:none;padding:0}
+.sg.acc button{width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:none!important;box-shadow:none!important}
+.sg.acc button i{width:18px;height:18px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sg.acc button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg3),0 0 0 4px var(--acc)!important}
+.kbrow kbd{font:500 13px var(--sans);color:var(--ink2);background:var(--bg2);border-radius:var(--r1);padding:3px 8px;box-shadow:inset 0 0 0 1px var(--line2);white-space:nowrap}
+.setmore{margin-top:12px}
+.about{display:flex;align-items:center;gap:16px;margin:4px 0 18px;color:var(--ink-h)}
+.about b{display:block;font:600 20px var(--disp);letter-spacing:-.02em}.about small{color:var(--ink2);font-size:14px}
+.btn.dng{color:var(--dng)}
+#setp .setb.tabin .setin>*{animation:fadeIn var(--t2) var(--e) both}
+body.f-serif{--edf:"New York","Iowan Old Style",Charter,"Source Serif 4",Georgia,serif}
+body.f-mono{--edf:var(--mono)}
+body.f-serif #ed .blk:not(.t-code):not(.t-math) :is(.c,.ed),body.f-mono #ed .blk:not(.t-code):not(.t-math) :is(.c,.ed){font-family:var(--edf)}
+body.f-mono #ed .blk :is(.c,.ed){letter-spacing:0}
+body.lh-s #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){line-height:1.42}
+body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){line-height:1.9}
+.setbar{display:none}.setres{display:none}
+@media (max-width:760px){html #setp.searching .setres{display:block}html #setp.searching nav{display:none}html #setp .setres .sgrp{padding:0 16px}}
+@media (pointer:coarse) and (max-width:760px){html #setp .setn button[data-tab=atajos]{display:none}}
+@media (max-width:760px){
+ html #setp .set{grid-template-columns:minmax(0,1fr);height:100%}
+ html #setp .setn{border-right:0;background:var(--bg2);padding:max(14px,env(safe-area-inset-top)) 16px 30px}
+ html #setp .setb{background:var(--bg2)}
+ html #setp:not(.m-detail) .setb,html #setp.m-detail .setn{display:none}
+ html #setp .sethd{padding:4px 0 12px}
+ html #setp .sethd h2{font-size:26px;letter-spacing:-.03em}
+ html #setp .setq{height:38px;margin:0 0 18px;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));box-shadow:none;border-radius:var(--r2)}
+ html #setp .setg{background:light-dark(#fff,#1c1c1e);border-radius:var(--r3);padding:0;margin-bottom:22px;gap:0;overflow:hidden}
+ html #setp .setg>span{position:absolute;left:-9999px}
+ html #setp .setn button[data-tab]{padding:6px 14px;min-height:50px;line-height:1.25;border-radius:0;font:400 17px var(--sans);gap:14px;position:relative}
+ html #setp .setn button[data-tab]+button[data-tab]::before{content:"";position:absolute;left:58px;right:0;top:0;border-top:1px solid var(--line2)}
+ html #setp .setn button[data-tab]::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink3);border-top:2px solid var(--ink3);transform:rotate(45deg);opacity:.6}
+ html #setp .setn button[data-tab] svg{width:30px;height:30px;padding:6px;border-radius:var(--r2);color:#fff;background:var(--tc,#8e8e93);stroke-width:2}
+ html #setp .setn button[data-tab].on{background:none;font-weight:400}
+ html #setp .setn button[data-tab]:active{background:var(--sel)}html #setp .setn button[data-tab]:focus-visible{outline-offset:-2px;border-radius:var(--r3)}
+ html #setp .setn button[data-tab=general]{--tc:#8e8e93}html #setp .setn button[data-tab=editor]{--tc:#ff9f0a}html #setp .setn button[data-tab=repaso]{--tc:#30b0c7}html #setp .setn button[data-tab=ia]{--tc:#7c5cff}html #setp .setn button[data-tab=dispositivos]{--tc:#0a84ff}html #setp .setn button[data-tab=privacidad]{--tc:#34c759}html #setp .setn button[data-tab=copias]{--tc:#5e5ce6}html #setp .setn button[data-tab=atajos]{--tc:#636366}html #setp .setn button[data-tab=acerca]{--tc:#8e8e93}
+ html #setp .setn button[data-tab].on svg{color:#fff}
+ html .setbar{display:flex;position:sticky;top:0;z-index:2;margin:0 -16px 6px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ html .setback{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--acc-t);font:400 17px var(--sans);padding:6px 4px;cursor:pointer}
+ html .setin{padding:0 16px 60px}
+ html .sethead{margin:6px 0 16px}
+ html .sethead h1{font-size:26px;letter-spacing:-.03em}
+ html .sethead p{font-size:14px}
+ html #setp .setin>h3{margin:22px 4px 6px;font-size:13px;letter-spacing:0;color:var(--ink3)}
+ html .sgrp{background:light-dark(#fff,#1c1c1e);box-shadow:none;border-radius:var(--r3);padding:0 16px}
+ html .sgrp>.srow,html .sgrp>label.sw{padding:12px 0;font-size:14px}
+ html .sgrp .srow small,html .sgrp .sw small{font-size:13px}
+ html .srow:has(.sg){flex-direction:column;align-items:stretch;gap:10px}
+ html .srow .sg{width:100%;display:flex}
+ html .srow .sg button{flex:1}
+ html .srow .sg.acc{justify-content:space-between}
+ html .srow .sg.acc button{flex:none;width:34px;height:34px}
+ html .srow .sg.acc button i{width:24px;height:24px}
+}

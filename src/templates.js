@@ -65,7 +65,7 @@ const TPLS = [
   {
     id: 'finanzas', c: 'personal', em: 'i:wallet', ic: 'tpl',
     name: T2('Finanzas del mes', 'Monthly finances'),
-    d: T2('Apunta un gasto y el presupuesto, lo que te queda y los gráficos se actualizan solos', 'Log an expense and the budget, what is left and the charts update by themselves'),
+    d: T2('Apuntas un gasto y ves lo que te queda', 'Log an expense and see what is left'),
     ask: () => [
       { k: 'inc', t: 'money', l: LX('¿Cuánto ingresas al mes?', 'How much do you earn a month?'), ph: '2000' },
       { k: 'cats', t: 'pairs', money: 1, l: LX('Tu presupuesto', 'Your budget'), hint: LX('Al poner tus ingresos te propongo un reparto. Cámbialo a tu gusto.', 'Enter your income and I suggest a split. Change it as you like.'), def: BUDGET().map(([l]) => ({ l, v: '' })), auto: ['inc', v => BUDGET().map(([l, p]) => ({ l, v: round5((v * p) / 100) }))] },
@@ -102,7 +102,7 @@ const TPLS = [
   {
     id: 'proyecto', c: 'trabajo', em: 'i:rocket', ic: 'tpl',
     name: T2('Proyecto', 'Project'),
-    d: T2('Tareas con responsable y fecha, avance de cada persona, decisiones, riesgos y reuniones', 'Tasks with owner and date, progress per person, decisions, risks and meetings'),
+    d: T2('Quién hace qué, para cuándo y cómo va', 'Who does what, by when and how it is going'),
     ask: () => [
       { k: 'name', t: 'text', l: LX('¿Cómo se llama el proyecto?', 'What is the project called?'), ph: LX('Rediseño de la web', 'Website redesign') },
       { k: 'end', t: 'date', l: LX('¿Cuándo hay que entregarlo?', 'When is it due?'), def: isoOf(tDay(30)) },
@@ -134,7 +134,7 @@ const TPLS = [
   {
     id: 'curso', c: 'estudio', em: 'i:cap', ic: 'tpl',
     name: T2('Curso', 'School year'),
-    d: T2('Entregas y exámenes con aviso, media ponderada y la nota que necesitas en lo que queda', 'Assignments and exams with reminders, weighted average and the grade you need in what is left'),
+    d: T2('Entregas, exámenes y la nota que necesitas', 'Assignments, exams and the grade you need'),
     ask: () => [
       { k: 'subs', t: 'list', l: LX('¿Qué asignaturas tienes?', 'Which subjects do you have?'), ph: LX('Escribe una y pulsa Intro', 'Type one and press Enter'), def: [] },
       { k: 'max', t: 'choice', l: LX('¿Sobre cuánto se puntúa?', 'What is the top grade?'), op: ['10', '20', '100'], def: LX('10', '100') },
@@ -154,14 +154,14 @@ const TPLS = [
         LX('## Notas', '## Grades'),
         tb('not', [[LX('Prueba', 'Test'), 'text'], [as, 'select'], [pe, 'number'], [no, 'number']], ex ? [[LX('Parcial 1', 'Midterm 1'), S4[0], '30 %', g(6.5)], [LX('Trabajo', 'Project'), S4[0], '20 %', g(8)], [LX('Práctica', 'Lab work'), S4[1], '40 %', g(7.2)], [LX('Parcial 1', 'Midterm 1'), S4[2], '50 %', g(5.1)], [LX('Oral', 'Speaking'), S4[3], '25 %', g(8.5)]] : [], { add: LX('Apuntar una nota', 'Log a grade') }),
         tg(LX('Horario', 'Timetable'), [tb('hor', [[LX('Hora', 'Time'), 'text'], ...LX(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']).map(x => [x, 'text'])], ['08:30', '09:30', '10:30', '11:30', '12:30'].map((h, i) => (ex ? [h, ...[0, 1, 2, 3, 4].map(j => S4[(i + j) % S4.length])] : [h])))]),
-        how(LX('Apunta cada entrega o examen con su fecha y te avisaré en «Hoy».', 'Add each assignment or exam with its date and I will remind you in Today.'), LX('Pon cada nota con su peso: la media y la nota que necesitas se calculan solas.', 'Log each grade with its weight: the average and the grade you need are calculated.'), LX('Pulsa «Abrir» en una asignatura para guardar ahí sus apuntes.', 'Press “Open” on a subject to keep its notes there.')),
+        how(LX('Apunta cada entrega o examen con su fecha: saldrá solo en Inicio y en el calendario.', 'Add each assignment or exam with its date: it will show up in Home and in the calendar.'), LX('Pon cada nota con su peso: la media y la nota que necesitas se calculan solas.', 'Log each grade with its weight: the average and the grade you need are calculated.'), LX('Pulsa «Abrir» en una asignatura para guardar ahí sus apuntes.', 'Press “Open” on a subject to keep its notes there.')),
       ];
     },
   },
   {
-    id: 'habitos', c: 'personal', em: 'i:leaf', ic: 'tpl',
+    id: 'habitos', c: 'dia', em: 'i:leaf', ic: 'tpl',
     name: T2('Hábitos', 'Habits'),
-    d: T2('Marca cada día con un clic; el avance se cuenta solo y cada semana se guarda en el historial', 'Tick each day with a click; progress counts itself and every week is saved in the history'),
+    d: T2('Marca cada día y mira cómo vas', 'Tick each day and see how you are doing'),
     ask: () => [{ k: 'habs', t: 'pairs', l: LX('¿Qué hábitos quieres seguir?', 'Which habits do you want to track?'), hint: LX('Mejor pocos. Al lado, cuántos días por semana.', 'Fewer is better. Next to each, how many days a week.'), num: [1, 7], def: LX([{ l: 'Leer 20 minutos', v: 5 }, { l: 'Moverme 30 minutos', v: 3 }, { l: 'Dormir 8 horas', v: 6 }], [{ l: 'Read for 20 minutes', v: 5 }, { l: 'Move for 30 minutes', v: 3 }, { l: 'Sleep 8 hours', v: 6 }]) }],
     sample: () => ({ habs: LX([{ l: 'Leer 20 minutos', v: 5 }, { l: 'Moverme 30 minutos', v: 3 }, { l: 'Dormir 8 horas', v: 6 }, { l: 'Sin móvil al despertar', v: 5 }], [{ l: 'Read for 20 minutes', v: 5 }, { l: 'Move for 30 minutes', v: 3 }, { l: 'Sleep 8 hours', v: 6 }, { l: 'No phone on waking', v: 5 }]) }),
     per: 'week',
@@ -182,9 +182,9 @@ const TPLS = [
     },
   },
   {
-    id: 'semana', c: 'trabajo', em: 'i:cal', ic: 'tpl',
-    name: T2('Semana', 'Week'),
-    d: T2('Tres prioridades y tareas por día que salen en «Hoy»; lo que no acabes pasa a la semana siguiente', 'Three priorities and tasks per day that show in Today; what you do not finish moves to next week'),
+    id: 'semana', c: 'dia', em: 'i:week', ic: 'tpl',
+    name: T2('Plan de la semana', 'Weekly plan'),
+    d: T2('Tres prioridades y las tareas de cada día', 'Three priorities and the tasks of each day'),
     ask: () => [
       { k: 'goal', t: 'text', l: LX('Si solo pudieras acabar una cosa esta semana, ¿cuál sería?', 'If you could finish just one thing this week, what would it be?'), ph: LX('Cerrar la propuesta del cliente', 'Close the client proposal') },
       { k: 'pri', t: 'list', max: 3, l: LX('Tus tres prioridades', 'Your three priorities'), ph: LX('Escribe una y pulsa Intro', 'Type one and press Enter'), def: [] },
@@ -211,7 +211,7 @@ const TPLS = [
   {
     id: 'examen', c: 'estudio', em: 'i:target', ic: 'tpl',
     name: T2('Preparar un examen', 'Exam prep'),
-    d: T2('Reparte los temas en un plan con fechas hasta el examen, con repasos, simulacros y tarjetas', 'Spreads the topics over a dated plan up to the exam, with reviews, practice tests and cards'),
+    d: T2('Un plan día a día hasta el examen', 'A day-by-day plan up to the exam'),
     ask: () => [
       { k: 'sub', t: 'text', l: LX('¿De qué es el examen?', 'What is the exam on?'), ph: LX('Biología', 'Biology') },
       { k: 'date', t: 'date', l: LX('¿Qué día es?', 'What day is it?'), def: isoOf(tDay(14)) },
@@ -236,9 +236,9 @@ const TPLS = [
     },
   },
   {
-    id: 'clase', c: 'ensenar', em: 'i:board', ic: 'tpl',
+    id: 'clase', c: 'estudio', em: 'i:board', ic: 'tpl',
     name: T2('Plan de clase', 'Lesson plan'),
-    d: T2('Reparte los minutos de la sesión y sigue lo que consigue cada alumno', 'Splits the minutes of the session and tracks what each student achieves'),
+    d: T2('La sesión minuto a minuto y cada alumno', 'The session minute by minute, and each student'),
     ask: () => [
       { k: 'topic', t: 'text', l: LX('¿Qué vas a enseñar?', 'What are you going to teach?'), ph: LX('Fracciones equivalentes', 'Equivalent fractions') },
       { k: 'group', t: 'text', l: LX('¿A qué grupo?', 'Which group?'), ph: LX('5.º B', 'Year 5') },
@@ -257,7 +257,7 @@ const TPLS = [
       const L = LX(['Conseguido', 'En proceso', 'Necesita apoyo'], ['Achieved', 'In progress', 'Needs support']);
       return [
         a.topic || LX('Plan de clase', 'Lesson plan'), LX('#docencia', '#teaching'),
-        tb('fic', [[LX('Grupo', 'Group'), 'text'], [LX('Fecha', 'Date'), 'date'], [LX('Área', 'Subject'), 'text']], [[a.group || '', dStr(ex ? 2 : 1), ex ? LX('Matemáticas', 'Maths') : '']], { ag: 1 }),
+        tb('fic', [[LX('Grupo', 'Group'), 'text'], [LX('Fecha', 'Date'), 'date'], [LX('Área', 'Subject'), 'text']], [[a.group || '', dStr(ex ? 2 : 1), ex ? LX('Matemáticas', 'Maths') : '']], { ag: 2 }),
         LX('## Al terminar, sabrán…', '## By the end they will be able to…'),
         ex ? LX(['- Reconocer cuándo dos fracciones son iguales', '- Obtener fracciones equivalentes multiplicando o dividiendo'], ['- Tell when two fractions are equal', '- Find equivalent fractions by multiplying or dividing']) : [q('- ', LX('Empieza por un verbo que se pueda ver: reconocer, calcular, explicar…', 'Start with a verb you can observe: recognise, calculate, explain…')), q('- ', LX('Otro objetivo', 'Another goal'))],
         LX('## La sesión', '## The session'),
@@ -276,13 +276,13 @@ const TPLS = [
   {
     id: 'objetivos', c: 'personal', em: 'i:star', ic: 'tpl',
     name: T2('Objetivos del año', 'Yearly goals'),
-    d: T2('Objetivos con número, avance que se calcula y una nota para los pasos de cada uno', 'Goals with a number, progress that calculates itself and a note for the steps of each one'),
+    d: T2('Metas con número y lo que llevas de cada una', 'Goals with a number and how far you are'),
     ask: () => [{ k: 'goals', t: 'list', max: 6, l: LX('¿Qué quieres conseguir este año?', 'What do you want to achieve this year?'), hint: LX('De tres a cinco. Después les pones un número para medirlos.', 'Three to five. You will give each one a number to measure it.'), ph: LX('Escribe uno y pulsa Intro', 'Type one and press Enter'), def: [] }],
     sample: () => ({ goals: LX(['Correr 500 km', 'Ahorrar 4.000 €', 'Leer 20 libros'], ['Run 500 km', 'Save 4,000 €', 'Read 20 books']) }),
     per: 'year',
     make: (a, ex) => {
       const [ob, ar, ah, me, av] = LX(['Objetivo', 'Área', 'Ahora', 'Meta', 'Avance'], ['Goal', 'Area', 'Now', 'Target', 'Progress']), y = new Date().getFullYear(), end = fmtDateStr(new Date(y, 11, 31)), A = LX(['Salud', 'Dinero', 'Trabajo', 'Aprendizaje', 'Relaciones', 'Personal'], ['Health', 'Money', 'Work', 'Learning', 'Relationships', 'Personal']);
-      const X = [[A[0], 320, 500], [A[1], 1800, 4000], [A[3], 11, 20]], G = a.goals.length ? a.goals : [];
+      const X = [[A[0], 320, 500], [A[1], fmtN(1800), fmtN(4000)], [A[3], 11, 20]], G = a.goals.length ? a.goals : [];
       return [
         LX('Objetivos %año%', 'Goals %año%'), LX('#objetivos', '#goals'),
         ex ? LX('> Un año con más energía y menos prisas.', '> A year with more energy and less rush.') : q('> ', LX('Si solo consiguieras una cosa este año, ¿cuál sería?', 'If you achieved just one thing this year, what would it be?')),
@@ -297,9 +297,9 @@ const TPLS = [
     },
   },
   {
-    id: 'lecturas', c: 'estudio', em: 'i:book', ic: 'tpl',
+    id: 'lecturas', c: 'personal', em: 'i:book', ic: 'tpl',
     name: T2('Lecturas', 'Reading'),
-    d: T2('Tu biblioteca con estado y valoración, el reto del año y una nota para cada libro', 'Your library with status and rating, the yearly challenge and a note for each book'),
+    d: T2('Tus libros, tus notas y el reto del año', 'Your books, your ratings and the year’s challenge'),
     ask: () => [
       { k: 'n', t: 'num', l: LX('¿Cuántos libros quieres leer este año?', 'How many books do you want to read this year?'), ph: '12' },
       { k: 'now', t: 'list', l: LX('¿Qué estás leyendo ahora?', 'What are you reading now?'), ph: LX('Escribe un título y pulsa Intro', 'Type a title and press Enter'), def: [] },
@@ -322,7 +322,7 @@ const TPLS = [
   {
     id: 'viaje', c: 'personal', em: 'i:plane', ic: 'tpl',
     name: T2('Viaje', 'Trip'),
-    d: T2('Itinerario por días, reservas, gastos compartidos que se reparten solos y maleta', 'Day-by-day itinerary, bookings, shared costs that split themselves and packing'),
+    d: T2('Itinerario, reservas, gastos y maleta', 'Itinerary, bookings, expenses and packing'),
     ask: () => [
       { k: 'to', t: 'text', l: LX('¿A dónde vas?', 'Where are you going?'), ph: 'Lisboa' },
       { k: 'from', t: 'date', half: 1, l: LX('Ida', 'Leaving'), def: isoOf(tDay(30)) },
@@ -349,12 +349,13 @@ const TPLS = [
         W.length > 1 && [LX('## Quién debe a quién', '## Who owes whom'), tb('cue', [[LX('Persona', 'Person'), 'text'], [hp, 'calc', { cf: { op: 'sum', t: '@gas', v: im, k: pa } }], [lt, 'calc', { cf: { op: 'share', a: hp } }], [LX('Saldo', 'Balance'), 'calc', { cf: { op: 'sub', a: hp, b: lt } }]], W.map(x => [x]), { add: LX('Añadir a alguien', 'Add someone') })],
         tg(LX('Antes de salir', 'Before leaving'), before.length ? before.map(([d, x]) => `- [ ] ${x} · ${dStr(-d, f)}`) : [q('- [ ] ', LX('Algo que hay que dejar listo', 'Something to get ready'))]),
         tg(LX('Maleta', 'Packing'), pack.flatMap(([h, L]) => ['### ' + h, ...L.map(x => '- [ ] ' + x)])),
+        tg(LX('Fotos', 'Photos'), [q('', LX('Arrastra aquí tus fotos: se colocan solas', 'Drag your photos here: they arrange themselves'))]),
         how(LX('Rellena el itinerario cuando quieras: los días ya están puestos.', 'Fill in the itinerary whenever you like: the days are already there.'), W.length > 1 ? LX('Apunta quién paga cada gasto. En «Quién debe a quién», un saldo negativo es lo que le falta por poner.', 'Log who pays each expense. In “Who owes whom”, a negative balance is what they still have to put in.') : LX('Apunta los gastos sobre la marcha y verás cuánto te queda.', 'Log expenses as you go and see what is left.'), LX('Las reservas y los preparativos salen en «Hoy» con su fecha.', 'Bookings and preparations show in Today with their date.')),
       ];
     },
   },
   {
-    id: 'diario', hidden: 1, cv: 'alba', em: 'i:sun', c: 'personal', ic: 'today',
+    id: 'diario', hidden: 1, em: 'i:sun', c: 'personal', ic: 'today',
     name: T2('Diario', 'Journal'), d: T2('Una nota por día: cómo estás, tareas, notas y gratitud', 'One note a day: mood, tasks, notes and gratitude'),
     ask: () => [], sample: () => ({}),
     make: () => ['%fechalarga%', LX('#diario', '#journal'), q('', LX('¿Cómo estoy hoy?', 'How do I feel today?')), LX('## Lo más importante de hoy', '## Most important today'), ...[0, 1, 2].map(() => q('- [ ] ', LX('Una cosa que quiero acabar', 'One thing I want to finish'))), LX('## Notas', '## Notes'), '', LX('## Hoy agradezco', '## Grateful for'), q('- ', LX('Algo pequeño también vale', 'Something small counts too'))],
@@ -454,8 +455,8 @@ document.addEventListener('click', e => {
   if (b.dataset.per === 'new') newPeriod(n);
   else openNote(n.per[b.dataset.per]);
 });
-/* Qué pasa con cada bloque: b.np = clear (vaciar la tabla) · clean (vaciar todo menos la primera columna)
-   · open (quitar lo hecho) · hist (añadir el resumen). Sin decir nada, se conserva con las casillas vacías y las fechas movidas. */
+/* Qué pasa con cada bloque: b.np = clear (vaciar la tabla) · clean (vaciar todo menos las primeras columnas)
+   · open (quitar lo hecho) · turn (pasar los turnos) · hist (añadir el resumen). Sin decir nada, se conserva con las casillas vacías y las fechas movidas. */
 function newPeriod(n) {
   if (editing) commitEdit();
   const k = n.per.k, s = perStart(n), nx = PER[k].next(s), F = noteFigs(n), title = fillTpl(n.per.t || titleOf(n), nx);
@@ -463,7 +464,7 @@ function newPeriod(n) {
   const ids = new Map(n.blocks.map(b => [b.id, uid()])), out = [], carry = [], carried = [];
   const week = k === 'week';
   n.blocks.forEach((b0, i) => {
-    const b = copyB(b0);
+    const b = freshB(b0, 1);
     b.id = ids.get(b0.id);
     delete b.ref; delete b.mv;
     if (i === 0) b.text = title;
@@ -473,11 +474,13 @@ function newPeriod(n) {
       const { rows, ct } = tblData(b0), H = rows[0];
       let R = rows.slice(1).map(r => r.slice());
       if (b.np === 'clear') R = [];
-      else if (b.np === 'clean') R = R.map(r => r.map((x, c) => (c ? '' : x)));
+      // «clean» deja las primeras columnas (nk) y vacía el resto; «turn», además de empezar sin marcas, pasa cada tarea a la persona siguiente
+      else if (b.np === 'clean') R = R.map(r => r.map((x, c) => { const d = cxOf(b, c).def; return c < (b.nk || 1) ? (ct[c] === 'date' ? shift(x) : x) : d && d !== 'hoy' ? d : ''; }));
       else if (b.np === 'hist') R.push(H.map((h, c) => { if (!c) return perLabel(k, s).replace(/^semana del |^week of /, '').replace(/^./, x => x.toUpperCase()); const f = F.get(ckey(h)); return f && f.v != null ? (ct[c] === 'progress' ? fmtPct(f.v) : ct[c] === 'money' ? fmtMoney(f.v, f.u || undefined) : figFmt(f)) : ''; }));
       else {
-        if (b.np === 'open') R = R.filter((r, j) => !rowDone(rows, ct, j + 1));
-        R = R.map(r => r.map((x, c) => (ct[c] === 'check' ? '' : ct[c] === 'date' && b.np !== 'open' ? shift(x) : x)));
+        if (b.np === 'open') R = R.filter((r, j) => !rowOver(rows, ct, j + 1));
+        const tc = b.np === 'turn' ? ct.indexOf('select') : -1, W = tc < 0 ? [] : listOptions(n, b0, rows, tc), next = x => { const i = W.findIndex(w => ckey(w) === ckey(x)); return i < 0 ? x : W[(i + 1) % W.length]; };
+        R = R.map(r => r.map((x, c) => (ct[c] === 'check' ? '' : c === tc ? next(x) : ct[c] === 'date' && b.np !== 'open' ? shift(x) : x)));
       }
       b.text = tableToMd([H, ...R]);
       if (b.cx) b.cx = b.cx.map(x => (x?.cf?.t ? { ...x, cf: { ...x.cf, t: [].concat(x.cf.t).map(t => ids.get(t) || t) } } : x));
@@ -515,7 +518,7 @@ function newPeriod(n) {
     carried.forEach(b => (b.mv = 1));
   }
   const m = mkNote(out, { folder: n.folder, pinned: n.pinned });
-  m.icon = n.icon; m.cover = n.cover;
+  m.icon = n.icon;
   m.per = { ...n.per, s: isoOf(nx), prev: n.id, next: undefined };
   n.per.next = m.id;
   if (n.pinned) n.pinned = false;
@@ -530,7 +533,7 @@ function newPeriod(n) {
 function repeatDialog(id) {
   const n = S.notes[id];
   if (!n) return;
-  if (n.per) { delete n.per; save(); if (id === cur) paintCover(); return toast(LX('Esta nota ya no se repite', 'This note no longer repeats')); }
+  if (n.per) { delete n.per; save(); if (id === cur) paintIcon(); return toast(LX('Esta nota ya no se repite', 'This note no longer repeats')); }
   const d = modal(`<h2>${LX('Repetir esta nota', 'Repeat this note')}</h2><p>${LX('Al acabar el periodo creas la siguiente con un clic: se conserva la estructura y las tareas vuelven a empezar.', 'When the period ends you create the next one with a click: the structure stays and tasks start again.')}</p><div class="act">${[['week', LX('Cada semana', 'Every week')], ['month', LX('Cada mes', 'Every month')], ['year', LX('Cada año', 'Every year')]].map(([k, l]) => `<button class="btn" data-k="${k}">${l}</button>`).join('')}</div>`);
   d.addEventListener('click', e => {
     const b = e.target.closest('[data-k]');
@@ -538,7 +541,7 @@ function repeatDialog(id) {
     const k = b.dataset.k, s = PER[k].at(), base = titleOf(n).replace(/\s*·\s*[^·]*$/, '');
     n.per = { k, s: isoOf(s), t: base + ' · ' + { week: LX('semana del %corta%', 'week of %corta%'), month: '%mes%', year: '%año%' }[k] };
     n.blocks[0].text = fillTpl(n.per.t, s);
-    n.updated = Date.now();
+    stamp(n);
     save(); closeModal();
     if (id === cur) { DET?.delete?.(id); renderNote(); }
     renderSidebar();

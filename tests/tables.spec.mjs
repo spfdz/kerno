@@ -2,6 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 const APP = pathToFileURL(resolve('dist/index.html')).href;
 const MD = `# Work
@@ -63,7 +64,6 @@ test('a linked chart follows its table and survives without it', async ({ page }
   await page.click('#blocks .tbl td >> nth=0');
   await page.click('.tbt [data-t=chart]');
   await page.locator('#pop button').first().click();
-  await page.locator('#mdl .btn.pri').click();
   await expect(page.locator('#blocks .chart')).toContainText('Zoo');
   await page.click('#blocks .tbl td >> nth=0');
   await page.keyboard.press('Control+a');
@@ -86,4 +86,63 @@ test('a note becomes a template and comes back the same', async ({ page }) => {
   await expect(page.locator('.tg-dhd')).toContainText('My week');
   await page.click('#tguse');
   await expect(page.locator('#blocks .tbl')).toContainText('apple');
+});
+
+test('a table lines up with the text, also with checkboxes, and pasted cells become one', async ({ page }) => {
+  await page.keyboard.press('Alt+n');
+  await page.keyboard.type('Paste');
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => {
+    const d = new DataTransfer();
+    d.setData('text/plain', 'Task\tDone\nOne\tyes\nTwo\tno');
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('#blocks table')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#blocks .tbl tbody tr')).toHaveCount(2);
+  await page.setInputFiles('#mdIn', { name: 'Ticks.md', mimeType: 'text/markdown', buffer: Buffer.from('# Ticks\n\n| Task | Done |\n| --- | --- |\n| One | ✓ |\n| Two |  |\n') });
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Ticks');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#blocks .blk').first()).toContainText('Ticks');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const w = await page.evaluate(() => { const t = document.querySelector('#blocks .tbl table').getBoundingClientRect(), b = document.querySelector('#blocks').getBoundingClientRect(); return [b.left - t.left, t.right - b.right].map(Math.round); });
+  expect(w).toEqual([12, 12]);
+});
+
+test('the PDF writes every language, arrows and emoji', async ({ page }) => {
+  await page.setInputFiles('#mdIn', { name: 'L.md', mimeType: 'text/markdown', buffer: Buffer.from('# Idiomas → 日本語\n\nСегодня 今日は مرحبا 🎉 “œuvre”\n') });
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Idiomas');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Escape');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Control+p')]);
+  const pdf = (await readFile(await file.path())).toString('latin1');
+  expect(pdf).toContain('/SMask');
+  expect(pdf).toContain('/Title <FEFF');
+  expect(pdf).not.toMatch(/\(\?+\) Tj/);
+});
+
+test('the names in the first column are not broken word by word', async ({ page }) => {
+  await page.setInputFiles('#mdIn', { name: 'Books.md', mimeType: 'text/markdown', buffer: Buffer.from('# Books\n\n| Book | Author | State | Pages |\n| --- | --- | --- | --- |\n| Cien años de soledad | Gabriel García Márquez | Read | 471 |\n| Sapiens | Yuval Noah Harari | Later | 496 |\n') });
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Books');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#blocks .blk').first()).toContainText('Books');
+  for (const [width, lines] of [[1280, 1], [360, 2]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.waitForTimeout(300);
+    const rows = await page.locator('#blocks tbody td').first().evaluate((td) => { const r = document.createRange(); r.selectNodeContents(td); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+    expect(rows, `${width} px`).toBeLessThanOrEqual(lines);
+  }
 });

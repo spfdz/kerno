@@ -46,3 +46,21 @@ test('sidebar opens with Ctrl+. and review mode shows cards', async ({ page }) =
   await page.click('#mR');
   await expect(page.locator('#rv')).toBeVisible();
 });
+
+test('Escape leaves the review and keeps the side bar where it is', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 860 });
+  if (!(await page.evaluate(() => document.body.classList.contains('sb-open')))) await page.keyboard.press('Control+Period');
+  await page.click('#sb [data-nav=queue]');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  await expect(page.locator('body')).toHaveClass(/sb-open/);
+});
+
+test('a note with only a title says what to do next', async ({ page }) => {
+  await page.keyboard.type('Casa');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  const said = () => page.locator('#blocks .blk').nth(1).locator('.c').evaluate((c) => getComputedStyle(c, '::before').content);
+  expect(await said()).toMatch(/Start writing|Empieza a escribir/);
+});

@@ -1,0 +1,15 @@
+.cb{appearance:none;position:relative;width:20px;height:20px;flex:none;margin:.2em 0 0;padding:0;border:1.5px solid var(--ctl);border-radius:var(--r1);display:grid;place-items:center;cursor:pointer;background:transparent;transition:background var(--t2),border-color var(--t2),transform var(--t2) var(--e)}
+.cb:hover{border-color:var(--ink2)}
+.cb::before{content:"";position:absolute;inset:-5.5px}
+.cb svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:15;stroke-dashoffset:15;transition:stroke-dashoffset var(--t2) var(--e2) var(--t1)}
+.cb.on{background:var(--acc);border-color:var(--acc)}
+.cb.on svg{stroke-dashoffset:0}
+/* la raya solo existe en las hechas: transparente en las demás, al seleccionarlas se vería */
+.t-task .c.done,.t-task .c.done *{text-decoration-line:line-through}
+.t-task .c,.t-task .c *{text-decoration-thickness:1.5px;text-decoration-color:transparent;transition:color var(--t2),text-decoration-color var(--t2),opacity var(--t2)}
+.t-task .c:not(.done) s{text-decoration-color:currentColor}
+.t-task .c.done{color:var(--ink3);text-decoration-color:var(--ink3)}
+.t-task .c.done :not(.cz,.cz *){color:var(--ink3);text-decoration-color:var(--ink3)}
+.t-task .c .cz,.t-task .c .cz *{text-decoration-color:transparent!important}
+.t-task .c .kc,.t-task .c .kc *,.t-task .c.done .kc,.t-task .c.done .kc *{text-decoration-line:none}
+.t-task .c.done .kc-d:not(.dn),.t-task .c.done .kc-d:not(.dn) *{color:var(--acc-t)}

@@ -1,0 +1,32 @@
+/* ---------- apuntar desde cualquier programa ----------
+   Un atajo que funciona en todo el ordenador abre una ventana pequeña (src/quick.html y src-tauri/src/quick.rs); lo que se
+   escribe ahí es una nota nueva. Está apagado hasta que se enciende: S.settings.qk = { k: atajo, a: abrirse con Windows }. */
+const QKK=[['Ctrl+Alt+Space',()=>L('Ctrl + Alt + Espacio','Ctrl + Alt + Space')],['Ctrl+Shift+Space',()=>L('Ctrl + Mayús + Espacio','Ctrl + Shift + Space')],['Alt+Shift+K',()=>L('Alt + Mayús + K','Alt + Shift + K')]];
+const qkLook=()=>new URLSearchParams({l:LANG,d:{dark:1,light:0}[S.settings.theme]??'',a:ACCENTS[S.settings.accent||'blue']?.[0]||''}).toString();
+/* la nota rápida y los avisos necesitan a Kerno en marcha: con cualquiera de los dos, al cerrar la ventana se queda junto al reloj */
+const bgApply=()=>inv('background_set',{on:!!(S.settings.qk||S.settings.rm?.on),jot:!!S.settings.qk,startup:!!(S.settings.qk?.a||(S.settings.rm?.on&&S.settings.rm.a)),words:[L('Abrir Kerno','Open Kerno'),L('Apuntar algo','Jot something down'),L('Salir','Quit')]});
+async function qkApply(){const q=S?.settings.qk;try{await inv('quick_set',{on:!!q,keys:q?.k||QKK[0][0],look:qkLook()});await bgApply();return true}catch(e){return e==='taken'?'taken':String(e)}}
+/* la primera línea es el título si es corta; si no, sus primeras palabras, y el texto entero debajo */
+function qkNote(text){const T=String(text||'').replace(/\r/g,'').split('\n').map(x=>x.trimEnd());while(T.length&&!T[0].trim())T.shift();if(!T.length)return null;let a=T.shift().trim();const rest=T.join('\n').trim().split('\n').filter((x,i,A)=>x||A[i-1]);
+ const body=rest.length===1&&!rest[0]?[]:rest;if(a.length>70){const w=a.slice(0,52).replace(/\s+\S*$/,'');body.unshift(a);a=w+'…'}
+ const n=mkNote([a,...(body.length?body:[''])],{folder:''});save();renderSidebar();if(document.body.classList.contains('lp-open'))renderList();if(VW.open)renderView();return n}
+const qkWait=[];
+on('kerno-quick',t=>{if(!S){qkWait.push(t);return}qkNote(t)});
+let qkOn=false;
+setInterval(()=>{if(!S)return;while(qkWait.length)qkNote(qkWait.shift());if(!qkOn){qkOn=true;if(S.settings.qk)qkApply()}},900);
+/* para verlo sin salir de Kerno */
+function qkTry(){const d=document.createElement('div');d.id='qk';d.innerHTML=`<form role="dialog" aria-modal="true" aria-label="${L('Nota rápida','Quick note')}"><textarea maxlength="20000" aria-label="${L('Nota nueva','New note')}" placeholder="${L('Escribe algo…','Write something…')}"></textarea><footer><span>${onPhone()?L('Va a una nota nueva','It goes to a new note'):L('Intro para guardar · Esc para cerrar','Enter to save · Esc to close')}</span><button class="btn pri" disabled>${tr('Guardar')}</button></footer></form>`;document.body.append(d);
+ const t=d.querySelector('textarea'),b=d.querySelector('button'),end=()=>d.remove();t.focus();t.addEventListener('input',()=>{b.disabled=!t.value.trim()});
+ d.addEventListener('pointerdown',e=>{if(e.target===d)end()});
+ d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();end()}if(e.key==='Enter'&&!e.shiftKey&&!onPhone()&&!e.isComposing){e.preventDefault();d.querySelector('form').requestSubmit()}});
+ d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const n=qkNote(t.value);if(!n)return;end();toast(L('Guardado en una nota nueva','Saved in a new note'),{label:L('Abrir','Open'),fn:()=>openNote(n.id)})})}
+SET_GROUPS[1][1].push(['rapida','Nota rápida']);SET_DESC.rapida='Apunta algo desde cualquier programa, sin abrir Kerno.';SET_ICON.rapida='<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>';
+Object.assign(I18N,{'Nota rápida':'Quick note','Apunta algo desde cualquier programa, sin abrir Kerno.':'Jot something down from any program, without opening Kerno.'});
+EXT.tab.rapida=({row})=>{const q=S.settings.qk,sw=(k,l,d,on)=>`<label class="sw"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-qk="${k}"${on?' checked':''}><i></i></label>`;
+ return `${sw('on',L('Apuntar desde cualquier programa','Jot down from any program'),L('Un atajo abre una ventana pequeña; lo que escribas ahí es una nota nueva. Al cerrar Kerno se queda junto al reloj.','A shortcut opens a small window; what you write there is a new note. When you close Kerno it stays next to the clock.'),!!q)}${q?`${row(L('Atajo','Shortcut'),`<select class="inp sm" data-qk="k" aria-label="${L('Atajo','Shortcut')}">${QKK.map(([k,l])=>`<option value="${k}"${k===q.k?' selected':''}>${l()}</option>`).join('')}</select>`,L('Cámbialo si otro programa ya lo usa.','Change it if another program already uses it.'))}${sw('a',L('Listo al encender el ordenador','Ready when the computer starts'),L('Kerno se abre sin ventana, para que el atajo funcione siempre.','Kerno starts without a window, so that the shortcut always works.'),!!q.a)}`:''}${row(L('Cómo es','What it looks like'),`<button class="btn sm" data-act="qktry">${L('Probarla','Try it')}</button>`)}`};
+EXT.act.qktry=()=>{closeModal?.();document.querySelector('#setx')?.click();setTimeout(qkTry,220)};
+{const was=EXT.after;EXT.after=(t,el,redraw)=>{was?.(t,el,redraw);if(t!=='rapida')return;el.querySelectorAll('[data-qk]').forEach(i=>i.addEventListener('change',async e=>{e.stopPropagation();const k=i.dataset.qk,old=S.settings.qk?{...S.settings.qk}:null;
+ if(k==='on'){if(i.checked)S.settings.qk={k:QKK[0][0],a:0};else delete S.settings.qk}else if(k==='k')S.settings.qk.k=i.value;else S.settings.qk.a=i.checked?1:0;
+ const r=await qkApply();if(r!==true&&S.settings.qk){if(old)S.settings.qk=old;else delete S.settings.qk;toast(r==='taken'?L('Otro programa ya usa ese atajo. Prueba con otro.','Another program already uses that shortcut. Try another one.'):L('No se ha podido activar en este ordenador','It could not be turned on on this computer'));if(old)qkApply()}save();redraw()}))}}
+css.textContent+=`
+#qk{position:fixed;inset:0;z-index:var(--z-dlg);display:grid;place-items:start center;padding:18vh 16px 0;background:light-dark(rgba(0,0,0,.18),rgba(0,0,0,.45));animation:dwIn .16s var(--e)}#qk form{display:flex;flex-direction:column;width:min(560px,100%);border-radius:16px;background:var(--bg3);box-shadow:var(--shadow),0 0 0 1px var(--line);overflow:hidden}#qk textarea{height:150px;padding:20px 22px 6px;border:0;outline:0;background:none;color:var(--ink-h);font:20px/1.45 var(--sans);resize:none}#qk textarea::placeholder{color:var(--ink3)}#qk footer{display:flex;align-items:center;gap:12px;padding:10px 12px 12px 22px;color:var(--ink2);font-size:13px}#qk span{flex:1}`;

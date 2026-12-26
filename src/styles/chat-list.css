@@ -1,0 +1,33 @@
+/* ---------- los chats guardados ---------- */
+.cx-mn{flex:1;min-width:0;display:flex;flex-direction:column}
+.cxl{flex:none;display:none;flex-direction:column;min-height:0;background:var(--bg)}.cx.col .cxl{display:flex;width:clamp(248px,27%,300px);border-right:1px solid var(--line2);background:var(--bg2)}
+.cx.lst .cxl{display:flex;flex:1;animation:cxFade .2s var(--e)}.cx.lst .cx-mn{display:none}
+/* arriba, en la conversación: su nombre, que abre sus opciones */
+.cx-tt{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:36px;margin-right:auto;padding:0 8px;border:0;border-radius:var(--r2);background:none;color:var(--ink2);cursor:pointer}.cx-tt:hover{background:var(--hov)}.cx-tt svg{flex:none}.cx-h .cx-tt b{padding:0}
+body.ph .cx-tt{min-height:44px}.cx.root .cx-tt{margin-left:-8px}.cx.root .cx-tt b{font:600 17px/1.25 var(--sans);letter-spacing:-.012em}
+/* la lista */
+.cxl-h{flex:none;display:flex;align-items:center;gap:2px;min-height:52px;padding:calc(4px + var(--sat,0px)) 8px 4px 18px}.cxl-h h2{flex:1;min-width:0;margin:0;font:600 16px var(--sans);color:var(--ink-h)}.cxl-h .ib{width:36px;height:36px;color:var(--ink2)}
+.cxl-h [data-cx=lback]{display:none}.cxl.arc .cxl-h{padding-left:8px}.cxl.arc .cxl-h [data-cx=lback]{display:inline-grid}.cxl.arc .cxl-h :is([data-cx=new]){display:none}
+.cxl-q{flex:none;display:flex;align-items:center;gap:9px;height:36px;margin:2px 12px 6px;padding:0 4px 0 11px;border-radius:var(--r2);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2)}.cxl-q[hidden]{display:none}.cxl-q:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)}.cxl-q>svg{flex:none}.cxl-q input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--ink-h);font:14px var(--sans);appearance:none}.cxl-q input::-webkit-search-cancel-button{display:none}.cxl-q input::placeholder{color:var(--ink3);opacity:1}
+.cxl-q button{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink2);cursor:pointer}.cxl-q button[hidden]{display:none}.cxl-q button:hover{background:var(--hov)}
+.cxl-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 16px}
+.cxl-l h3{margin:14px 10px 4px;font:500 12px var(--sans);color:var(--ink2)}.cxl-l section:first-child h3{margin-top:8px}
+.cxl-r{position:relative;border-radius:var(--r2)}.cxl-r:hover{background:var(--hov)}.cxl-r.on{background:var(--sel)}
+.cxl-b{display:grid;gap:1px;width:100%;padding:8px 10px;border:0;border-radius:inherit;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.cxl-b>span{display:flex;align-items:baseline;gap:10px;min-width:0}.cxl-b b{flex:1;min-width:0;overflow:hidden;font:500 14px/1.4 var(--sans);color:var(--ink-h);text-overflow:ellipsis;white-space:nowrap}.cxl-b time{flex:none;display:inline-flex;align-items:center;gap:4px;font:12px var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums}
+.cxl-b small{display:block;overflow:hidden;font:13px/1.45 var(--sans);color:var(--ink2);text-overflow:ellipsis;white-space:nowrap}.cxl-b i{font-style:normal}.cxl-b mark{padding:0 1px;margin:0 -1px;border-radius:3px;background:color-mix(in srgb,var(--acc) 24%,transparent);color:var(--ink-h)}
+.cxl-m{position:absolute;right:6px;top:5px;width:28px;height:26px;opacity:0;background:var(--bg3);box-shadow:0 0 0 1px var(--line2);color:var(--ink2)}.cxl-r:is(:hover,:focus-within) .cxl-m{opacity:1}@media (hover:hover){.cxl-r:is(:hover,:focus-within) time{visibility:hidden}}@media (hover:none){.cxl-m{display:none}}
+.cxl-a{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:12px;padding:0 10px;border:0;border-radius:var(--r2);background:none;color:var(--ink2);font:500 14px var(--sans);text-align:left;cursor:pointer}.cxl-a:hover{background:var(--hov)}.cxl-a span{flex:1}.cxl-a small{font:13px var(--sans);font-variant-numeric:tabular-nums}
+.cxl-0{display:grid;justify-items:center;gap:6px;padding:15vh 24px 0;text-align:center;color:var(--ink2)}.cxl-0 b{margin-top:8px;font:600 17px/1.3 var(--sans);color:var(--ink-h)}.cxl-0 p{margin:0 0 14px;max-width:280px;font:14px/1.5 var(--sans);text-wrap:balance}
+.cxl-t{margin:8px 2px 0;font:13px/1.45 var(--sans);color:var(--ink2)}
+/* en el móvil: una página del chat */
+body.ph.cxls[data-ph=chat] #toast{bottom:calc(var(--pbh) + 24px)}
+body.ph .cx.lst .cxl-h{min-height:56px;padding:calc(10px + var(--sat,0px)) 10px 2px 8px}body.ph .cx.lst .cxl-h [data-cx=lback]{display:inline-grid}body.ph .cx.lst .cxl-h .ib{width:44px;height:44px}body.ph .cx.lst .cxl-h h2{font:600 22px/1.2 var(--disp);letter-spacing:-.02em}.cx.lst .cxl-h [data-cx=hist]{display:none}
+body.ph .cx.lst .cxl-q{height:46px;margin:6px 20px 4px;padding:0 6px 0 14px;border-radius:var(--r3);background:var(--bg2);box-shadow:none}body.ph .cx.lst .cxl-q:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)}body.ph .cxl-q input{font-size:16px}body.ph .cxl-q button{width:36px;height:36px}
+body.ph .cx.lst .cxl-l{padding:0 20px 28px}body.ph .cx.lst .cxl-l h3{margin:20px 0 2px;font-size:14px}
+body.ph .cx.lst .cxl-r{border-radius:0;border-bottom:1px solid var(--line2);background:none}body.ph .cx.lst .cxl-b{gap:3px;min-height:66px;padding:12px 0}body.ph .cx.lst .cxl-b b{font-size:16px}body.ph .cx.lst .cxl-b small{font-size:14px}body.ph .cx.lst .cxl-b time{font-size:13px}
+body.ph .cx.lst .swp>.cxl-r{position:relative;z-index:1;width:100%;box-sizing:border-box;padding:0 20px;border-bottom-color:transparent;background:var(--bg);will-change:transform}.swp.rest>.cxl-r{transition:transform .24s var(--e)}
+body.ph .cx.lst .cxl-a{min-height:52px;padding:0;font-size:16px}body.ph .cxl .p-note{margin:8px 0 2px}
+body.tab .cx.lst :is(.cxl-h,.cxl-q,.cxl-l){width:100%;max-width:720px;box-sizing:border-box;margin-left:auto;margin-right:auto}body.tab .cx.lst .cxl-q{width:calc(100% - 40px);max-width:680px}
+body.tab .cx.col .swp{margin:0}body.tab .cx.col .swp>.cxl-r{position:relative;z-index:1;background:var(--bg2)}
+@media (prefers-reduced-motion:reduce){.cx.lst .cxl{animation:none}}

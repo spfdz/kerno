@@ -1,0 +1,37 @@
+/* last touches: what goes over what, shortcuts in the menus, less motion for who asks for it, links, folding */
+/* notas muy largas: lo que no se ve no se maqueta */
+#blocks.big .blk:not(.editing){content-visibility:auto;contain-intrinsic-size:auto 34px;overflow-clip-margin:130px}
+#mdl{z-index:var(--z-dlg)}#pop{z-index:calc(var(--z-dlg) + 1)}body.onb-open #mdl{z-index:calc(var(--z-top) + 2)}body.onb-open #pop{z-index:calc(var(--z-top) + 3)}
+.tipb{position:fixed;z-index:calc(var(--z-panel) - 2);max-width:280px;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:var(--r3);background:var(--ink-h);color:var(--bg);font:13px/1.4 var(--sans);box-shadow:var(--shadow);animation:tipIn var(--t3) var(--e)}
+.tipb button{flex:none;border:0;border-radius:var(--r1);padding:6px 8px;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font:600 13px var(--sans)}
+.tipb button:hover{background:color-mix(in srgb,var(--bg) 28%,transparent)}
+.tipb::after{content:"";position:absolute;width:10px;height:10px;background:inherit;transform:rotate(45deg)}
+.tipb.top::after{bottom:-5px;left:calc(var(--ax,50%) - 5px)}.tipb.bottom::after{top:-5px;left:calc(var(--ax,50%) - 5px)}.tipb.right::after{left:-5px;top:calc(var(--ay,50%) - 5px)}
+.tipb.out{opacity:0;transform:translateY(4px);transition:opacity var(--t2),transform var(--t2)}
+@keyframes tipIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.li[data-id]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mi kbd.mdk{font:600 11px var(--sans);letter-spacing:.02em;color:var(--ink3);background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r1);padding:1px 5px}.mi.on kbd.mdk{color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+a.url{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--link) 35%,transparent);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color var(--t1)}
+a.url:hover{text-decoration-color:var(--link)}
+a.url.short::after{content:"↗";font-size:.78em;margin-left:2px;opacity:.55;text-decoration:none;display:inline-block}
+#blocks .t-quote .c{hanging-punctuation:first}
+#blocks table{font-variant-numeric:tabular-nums}
+#ed.swap{animation:edSwap var(--t3) var(--e)}
+@keyframes edSwap{from{opacity:0;transform:translateY(8px)}}
+.blk.tgout{transition:height var(--t2) var(--e2),opacity var(--t2),transform var(--t2);opacity:0;transform:translateY(-4px);margin:0!important;padding-top:0!important;padding-bottom:0!important}
+.blk.tgin{animation:tgIn var(--t3) var(--e) both;animation-delay:var(--d,0ms)}
+@keyframes tgIn{from{opacity:0;transform:translateY(-6px)}}
+.tg svg{transition:transform var(--t2) var(--e)}
+.tg.just svg{animation:chevOpen var(--t2) var(--e)}
+@keyframes chevOpen{from{transform:rotate(0deg)}}
+#topfade{position:sticky;top:0;height:84px;margin-bottom:-84px;z-index:6;pointer-events:none;background:linear-gradient(var(--bg) 58%,color-mix(in srgb,var(--bg) 60%,transparent) 78%,transparent);opacity:0;transition:opacity var(--t2)}
+body.scrolled #topfade{opacity:1}
+#dropLine{position:fixed;height:2px;border-radius:2px;background:var(--acc);z-index:calc(var(--z-top) + 3);pointer-events:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent)}#dropLine[hidden]{display:none}#dropLine::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--acc)}.li.settle{animation:liSettle .45s var(--e)}@keyframes liSettle{0%{background:var(--flash)}100%{background:transparent}}
+
+
+
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+
+/* mientras se abre: el logo, y nada a medio pintar. Si abre al momento, ni se ve */
+#splash{position:fixed;inset:0;z-index:calc(var(--z-top) + 4);display:grid;place-items:center;background:var(--bg);color:var(--ink-h)}#splash svg{animation:ovIn var(--t2) .15s both}

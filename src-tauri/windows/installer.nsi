@@ -267,20 +267,35 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 Var KernoRAM
 Var KernoModel
-Var KernoRec
+Var KernoVoice
+Var KernoVoiceRec
+Var KernoHasAI
+Var KernoHasVoice
 Var KernoR1
 Var KernoR2
 Var KernoR3
+Var KernoV1
+Var KernoV2
+Var KernoV3
+Var KernoTotal
 
 !define KERNO_MODELS "$LOCALAPPDATA\${BUNDLEID}\models"
-!define KERNO_BIG_FILE "Qwen3-4B-Instruct-2507-Q4_K_M"
+!define KERNO_BIG_FILE "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 !define KERNO_BIG_URL "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
-!define KERNO_BIG_MB 2380
-!define KERNO_SMALL_FILE "Qwen3-1.7B-Q4_K_M"
+!define KERNO_BIG_MB 2497
+!define KERNO_SMALL_FILE "Qwen3-1.7B-Q4_K_M.gguf"
 !define KERNO_SMALL_URL "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf"
-!define KERNO_SMALL_MB 1060
+!define KERNO_SMALL_MB 1107
+!define KERNO_VOICE_FILE "ggml-large-v3-turbo-q5_0.bin"
+!define KERNO_VOICE_URL "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
+!define KERNO_VOICE_MB 574
+!define KERNO_VOICES_FILE "ggml-small-q5_1.bin"
+!define KERNO_VOICES_URL "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin"
+!define KERNO_VOICES_MB 190
+!define KERNO_CARDS "SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 
-Function KernoReadRAM
+; Looks at the computer to know which models suit it: memory and graphics card.
+Function KernoLookAtPC
   ; MEMORYSTATUSEX: dwLength, dwMemoryLoad, ullTotalPhys, ...
   System::Call "*(i 64, i 0, l 0, l 0, l 0, l 0, l 0, l 0, l 0) p.r1"
   System::Call "kernel32::GlobalMemoryStatusEx(p r1) i.r0"
@@ -291,28 +306,103 @@ Function KernoReadRAM
   Pop $2
   System::Int64Op $2 / 1073741824
   Pop $KernoRAM
+  ; The large voice model is quick on a graphics card with 3 GB or more. The
+  ; ones inside Intel processors are slower than the processor itself.
+  StrCpy $KernoVoiceRec "voz-ligera"
   ${If} $KernoRAM >= 8
-    StrCpy $KernoRec "avanzado"
-  ${Else}
-    StrCpy $KernoRec "ligero"
-  ${EndIf}
-  ${If} $KernoModel == ""
-    StrCpy $KernoModel $KernoRec
+    ${For} $3 0 9
+      StrCpy $4 ""
+      ReadRegStr $4 HKLM "${KERNO_CARDS}\000$3" "DriverDesc"
+      StrCpy $5 $4 5
+      ${If} $4 != ""
+      ${AndIf} $5 != "Intel"
+        StrCpy $6 0
+        System::Call 'advapi32::RegGetValueW(p 0x80000002, w "${KERNO_CARDS}\000$3", w "HardwareInformation.qwMemorySize", i 0xffff, p 0, *l .r6, *i 8) i.r7'
+        ${If} $7 == 0
+          System::Int64Op $6 / 1048576
+          Pop $6
+          ${If} $6 >= 3000
+            StrCpy $KernoVoiceRec "voz"
+          ${EndIf}
+        ${EndIf}
+      ${EndIf}
+    ${Next}
   ${EndIf}
 FunctionEnd
 
+; What will be downloaded with what is ticked now.
+Function KernoSum
+  StrCpy $0 0
+  ${If} $KernoHasVoice != 1
+    ${NSD_GetState} $KernoV1 $1
+    ${If} $1 == ${BST_CHECKED}
+      IntOp $0 $0 + ${KERNO_VOICE_MB}
+    ${EndIf}
+    ${NSD_GetState} $KernoV2 $1
+    ${If} $1 == ${BST_CHECKED}
+      IntOp $0 $0 + ${KERNO_VOICES_MB}
+    ${EndIf}
+  ${EndIf}
+  ${If} $KernoHasAI != 1
+    ${NSD_GetState} $KernoR1 $1
+    ${If} $1 == ${BST_CHECKED}
+      IntOp $0 $0 + ${KERNO_BIG_MB}
+    ${EndIf}
+    ${NSD_GetState} $KernoR2 $1
+    ${If} $1 == ${BST_CHECKED}
+      IntOp $0 $0 + ${KERNO_SMALL_MB}
+    ${EndIf}
+  ${EndIf}
+  ${If} $0 = 0
+    ${NSD_SetText} $KernoTotal "$(kernoAINothing)"
+  ${ElseIf} $0 < 1000
+    ${NSD_SetText} $KernoTotal "$(kernoAITotal) $0 MB. $(kernoAIOnce)"
+  ${Else}
+    ; 3071 MB -> 3,1 GB
+    IntOp $0 $0 + 50
+    IntOp $1 $0 / 1000
+    IntOp $2 $0 % 1000
+    IntOp $2 $2 / 100
+    ${NSD_SetText} $KernoTotal "$(kernoAITotal) $1$(kernoDot)$2 GB. $(kernoAIOnce)"
+  ${EndIf}
+FunctionEnd
+
+Function KernoSumClick
+  Pop $0
+  Call KernoSum
+FunctionEnd
+
+; Optional parts: dictation and local AI. Kerno itself is small and works
+; without them, and both can be added or removed later from Settings.
 Function KernoAIPage
   ${If} $PassiveMode = 1
   ${OrIf} $UpdateMode = 1
     Abort
   ${EndIf}
-  ; A model is already there (reinstall or update): nothing to ask.
-  ${If} ${FileExists} "${KERNO_MODELS}\${KERNO_BIG_FILE}.gguf"
-  ${OrIf} ${FileExists} "${KERNO_MODELS}\${KERNO_SMALL_FILE}.gguf"
+  StrCpy $KernoHasAI 0
+  StrCpy $KernoHasVoice 0
+  ${If} ${FileExists} "${KERNO_MODELS}\${KERNO_BIG_FILE}"
+  ${OrIf} ${FileExists} "${KERNO_MODELS}\${KERNO_SMALL_FILE}"
+  ${OrIf} ${FileExists} "${KERNO_MODELS}\Qwen3-4B-Instruct-2507-IQ4_XS.gguf"
+    StrCpy $KernoHasAI 1
     StrCpy $KernoModel "none"
+  ${EndIf}
+  ${If} ${FileExists} "${KERNO_MODELS}\${KERNO_VOICE_FILE}"
+  ${OrIf} ${FileExists} "${KERNO_MODELS}\${KERNO_VOICES_FILE}"
+    StrCpy $KernoHasVoice 1
+    StrCpy $KernoVoice "none"
+  ${EndIf}
+  ; Everything is already there (reinstall or update): nothing to ask.
+  ${If} $KernoHasAI = 1
+  ${AndIf} $KernoHasVoice = 1
     Abort
   ${EndIf}
-  Call KernoReadRAM
+  ${If} $KernoRAM == ""
+    Call KernoLookAtPC
+  ${EndIf}
+  ${If} $KernoVoice == ""
+    StrCpy $KernoVoice $KernoVoiceRec
+  ${EndIf}
   !insertmacro MUI_HEADER_TEXT "$(kernoAITitle)" "$(kernoAISub)"
   nsDialogs::Create 1018
   Pop $0
@@ -321,99 +411,171 @@ Function KernoAIPage
   ${EndIf}
   CreateFont $3 "Segoe UI" 9 700
 
-  ${NSD_CreateLabel} 0 0 100% 22u "$(kernoAIIntro) $KernoRAM GB."
-  Pop $0
-
-  StrCpy $4 ""
-  ${If} $KernoRec == "avanzado"
-    StrCpy $4 "   ·   $(kernoAIRec)"
-  ${EndIf}
-  ${NSD_CreateRadioButton} 0 28u 100% 12u "$(kernoAIBig)$4"
-  Pop $KernoR1
-  SendMessage $KernoR1 ${WM_SETFONT} $3 1
-  ${NSD_CreateLabel} 12u 41u 95% 10u "$(kernoAIBigSub)"
-  Pop $0
-
-  StrCpy $4 ""
-  ${If} $KernoRec == "ligero"
-    StrCpy $4 "   ·   $(kernoAIRec)"
-  ${EndIf}
-  ${NSD_CreateRadioButton} 0 58u 100% 12u "$(kernoAISmall)$4"
-  Pop $KernoR2
-  SendMessage $KernoR2 ${WM_SETFONT} $3 1
-  ${NSD_CreateLabel} 12u 71u 95% 10u "$(kernoAISmallSub)"
-  Pop $0
-
-  ${NSD_CreateRadioButton} 0 88u 100% 12u "$(kernoAINone)"
-  Pop $KernoR3
-  SendMessage $KernoR3 ${WM_SETFONT} $3 1
-  ${NSD_CreateLabel} 12u 101u 95% 10u "$(kernoAINoneSub)"
-  Pop $0
-
-  ${NSD_CreateLabel} 0 122u 100% 20u "$(kernoAIFoot)"
-  Pop $0
-  SetCtlColors $0 808086 transparent
-
-  ${If} $KernoModel == "avanzado"
-    ${NSD_Check} $KernoR1
-  ${ElseIf} $KernoModel == "none"
-    ${NSD_Check} $KernoR3
+  ; one group of options for each extra: WS_GROUP keeps them apart
+  ${If} $KernoHasVoice = 1
+    ${NSD_CreateLabel} 0 0 100% 10u "$(kernoVoiceHas)"
   ${Else}
-    ${NSD_Check} $KernoR2
+    ${NSD_CreateLabel} 0 0 100% 10u "$(kernoVoice)"
   ${EndIf}
+  Pop $0
+  SendMessage $0 ${WM_SETFONT} $3 1
+  ${NSD_CreateLabel} 0 11u 100% 10u "$(kernoVoiceSub)"
+  Pop $0
+  ${If} $KernoHasVoice != 1
+    StrCpy $4 ""
+    StrCpy $5 "   ·   $(kernoAIRec)"
+    ${If} $KernoVoiceRec == "voz"
+      StrCpy $4 $5
+      StrCpy $5 ""
+    ${EndIf}
+    ${NSD_CreateRadioButton} 8u 22u 95% 11u "$(kernoVoiceBig)$4"
+    Pop $KernoV1
+    ${NSD_AddStyle} $KernoV1 ${WS_GROUP}
+    ${NSD_OnClick} $KernoV1 KernoSumClick
+    ${NSD_CreateRadioButton} 8u 34u 95% 11u "$(kernoVoiceSmall)$5"
+    Pop $KernoV2
+    ${NSD_OnClick} $KernoV2 KernoSumClick
+    ${NSD_CreateRadioButton} 8u 46u 95% 11u "$(kernoAINone)"
+    Pop $KernoV3
+    ${NSD_OnClick} $KernoV3 KernoSumClick
+    ${If} $KernoVoice == "voz"
+      ${NSD_Check} $KernoV1
+    ${ElseIf} $KernoVoice == "voz-ligera"
+      ${NSD_Check} $KernoV2
+    ${Else}
+      ${NSD_Check} $KernoV3
+    ${EndIf}
+  ${EndIf}
+
+  ${If} $KernoHasAI = 1
+    ${NSD_CreateLabel} 0 63u 100% 10u "$(kernoAIHas)"
+  ${Else}
+    ${NSD_CreateLabel} 0 63u 100% 10u "$(kernoAIName)"
+  ${EndIf}
+  Pop $0
+  SendMessage $0 ${WM_SETFONT} $3 1
+  ${NSD_CreateLabel} 0 74u 100% 10u "$(kernoAIHeadSub)"
+  Pop $0
+  ${If} $KernoHasAI != 1
+    StrCpy $4 ""
+    StrCpy $5 "   ·   $(kernoAIRecF)"
+    ${If} $KernoRAM >= 8
+      StrCpy $4 $5
+      StrCpy $5 ""
+    ${EndIf}
+    ${NSD_CreateRadioButton} 8u 85u 95% 11u "$(kernoAIBig)$4"
+    Pop $KernoR1
+    ${NSD_AddStyle} $KernoR1 ${WS_GROUP}
+    ${NSD_OnClick} $KernoR1 KernoSumClick
+    ${NSD_CreateRadioButton} 8u 97u 95% 11u "$(kernoAISmall)$5"
+    Pop $KernoR2
+    ${NSD_OnClick} $KernoR2 KernoSumClick
+    ${NSD_CreateRadioButton} 8u 109u 95% 11u "$(kernoAINone)"
+    Pop $KernoR3
+    ${NSD_OnClick} $KernoR3 KernoSumClick
+    ${If} $KernoModel == "avanzado"
+      ${NSD_Check} $KernoR1
+    ${ElseIf} $KernoModel == "ligero"
+      ${NSD_Check} $KernoR2
+    ${Else}
+      ${NSD_Check} $KernoR3
+    ${EndIf}
+  ${EndIf}
+
+  ${NSD_CreateLabel} 0 127u 100% 12u ""
+  Pop $KernoTotal
+  Call KernoSum
   nsDialogs::Show
 FunctionEnd
 
 Function KernoAIPageLeave
-  ${NSD_GetState} $KernoR1 $0
-  ${NSD_GetState} $KernoR3 $1
-  ${If} $0 == ${BST_CHECKED}
-    StrCpy $KernoModel "avanzado"
-  ${ElseIf} $1 == ${BST_CHECKED}
-    StrCpy $KernoModel "none"
-  ${Else}
-    StrCpy $KernoModel "ligero"
+  ${If} $KernoHasVoice != 1
+    ${NSD_GetState} $KernoV1 $0
+    ${NSD_GetState} $KernoV2 $1
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $KernoVoice "voz"
+    ${ElseIf} $1 == ${BST_CHECKED}
+      StrCpy $KernoVoice "voz-ligera"
+    ${Else}
+      StrCpy $KernoVoice "none"
+    ${EndIf}
+  ${EndIf}
+  ${If} $KernoHasAI != 1
+    ${NSD_GetState} $KernoR1 $0
+    ${NSD_GetState} $KernoR2 $1
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $KernoModel "avanzado"
+    ${ElseIf} $1 == ${BST_CHECKED}
+      StrCpy $KernoModel "ligero"
+    ${Else}
+      StrCpy $KernoModel "none"
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
 ; Runs inside the install section, after the app files are in place.
 Function KernoDownloadModel
-  ${If} $KernoModel == ""
-  ${OrIf} $KernoModel == "none"
-    Return
+  StrCpy $R0 "${KERNO_MODELS}"
+  ${If} $KernoVoice == "voz"
+  ${OrIf} $KernoVoice == "voz-ligera"
+    CreateDirectory "$R0"
+    ; Kerno reads this on first launch and, if needed, finishes the download.
+    FileOpen $0 "$R0\voice-choice.txt" w
+    FileWrite $0 "$KernoVoice"
+    FileClose $0
+    StrCpy $R4 "$(kernoVoice)"
+    ${If} $KernoVoice == "voz"
+      StrCpy $R1 "${KERNO_VOICE_FILE}"
+      StrCpy $R2 "${KERNO_VOICE_URL}"
+      StrCpy $R3 ${KERNO_VOICE_MB}
+    ${Else}
+      StrCpy $R1 "${KERNO_VOICES_FILE}"
+      StrCpy $R2 "${KERNO_VOICES_URL}"
+      StrCpy $R3 ${KERNO_VOICES_MB}
+    ${EndIf}
+    Call KernoFetch
   ${EndIf}
   ${If} $KernoModel == "avanzado"
-    StrCpy $R1 "${KERNO_BIG_FILE}"
-    StrCpy $R2 "${KERNO_BIG_URL}"
-    StrCpy $R3 ${KERNO_BIG_MB}
-  ${Else}
-    StrCpy $R1 "${KERNO_SMALL_FILE}"
-    StrCpy $R2 "${KERNO_SMALL_URL}"
-    StrCpy $R3 ${KERNO_SMALL_MB}
+  ${OrIf} $KernoModel == "ligero"
+    CreateDirectory "$R0"
+    FileOpen $0 "$R0\choice.txt" w
+    FileWrite $0 "$KernoModel"
+    FileClose $0
+    StrCpy $R4 "$(kernoAIName)"
+    ${If} $KernoModel == "avanzado"
+      StrCpy $R1 "${KERNO_BIG_FILE}"
+      StrCpy $R2 "${KERNO_BIG_URL}"
+      StrCpy $R3 ${KERNO_BIG_MB}
+    ${Else}
+      StrCpy $R1 "${KERNO_SMALL_FILE}"
+      StrCpy $R2 "${KERNO_SMALL_URL}"
+      StrCpy $R3 ${KERNO_SMALL_MB}
+    ${EndIf}
+    Call KernoFetch
   ${EndIf}
-  StrCpy $R0 "${KERNO_MODELS}"
-  CreateDirectory "$R0"
-  ; Kerno reads this on first launch: it selects the model and, if needed,
-  ; finishes the download itself.
-  FileOpen $0 "$R0\choice.txt" w
-  FileWrite $0 "$KernoModel"
-  FileClose $0
-  ${If} ${FileExists} "$R0\$R1.gguf"
+FunctionEnd
+
+; Downloads $R2 (about $R3 MB) to $R0\$R1, showing how it goes. $R4 is its name.
+Function KernoFetch
+  ${If} ${FileExists} "$R0\$R1"
     Return
   ${EndIf}
   ${IfNot} ${FileExists} "$SYSDIR\curl.exe"
-    DetailPrint "$(kernoDlLater)"
+    DetailPrint "$R4: $(kernoDlLater)"
     Return
   ${EndIf}
+  ; the same name Kerno uses, so that it can go on from there
+  ${GetBaseName} "$R1" $R5
+  StrCpy $R5 "$R5.part"
 
   Delete "$R0\dl-ok.flag"
   Delete "$R0\dl-fail.flag"
-  ExecShell "open" "$SYSDIR\cmd.exe" '/c ""$SYSDIR\curl.exe" -L --fail --silent --retry 3 --retry-delay 2 --connect-timeout 20 -C - -o "$R0\$R1.part" "$R2" && move /y "$R0\$R1.part" "$R0\$R1.gguf" >nul && type nul > "$R0\dl-ok.flag" || type nul > "$R0\dl-fail.flag""' SW_HIDE
+  ExecShell "open" "$SYSDIR\cmd.exe" '/c ""$SYSDIR\curl.exe" -L --fail --silent --retry 3 --retry-delay 2 --connect-timeout 20 -C - -o "$R0\$R5" "$R2" && move /y "$R0\$R5" "$R0\$R1" >nul && type nul > "$R0\dl-ok.flag" || type nul > "$R0\dl-fail.flag""' SW_HIDE
 
   FindWindow $5 "#32770" "" $HWNDPARENT
   GetDlgItem $6 $5 1004
   SendMessage $6 ${PBM_SETRANGE32} 0 1000
-  DetailPrint "$(kernoDlStart)"
+  DetailPrint "$(kernoDlStart) $R4"
   SetDetailsPrint textonly
   StrCpy $9 0
   ${Do}
@@ -426,11 +588,11 @@ Function KernoDownloadModel
     ${EndIf}
     ; size of the partial file, in MB (64-bit safe)
     StrCpy $8 0
-    System::Call 'kernel32::CreateFileW(w "$R0\$R1.part", i 0x80, i 7, p 0, i 3, i 0, p 0) p.r7'
+    System::Call 'kernel32::CreateFileW(w "$R0\$R5", i 0x80, i 7, p 0, i 3, i 0, p 0) p.r7'
     ${If} $7 P<> -1
       System::Call 'kernel32::GetFileSizeEx(p r7, *l .r8)'
       System::Call 'kernel32::CloseHandle(p r7)'
-      System::Int64Op $8 / 1048576
+      System::Int64Op $8 / 1000000
       Pop $8
     ${EndIf}
     IntOp $4 $8 * 1000
@@ -440,16 +602,16 @@ Function KernoDownloadModel
     ${EndIf}
     SendMessage $6 ${PBM_SETPOS} $4 0
     IntOp $2 $4 / 10
-    DetailPrint "$(kernoDlProgress) $8 MB / $R3 MB  ($2 %)"
+    DetailPrint "$R4:  $8 MB / $R3 MB  ($2 %)"
   ${Loop}
   SetDetailsPrint both
   Delete "$R0\dl-ok.flag"
   ${If} ${FileExists} "$R0\dl-fail.flag"
     Delete "$R0\dl-fail.flag"
-    DetailPrint "$(kernoDlLater)"
+    DetailPrint "$R4: $(kernoDlLater)"
   ${Else}
     SendMessage $6 ${PBM_SETPOS} 1000 0
-    DetailPrint "$(kernoDlDone)"
+    DetailPrint "$R4: $(kernoDlDone)"
   ${EndIf}
 FunctionEnd
 
@@ -531,43 +693,57 @@ LangString choowHowToInstall 0 ""
 LangString kernoWelcomeTitle ${LANG_SPANISH} "Te damos la bienvenida a Kerno"
 LangString kernoWelcomeText ${LANG_SPANISH} "Notas rápidas y privadas que ordenan solas tus tareas, fechas e ideas, y convierten lo que aprendes en tarjetas de repaso.$\r$\n$\r$\nSin cuentas y sin servidores: tus notas se quedan en este ordenador.$\r$\n$\r$\nLa instalación tarda unos segundos. Pulsa Siguiente para continuar."
 LangString kernoFinishTitle ${LANG_SPANISH} "Kerno está listo"
-LangString kernoFinishText ${LANG_SPANISH} "Kerno se ha instalado en tu ordenador.$\r$\n$\r$\nPara usar la IA local, ábrela en Ajustes › IA local. Solo hay que descargarla una vez."
-LangString kernoAITitle ${LANG_SPANISH} "IA local"
-LangString kernoAISub ${LANG_SPANISH} "Elige el modelo que usará Kerno. Funciona sin internet."
-LangString kernoAIIntro ${LANG_SPANISH} "La IA de Kerno funciona dentro de tu ordenador: tus notas nunca salen de él. Hemos marcado el modelo que mejor va con tu equipo. Este ordenador tiene"
-LangString kernoAIRec ${LANG_SPANISH} "Recomendado"
-LangString kernoAIBig ${LANG_SPANISH} "Avanzado · Qwen3 4B · 2,5 GB"
-LangString kernoAIBigSub ${LANG_SPANISH} "Más preciso, sobre todo con textos largos. Para 8 GB de RAM o más."
-LangString kernoAISmall ${LANG_SPANISH} "Ligero · Qwen3 1.7B · 1,1 GB"
-LangString kernoAISmallSub ${LANG_SPANISH} "Rápido y ligero. Para ordenadores con 4 GB de RAM o más."
+LangString kernoFinishText ${LANG_SPANISH} "Kerno se ha instalado en tu ordenador.$\r$\n$\r$\nEscribe / para ver todo lo que puede hacer una nota. El dictado y la IA local están en Ajustes."
+LangString kernoAITitle ${LANG_SPANISH} "Extras opcionales"
+LangString kernoAISub ${LANG_SPANISH} "Kerno ya funciona sin ellos. Puedes añadirlos o quitarlos cuando quieras en Ajustes."
+LangString kernoVoice ${LANG_SPANISH} "Dictado por voz"
+LangString kernoVoiceSub ${LANG_SPANISH} "Habla y Kerno lo escribe, en 99 idiomas. Tu voz no sale de este ordenador."
+LangString kernoVoiceHas ${LANG_SPANISH} "Dictado por voz   ·   Ya instalado"
+LangString kernoAIName ${LANG_SPANISH} "IA local"
+LangString kernoVoiceBig ${LANG_SPANISH} "Preciso   ·   ${KERNO_VOICE_MB} MB"
+LangString kernoVoiceSmall ${LANG_SPANISH} "Ligero   ·   ${KERNO_VOICES_MB} MB"
+LangString kernoAIRecF ${LANG_SPANISH} "Recomendada para tu ordenador"
+LangString kernoAIHas ${LANG_SPANISH} "IA local   ·   Ya instalada"
+LangString kernoAIHeadSub ${LANG_SPANISH} "Escribe, resume y responde sobre tus notas, sin internet."
+LangString kernoAIRec ${LANG_SPANISH} "Recomendado para tu ordenador"
 LangString kernoAINone ${LANG_SPANISH} "Ahora no"
-LangString kernoAINoneSub ${LANG_SPANISH} "Puedes activarla cuando quieras en Ajustes › IA local."
-LangString kernoAIFoot ${LANG_SPANISH} "El modelo se descarga una sola vez durante la instalación. Puede tardar unos minutos según tu conexión."
-LangString kernoDlStart ${LANG_SPANISH} "Descargando la IA local…"
-LangString kernoDlProgress ${LANG_SPANISH} "Descargando la IA local:"
-LangString kernoDlDone ${LANG_SPANISH} "IA local lista."
-LangString kernoDlLater ${LANG_SPANISH} "La IA local terminará de descargarse la primera vez que abras Kerno."
+LangString kernoAISmall ${LANG_SPANISH} "Ligera   ·   1,1 GB"
+LangString kernoAIBig ${LANG_SPANISH} "Precisa   ·   2,5 GB"
+LangString kernoAINothing ${LANG_SPANISH} "No se descargará nada más."
+LangString kernoAITotal ${LANG_SPANISH} "Se descargarán"
+LangString kernoAIOnce ${LANG_SPANISH} "Solo ocurre una vez y puede tardar unos minutos."
+LangString kernoDot ${LANG_SPANISH} ","
+LangString kernoDlStart ${LANG_SPANISH} "Descargando:"
+LangString kernoDlDone ${LANG_SPANISH} "listo."
+LangString kernoDlLater ${LANG_SPANISH} "terminará de descargarse la primera vez que abras Kerno."
 !endif
 !ifdef LANG_ENGLISH
 LangString kernoWelcomeTitle ${LANG_ENGLISH} "Welcome to Kerno"
 LangString kernoWelcomeText ${LANG_ENGLISH} "Fast, private notes that organize your tasks, dates and ideas on their own, and turn what you learn into flashcards.$\r$\n$\r$\nNo accounts and no servers: your notes stay on this computer.$\r$\n$\r$\nSetup takes a few seconds. Click Next to continue."
 LangString kernoFinishTitle ${LANG_ENGLISH} "Kerno is ready"
-LangString kernoFinishText ${LANG_ENGLISH} "Kerno has been installed on your computer.$\r$\n$\r$\nTo use the local AI, open Settings › Local AI. You only need to download it once."
-LangString kernoAITitle ${LANG_ENGLISH} "Local AI"
-LangString kernoAISub ${LANG_ENGLISH} "Choose the model Kerno will use. It works offline."
-LangString kernoAIIntro ${LANG_ENGLISH} "Kerno's AI runs inside your computer: your notes never leave it. We have selected the model that suits your computer best. This computer has"
-LangString kernoAIRec ${LANG_ENGLISH} "Recommended"
-LangString kernoAIBig ${LANG_ENGLISH} "Advanced · Qwen3 4B · 2.5 GB"
-LangString kernoAIBigSub ${LANG_ENGLISH} "More accurate, especially with long texts. For 8 GB of RAM or more."
-LangString kernoAISmall ${LANG_ENGLISH} "Light · Qwen3 1.7B · 1.1 GB"
-LangString kernoAISmallSub ${LANG_ENGLISH} "Fast and light. For computers with 4 GB of RAM or more."
+LangString kernoFinishText ${LANG_ENGLISH} "Kerno has been installed on your computer.$\r$\n$\r$\nType / to see everything a note can do. Dictation and the local AI are in Settings."
+LangString kernoAITitle ${LANG_ENGLISH} "Optional extras"
+LangString kernoAISub ${LANG_ENGLISH} "Kerno already works without them. You can add or remove them any time in Settings."
+LangString kernoVoice ${LANG_ENGLISH} "Voice dictation"
+LangString kernoVoiceSub ${LANG_ENGLISH} "Speak and Kerno writes it, in 99 languages. Your voice never leaves this computer."
+LangString kernoVoiceHas ${LANG_ENGLISH} "Voice dictation   ·   Already installed"
+LangString kernoAIName ${LANG_ENGLISH} "Local AI"
+LangString kernoVoiceBig ${LANG_ENGLISH} "Precise   ·   ${KERNO_VOICE_MB} MB"
+LangString kernoVoiceSmall ${LANG_ENGLISH} "Light   ·   ${KERNO_VOICES_MB} MB"
+LangString kernoAIRecF ${LANG_ENGLISH} "Recommended for your computer"
+LangString kernoAIHas ${LANG_ENGLISH} "Local AI   ·   Already installed"
+LangString kernoAIHeadSub ${LANG_ENGLISH} "Writes, summarises and answers questions about your notes, offline."
+LangString kernoAIRec ${LANG_ENGLISH} "Recommended for your computer"
 LangString kernoAINone ${LANG_ENGLISH} "Not now"
-LangString kernoAINoneSub ${LANG_ENGLISH} "You can turn it on any time in Settings › Local AI."
-LangString kernoAIFoot ${LANG_ENGLISH} "The model is downloaded only once, during setup. It may take a few minutes depending on your connection."
-LangString kernoDlStart ${LANG_ENGLISH} "Downloading the local AI…"
-LangString kernoDlProgress ${LANG_ENGLISH} "Downloading the local AI:"
-LangString kernoDlDone ${LANG_ENGLISH} "Local AI ready."
-LangString kernoDlLater ${LANG_ENGLISH} "The local AI will finish downloading the first time you open Kerno."
+LangString kernoAISmall ${LANG_ENGLISH} "Light   ·   1.1 GB"
+LangString kernoAIBig ${LANG_ENGLISH} "Precise   ·   2.5 GB"
+LangString kernoAINothing ${LANG_ENGLISH} "Nothing else will be downloaded."
+LangString kernoAITotal ${LANG_ENGLISH} "This will download"
+LangString kernoAIOnce ${LANG_ENGLISH} "It only happens once and may take a few minutes."
+LangString kernoDot ${LANG_ENGLISH} "."
+LangString kernoDlStart ${LANG_ENGLISH} "Downloading:"
+LangString kernoDlDone ${LANG_ENGLISH} "ready."
+LangString kernoDlLater ${LANG_ENGLISH} "it will finish downloading the first time you open Kerno."
 !endif
 {{#each language_files}}
   !include "{{this}}"
@@ -675,6 +851,9 @@ Section Install
 
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
+
+  ; The engines of an earlier version: a mix of old and new files could fail
+  RMDir /r "$INSTDIR\resources"
 
   ; Copy resources
   {{#each resources_dirs}}

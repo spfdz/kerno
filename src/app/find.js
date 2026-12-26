@@ -1,0 +1,26 @@
+/* ---------- buscar y reemplazar en la nota ---------- */
+const F={m:[],i:0};
+function openFind(rep){let pre='';if(editing){const ta=document.querySelector('.ed');if(ta)pre=ta.value.slice(ta.selectionStart,ta.selectionEnd);commitEdit()}if(pre&&!pre.includes('\n'))$('#fq').value=pre;$('#find').hidden=false;if(rep)$('#frow').hidden=false;$('#fq').focus();$('#fq').select();runFind()}
+function closeFind(){const inF=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#find');$('#find').hidden=true;$('#frow').hidden=true;F.m=[];clearFindMarks();if(inF&&!editing)backToEditor()}
+function findMatches(){const q=nrm($('#fq').value);F.m=[];const n=S.notes[cur];if(!q||!n)return;n.blocks.forEach(b=>{if(/^!\[/.test(b.text))return;const t=nrm(b.text);let p=0;while((p=t.indexOf(q,p))>=0){F.m.push({b:b.id,s:p,e:p+q.length});p+=q.length}})}
+function runFind(keep){findMatches();if(!keep)F.i=0;F.i=Math.max(0,Math.min(F.i,F.m.length-1));$('#fc').textContent=F.m.length?`${F.i+1} de ${F.m.length}`:($('#fq').value?'Sin resultados':'');applyFind(true)}
+function clearFindMarks(){const ms=document.querySelectorAll('#blocks mark.fm');ms.forEach(m=>m.replaceWith(...m.childNodes));if(ms.length)$('#blocks').normalize()}
+function applyFind(scroll){clearFindMarks();if($('#find').hidden)return;const q=nrm($('#fq').value);if(!q)return;
+ document.querySelectorAll('#blocks .blk:not(.editing):not(.hid) .c').forEach(c=>{const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest('math,.cz:not(.open)')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  for(const tn of nodes){const t=nrm(tn.data);let p=t.indexOf(q);if(p<0)continue;const fr=document.createDocumentFragment();let last=0;while(p>=0){fr.append(tn.data.slice(last,p));const m=document.createElement('mark');m.className='fm';m.textContent=tn.data.slice(p,p+q.length);fr.append(m);last=p+q.length;p=t.indexOf(q,last)}fr.append(tn.data.slice(last));tn.replaceWith(fr)}});
+ const cm=F.m[F.i];if(!cm)return;const n=S.notes[cur];const b=n.blocks.find(x=>x.id===cm.b);if(!b)return;const bi=n.blocks.indexOf(b);if(layout(n)[bi]?.hidden){ensureVisible(n,b);renderNote();return}
+ const k=F.m.filter(x=>x.b===cm.b).indexOf(cm);const marks=blockEl(cm.b)?.querySelectorAll('mark.fm');const mk=marks&&marks[Math.min(k,marks.length-1)];if(mk){mk.classList.add('cur');if(scroll)mk.scrollIntoView({block:'center'})}else if(scroll)blockEl(cm.b)?.scrollIntoView({block:'center'})}
+function findStep(d){if(!F.m.length)return;F.i=(F.i+d+F.m.length)%F.m.length;$('#fc').textContent=`${F.i+1} de ${F.m.length}`;applyFind(true)}
+function replaceOne(){const cm=F.m[F.i];if(!cm)return;const n=S.notes[cur];const b=n.blocks.find(x=>x.id===cm.b);b.text=b.text.slice(0,cm.s)+$('#fw').value+b.text.slice(cm.e);touch();renderNote();runFind(true)}
+function replaceAll(){if(!F.m.length)return;const n=S.notes[cur],w=$('#fw').value,k=F.m.length;[...F.m].reverse().forEach(cm=>{const b=n.blocks.find(x=>x.id===cm.b);b.text=b.text.slice(0,cm.s)+w+b.text.slice(cm.e)});touch();renderNote();runFind();toast(k===1?'1 reemplazo':k+' reemplazos',{label:'Deshacer',fn:()=>{undoRedo(false);runFind()}})}
+$('#fq').addEventListener('input',()=>runFind());
+$('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findStep(e.shiftKey?-1:1)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeFind()}});
+$('#fw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(e.metaKey||e.ctrlKey)?replaceAll():replaceOne()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeFind()}});
+$('#find').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;({fp:()=>findStep(-1),fn2:()=>findStep(1),fr:()=>{$('#frow').hidden=!$('#frow').hidden;if(!$('#frow').hidden)$('#fw').focus()},fx:closeFind,f1:replaceOne,fa:replaceAll})[b.id]?.()});
+
+/* ---------- índice de la nota ---------- */
+function renderToc(){const el=$('#toc');const n=S.notes[cur];if(!n||mode!=='write'){el.hidden=true;return}const hs=n.blocks.map((b,i)=>({b,inf:i?blockInfo(b.text):null})).filter(x=>x.inf&&/^h[123]$/.test(x.inf.type));if(hs.length<2){el.hidden=true;el.innerHTML='';return}
+ el.hidden=false;el.innerHTML=`<div class="toch">En esta nota</div>`+hs.map(x=>`<button class="ti" data-b="${x.b.id}" style="--lv:${x.inf.type[1]}" aria-label="${esc(stripMd(x.inf.content).replace(/[\u0001\u0002]/g,''))||'Sin título'}"><span>${esc(stripMd(x.inf.content).replace(/[\u0001\u0002]/g,''))||'Sin título'}</span><i></i></button>`).join('');tocActive()}
+function tocActive(){const el=$('#toc');if(el.hidden)return;let act=null;for(const x of el.querySelectorAll('.ti')){const b=blockEl(x.dataset.b);if(b&&b.getBoundingClientRect().top<innerHeight*.4)act=x}if(!act)act=el.querySelector('.ti');el.querySelectorAll('.ti').forEach(x=>x.classList.toggle('on',x===act))}
+$('#toc').addEventListener('click',e=>{const x=e.target.closest('.ti');if(!x)return;const el=blockEl(x.dataset.b);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
+$('#main').addEventListener('scroll',tocActive,{passive:true});

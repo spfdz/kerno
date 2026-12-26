@@ -21,7 +21,7 @@ const kv = (page, fn, arg) =>
 
 test.beforeEach(async ({ page }) => {
   page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('pageerror', (e) => page.errors.push(e.stack || e.message));
   await page.goto(APP);
   await page.click('[data-ob=skip]');
   await expect(page.locator('textarea.ed')).toBeFocused();
@@ -52,6 +52,7 @@ test('opens data written by 0.5.0', async ({ page, context }) => {
   // The old format kept versions inside the notes and all images in one entry.
   // The app is stopped first so that it cannot write over what we plant.
   const blank = await context.newPage();
+  await page.waitForTimeout(600); // until the welcome is remembered
   await page.close();
   await blank.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: '<title>x</title>' }));
   await blank.goto(APP);
@@ -62,7 +63,7 @@ test('opens data written by 0.5.0', async ({ page, context }) => {
     st.put({i1:{name:'p.gif',type:'image/gif',d:'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='}},'assets')`);
   await blank.unroute('**/*');
   await blank.goto(APP);
-  await blank.waitForTimeout(900);
+  await expect(blank.locator('textarea.ed')).toBeFocused();
   await blank.keyboard.press('Control+k');
   await blank.keyboard.type('Nota antigua');
   await expect(blank.locator('#pal')).toContainText('Nota antigua');
@@ -127,6 +128,68 @@ test('with a password: nothing readable stays, and it opens again', async ({ pag
   await page.keyboard.press('Control+k');
   await page.keyboard.type('Clave secreta');
   await expect(page.locator('#pal')).toContainText('Clave secreta');
+});
+
+test('a note emptied by mistake goes to the trash with what it said', async ({ page }) => {
+  await page.keyboard.type('Lista de la compra');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Pan, leche, huevos y algo para la cena del viernes');
+  await page.keyboard.press('Alt+n');
+  await page.keyboard.type('Otra');
+  const open = async (t) => { await page.keyboard.press('Control+k'); await page.keyboard.type(t); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(300); };
+  await open('Lista de la compra');
+  for (const k of ['Control+a', 'Control+a', 'Delete', 'Backspace', 'Control+a', 'Backspace']) { await page.keyboard.press(k); await page.waitForTimeout(80); }
+  await open('Otra');
+  await page.waitForTimeout(700);
+  const d = await kv(page, "return get('data')");
+  expect(Object.values(d.notes).map((n) => n.blocks[0].text).sort()).toEqual(['Otra', 'Quick guide']);
+  expect(d.trash.map((x) => x.note.blocks.map((b) => b.text).join('|'))).toEqual(['Lista de la compra|Pan, leche, huevos y algo para la cena del viernes']);
+  await page.click('#toast button');
+  await expect(page.locator('#blocks')).toContainText('Pan, leche, huevos');
+  // a blank note, or one with a word that is rubbed out, leaves nothing behind
+  await page.keyboard.press('Alt+n');
+  await page.keyboard.type('Hola');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace');
+  await open('Otra');
+  await page.waitForTimeout(700);
+  expect((await kv(page, "return get('data')")).trash.length).toBe(0);
+});
+
+test('two tabs never write over each other', async ({ page, context }) => {
+  const notes = async () => JSON.stringify((await kv(page, "return get('data')")).notes);
+  await page.keyboard.type('Desde la primera');
+  // the second one opens at once, without waiting for the first to save by itself
+  const other = await context.newPage();
+  other.on('pageerror', (e) => page.errors.push(e.stack));
+  await other.goto(APP);
+  await expect(other.locator('textarea.ed')).toBeFocused();
+  await other.keyboard.press('Control+k');
+  await other.keyboard.type('Desde la primera');
+  await expect(other.locator('#pal')).toContainText('Desde la primera');
+  await other.keyboard.press('Escape');
+  await other.keyboard.press('Alt+n');
+  await other.keyboard.type('Desde la segunda');
+  await other.waitForTimeout(700);
+  // the first one has stepped aside, and comes back with everything
+  await expect(page.locator('#lock')).toBeVisible();
+  await page.click('#lock .btn.pri');
+  await expect(page.locator('textarea.ed')).toBeFocused();
+  await expect(other.locator('#lock')).toBeVisible();
+  await page.keyboard.type('Otra vez la primera');
+  await page.waitForTimeout(700);
+  for (const t of ['Desde la primera', 'Desde la segunda', 'Otra vez la primera']) expect(await notes()).toContain(t);
+});
+
+test('a blank note is still there if you do not leave after all', async ({ page }) => {
+  const type = async (text) => {
+    await page.click('#blocks .blk .c, #blocks textarea.ed');
+    await page.keyboard.type(text);
+    await page.waitForTimeout(800);
+    expect(JSON.stringify((await kv(page, "return get('data')")).notes)).toContain(text);
+  };
+  // the browser keeps the page and gives it back when you go back
+  await page.evaluate(() => ['pagehide', 'pageshow'].forEach((k) => dispatchEvent(new PageTransitionEvent(k, { persisted: true }))));
+  await type('Otra vez aqui');
 });
 
 test('says so when it cannot save, and recovers by itself', async ({ page }) => {

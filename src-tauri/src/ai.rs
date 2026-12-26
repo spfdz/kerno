@@ -93,21 +93,47 @@ pub fn parse_devices(out: &str) -> Option<Gpu> {
 
 const IDLE: Duration = Duration::from_secs(900);
 
-/// The voice model (Whisper base, all languages, 60 MB). Downloaded only
-/// the first time someone transcribes a voice note.
-pub const VOICE: Model = Model {
-    id: "voz",
-    name: "Whisper base",
-    file: "ggml-base-q5_1.bin",
-    url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin",
-    bytes: 59_700_000,
-    min_ram_gb: 2,
-    ctx: 0,
-    alt: &[],
-};
+/// The voice models, best first. Both write any of Whisper's 99 languages.
+/// `ctx` is the least of the engine's window (1500) they need to work well
+/// on the processor: with less, the large one starts to repeat itself.
+pub const VOICES: [Model; 2] = [
+    Model {
+        id: "voz",
+        name: "Whisper large-v3 turbo",
+        file: "ggml-large-v3-turbo-q5_0.bin",
+        url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
+        bytes: 574_041_195,
+        min_ram_gb: 8,
+        ctx: 768,
+        alt: &[],
+    },
+    Model {
+        id: "voz-ligera",
+        name: "Whisper small",
+        file: "ggml-small-q5_1.bin",
+        url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+        bytes: 190_085_487,
+        min_ram_gb: 4,
+        ctx: 400,
+        alt: &[],
+    },
+];
+
+/// The voice model of versions up to 0.5.5, which nothing uses any more.
+const OLD_VOICE: &str = "ggml-base-q5_1.bin";
 
 pub fn model(id: &str) -> Option<&'static Model> {
-    MODELS.iter().chain(std::iter::once(&VOICE)).find(|m| m.id == id)
+    MODELS.iter().chain(VOICES.iter()).find(|m| m.id == id)
+}
+
+/// The large voice model needs a graphics card, or a very strong processor,
+/// to write while someone is still speaking.
+pub fn recommended_voice(ram: u64, vram_mb: u64, logical: usize) -> &'static str {
+    if ram >= 8 && vram_mb >= 3000 || ram >= 16 && logical >= 20 {
+        "voz"
+    } else {
+        "voz-ligera"
+    }
 }
 
 struct Server {
@@ -122,7 +148,6 @@ struct Server {
 pub struct Ai {
     pub models_dir: PathBuf,
     pub server_bin: PathBuf,
-    pub whisper_bin: PathBuf,
     server: Mutex<Option<Server>>,
     last_used: Mutex<Instant>,
     downloading: Mutex<Option<String>>,
@@ -161,7 +186,11 @@ pub fn ram_gb() -> u64 {
     ((s.total_memory() as f64) / 1_073_741_824.0).round() as u64
 }
 
-fn cores() -> usize {
+pub fn logical_cores() -> usize {
+    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4)
+}
+
+pub fn cores() -> usize {
     sysinfo::System::new()
         .physical_core_count()
         .unwrap_or_else(|| std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4))
@@ -178,12 +207,11 @@ pub fn recommended(ram: u64, _vram_mb: u64) -> &'static str {
 }
 
 impl Ai {
-    pub fn new(models_dir: PathBuf, server_bin: PathBuf, whisper_bin: PathBuf) -> Arc<Self> {
+    pub fn new(models_dir: PathBuf, server_bin: PathBuf) -> Arc<Self> {
         let _ = std::fs::create_dir_all(&models_dir);
         let ai = Arc::new(Ai {
             models_dir,
             server_bin,
-            whisper_bin,
             server: Mutex::new(None),
             last_used: Mutex::new(Instant::now()),
             downloading: Mutex::new(None),
@@ -194,6 +222,7 @@ impl Ai {
             gpu: std::sync::OnceLock::new(),
         });
         ai.reap_orphan();
+        let _ = std::fs::remove_file(ai.models_dir.join(OLD_VOICE));
         {
             let w = Arc::downgrade(&ai);
             std::thread::spawn(move || {
@@ -297,77 +326,14 @@ impl Ai {
             .clone()
     }
 
-    pub fn voice_status(&self) -> Value {
-        json!({
-            "engine": self.whisper_bin.exists(),
-            "model": self.installed(&VOICE),
-            "bytes": VOICE.bytes,
-            "downloading": self.downloading.lock().unwrap().as_deref() == Some(VOICE.id),
-        })
+    /// The same, without waiting for the check that runs at start.
+    pub fn gpu_known(&self) -> Option<Gpu> {
+        self.gpu.get().cloned().flatten()
     }
 
-    /// Turns a 16 kHz mono WAV recording into text with Whisper, on this
-    /// computer. `lang` is a two-letter code or "auto".
-    pub async fn transcribe(&self, wav: Vec<u8>, lang: String) -> Result<String, String> {
-        if !self.whisper_bin.exists() {
-            return Err("Falta el motor de voz en esta instalación".into());
-        }
-        if !self.installed(&VOICE) {
-            return Err("voice-model".into());
-        }
-        let dir = self.models_dir.clone();
-        let bin = self.whisper_bin.clone();
-        let model = self.path_of(&VOICE);
-        let threads = cores().to_string();
-        let lang = if lang.len() == 2 && lang.chars().all(|c| c.is_ascii_lowercase()) { lang } else { "auto".into() };
-        tokio::task::spawn_blocking(move || {
-            let wav_path = dir.join("voice-tmp.wav");
-            let out_base = dir.join("voice-tmp");
-            let txt = dir.join("voice-tmp.txt");
-            let _ = std::fs::remove_file(&txt);
-            std::fs::write(&wav_path, &wav).map_err(|e| e.to_string())?;
-            let secs = (wav.len() as u64 / 32_000).max(1);
-            let mut cmd = Command::new(&bin);
-            cmd.arg("-m").arg(&model).arg("-f").arg(&wav_path)
-                .args(["-l", &lang, "-t", &threads, "-nt", "-np", "-otxt", "-of"])
-                .arg(&out_base)
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null());
-            if let Some(d) = bin.parent() {
-                cmd.current_dir(d);
-            }
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                cmd.creation_flags(0x0800_0000);
-            }
-            let mut child = cmd.spawn().map_err(|e| format!("No se pudo iniciar el motor de voz: {e}"))?;
-            // generous limit: about four times the length of the recording
-            let limit = Duration::from_secs(60 + secs * 4);
-            let t0 = Instant::now();
-            let status = loop {
-                match child.try_wait() {
-                    Ok(Some(st)) => break st,
-                    Ok(None) if t0.elapsed() < limit => std::thread::sleep(Duration::from_millis(100)),
-                    _ => {
-                        let _ = child.kill();
-                        let _ = child.wait();
-                        let _ = std::fs::remove_file(&wav_path);
-                        return Err("La transcripción tardó demasiado".to_string());
-                    }
-                }
-            };
-            let _ = std::fs::remove_file(&wav_path);
-            let text = std::fs::read_to_string(&txt).unwrap_or_default();
-            let _ = std::fs::remove_file(&txt);
-            if !status.success() && text.trim().is_empty() {
-                return Err("No se pudo transcribir el audio".to_string());
-            }
-            Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" "))
-        })
-        .await
-        .map_err(|e| e.to_string())?
+    /// What a model takes on disk, or will take once downloaded.
+    pub fn size_of(&self, m: &Model) -> u64 {
+        std::fs::metadata(self.path_of(m)).map(|x| x.len()).unwrap_or(m.bytes)
     }
 
     pub fn stop(&self) {
@@ -383,28 +349,9 @@ impl Ai {
     }
 
     /// If Kerno was closed abruptly, the AI engine it started may still be
-    /// holding memory: stop it, but only if it really is our engine.
+    /// holding memory.
     pub fn reap_orphan(&self) {
-        use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
-        let Ok(s) = std::fs::read_to_string(self.pid_file()) else { return };
-        let _ = std::fs::remove_file(self.pid_file());
-        let Ok(pid) = s.trim().parse::<u32>() else { return };
-        let pid = Pid::from_u32(pid);
-        let mut sys = System::new();
-        sys.refresh_processes_specifics(
-            ProcessesToUpdate::Some(&[pid]),
-            true,
-            ProcessRefreshKind::nothing().with_exe(UpdateKind::Always),
-        );
-        if let Some(p) = sys.process(pid) {
-            let ours = match (p.exe(), self.server_bin.canonicalize().ok()) {
-                (Some(exe), Some(bin)) => exe.canonicalize().map(|e| e == bin).unwrap_or(false),
-                _ => false,
-            };
-            if ours {
-                p.kill();
-            }
-        }
+        reap(&self.pid_file(), std::slice::from_ref(&self.server_bin));
     }
 
     pub fn delete(&self, id: &str) -> Result<(), String> {
@@ -915,6 +862,23 @@ impl Ai {
     }
 }
 
+/// Stops the program this file points to, but only if it really is one of
+/// our engines.
+pub fn reap(pid_file: &Path, bins: &[PathBuf]) {
+    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+    let Ok(s) = std::fs::read_to_string(pid_file) else { return };
+    let _ = std::fs::remove_file(pid_file);
+    let Ok(pid) = s.trim().parse::<u32>() else { return };
+    let pid = Pid::from_u32(pid);
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(ProcessesToUpdate::Some(&[pid]), true, ProcessRefreshKind::nothing().with_exe(UpdateKind::Always));
+    let Some(p) = sys.process(pid) else { return };
+    let Some(exe) = p.exe().and_then(|e| e.canonicalize().ok()) else { return };
+    if bins.iter().any(|b| b.canonicalize().is_ok_and(|b| b == exe)) {
+        p.kill();
+    }
+}
+
 /// Qwen3 may still open an empty thinking block; it is never shown.
 pub fn strip_think(s: &str) -> String {
     let mut s = s.to_string();
@@ -984,7 +948,7 @@ fn disk_error(e: &std::io::Error) -> String {
     }
 }
 
-fn free_port() -> Result<u16, String> {
+pub fn free_port() -> Result<u16, String> {
     let l = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
     Ok(l.local_addr().map_err(|e| e.to_string())?.port())
 }
@@ -999,7 +963,7 @@ mod tests {
     fn lab(name: &str) -> (Arc<Ai>, PathBuf) {
         let d = std::env::temp_dir().join(format!("kerno-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
-        (Ai::new(d.clone(), PathBuf::from("none"), PathBuf::from("none")), d)
+        (Ai::new(d.clone(), PathBuf::from("none")), d)
     }
 
     /// A tiny web server: `f(attempt, request, socket)` answers each GET.

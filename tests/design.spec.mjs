@@ -1,14 +1,16 @@
 // Guards for how Kerno looks: readable text in light and dark, nothing cut in tables,
 // nothing moving when a block goes from reading to writing, and a short scale of values.
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { page, desktop } from '../scripts/source.mjs';
 import { pathToFileURL } from 'node:url';
+import { newWindow, closeWindows, start, note } from './helper.mjs';
 
 const app = pathToFileURL('dist/index.html').href;
+test.afterEach(closeWindows);
 
 async function open(browser, { width = 1180, height = 800, dark = false } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, locale: 'en-US', colorScheme: dark ? 'dark' : 'light' });
-  const page = await context.newPage();
+  const page = await newWindow(browser, { viewport: { width, height }, locale: 'en-US', colorScheme: dark ? 'dark' : 'light' });
   await page.goto(app);
   await page.click('[data-ob=skip]');
   await expect(page.locator('#onb')).toBeHidden();
@@ -104,6 +106,20 @@ test('every accent colour stays readable and reaches the whole app', async ({ br
   }
 });
 
+test('the theme can change again before the first change ends', async ({ browser }) => {
+  const page = await newWindow(browser, { viewport: { width: 1240, height: 800 } });
+  await start(page);
+  await note(page, ['A note', 'With a line']);
+  await page.keyboard.press('Control+Period');
+  await page.waitForTimeout(350);
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains('kd')), was = await dark();
+  await page.click('#themeB');
+  for (let i = 0; i < 9; i++) { await page.waitForTimeout(40); await page.keyboard.press('Space'); await page.keyboard.type('ab'); }
+  await page.waitForTimeout(700);
+  expect(await dark()).toBe(was);
+  expect(page.errors).toEqual([]);
+});
+
 test('nothing moves when a block goes from reading to writing', async ({ browser }) => {
   test.slow();
   const page = await open(browser);
@@ -169,10 +185,17 @@ test('the sidebar can be resized, remembers it and steps aside in narrow windows
 });
 
 test('styles stay on the short scale', () => {
-  const html = readFileSync('src/kerno.html', 'utf8'), css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n') + readFileSync('src/desktop.js', 'utf8').match(/css\.textContent\+?=`[\s\S]*?`;/g).join('\n');
+  // the big figures and the thin labels of the charts have sizes of their own
+  const css = page().match(/<style>([\s\S]*?)<\/style>/)[1].replace(readFileSync('src/charts.css', 'utf8').trimEnd(), '') + desktop().match(/css\.textContent\+?=`[\s\S]*?`;/g).join('\n');
   const all = (re, f = m => m[1]) => [...new Set([...css.matchAll(re)].map(f))].sort();
-  expect(all(/cubic-bezier\(([^)]*)\)/g)).toEqual(['.2,.8,.2,1', '.4,0,.2,1']);
+  expect(all(/cubic-bezier\(([^)]*)\)/g)).toEqual(['.2,.8,.2,1', '.2,0,0,1', /* la del teclado de Android */ '.3,1.4,.5,1', '.4,0,.2,1']);
   expect(all(/font-weight:(\d+)/g).concat(all(/font:(\d{3}) /g)).filter(w => !['400', '500', '600'].includes(w))).toEqual([]);
-  expect(all(/font(?:-size)?:(?:\d{3} )?([\d.]+)px/g).map(Number).filter(n => n < 40 && ![11, 12, 13, 14, 17, 20, 26].includes(n))).toEqual([]);
+  expect(all(/font(?:-size)?:(?:\d{3} )?([\d.]+)px/g).map(Number).filter(n => n < 40 && ![11, 12, 13, 14, 17, 20, 26, /* el móvil */ 16, 22, 28].includes(n))).toEqual([]);
   expect(all(/z-index:(\d+)/g).map(Number).filter(n => n > 6)).toEqual([]);
+});
+
+test('no style makes the browser go through the whole note at every key', () => {
+  const css = readdirSync('src/styles').map((f) => ['src/styles/' + f, readFileSync('src/styles/' + f, 'utf8')]).concat(readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => ['src/' + f, readFileSync('src/' + f, 'utf8')]));
+  const bad = css.flatMap(([f, t]) => (t.match(/(?:body|#blocks|#ed|#main)[^{},\s>]*:has\([^{,]*/g) || []).map((x) => `${f}: ${x}`));
+  expect(bad, 'use the o-… classes of ui.js').toEqual([]);
 });

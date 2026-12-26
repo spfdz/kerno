@@ -14,6 +14,6 @@ You will get a reply as soon as possible. Once the issue is fixed, you will be c
 
 ## Scope
 
-- Encryption, lock screen and encrypted backups.
+- Encryption, lock screen, notes with a password and encrypted backups.
 - Anything that could send note content off the device.
 - Script injection through note content, imported files or pasted text.

@@ -3,9 +3,10 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { newWindow, closeWindows } from './helper.mjs';
 
 const APP = pathToFileURL(resolve('dist/index.html')).href;
-const NAMES = ['Monthly finances', 'Project', 'School year', 'Habits', 'Week', 'Exam prep', 'Lesson plan', 'Yearly goals', 'Reading', 'Trip'];
+const NAMES = ['Weekly to-dos', 'Weekly plan', 'Monthly to-dos', 'Habits', 'Monthly journal', 'Weekly menu', 'Shopping list', 'Chores', 'Family', 'Recipe', 'Birthdays and gifts', 'Party or event', 'Pet', 'Car', 'Monthly finances', 'Subscriptions', 'Yearly goals', 'Trip', 'Reading', 'Workouts', 'Health', 'Compare before buying', 'School year', 'Exam prep', 'Lesson plan', 'Thesis or long paper', 'Learn a language', 'Project', 'Meeting', 'Invoices', 'Time sheet', 'Job search'];
 
 test.use({ timezoneId: 'Europe/Madrid' });
 test.beforeEach(async ({ page }) => {
@@ -17,6 +18,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('textarea.ed')).toBeFocused();
 });
 test.afterEach(async ({ page }) => expect(page.errors).toEqual([]));
+test.afterEach(closeWindows);
 
 const sidebar = async (page, open) => {
   if ((await page.evaluate(() => document.body.classList.contains('sb-open'))) !== open) await page.keyboard.press('Control+.');
@@ -25,7 +27,7 @@ const sidebar = async (page, open) => {
 async function use(page, name) {
   await sidebar(page, true);
   await page.click('#sb [data-nav=tpl]');
-  await page.locator('.tpl', { has: page.locator(`b:text-is("${name}")`) }).first().click();
+  await page.locator('.tpl', { has: page.locator(`.tg-bd > b:text-is("${name}")`) }).first().click();
   await page.click('#tguse');
 }
 const create = async (page) => {
@@ -103,7 +105,7 @@ test('the average is weighted and says what is needed to reach the goal', async 
 });
 
 test('the week carries over what is not done', async ({ page }) => {
-  await use(page, 'Week');
+  await use(page, 'Weekly plan');
   await chips(page, 'pri', ['Send the report']);
   await create(page);
   expect(await title(page)).toMatch(/21/);
@@ -125,22 +127,22 @@ test('a row opens as its own note and the note leads back', async ({ page }) => 
 });
 
 for (const lang of ['en', 'es'])
-  test(`all ten open, look finished and create a note (${lang})`, async ({ page, browser }) => {
-    test.setTimeout(120000);
+  test(`all of them open, look finished and create a note (${lang})`, async ({ page, browser }) => {
+    test.setTimeout(300000);
     let pg = page, names = NAMES;
     if (lang === 'es') {
-      pg = await (await browser.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1200, height: 800 } })).newPage();
+      pg = await newWindow(browser, { locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1200, height: 800 } });
       pg.on('pageerror', (e) => page.errors.push(e.message));
       await pg.goto(APP);
       await pg.click('[data-ob=skip]');
       await expect(pg.locator('textarea.ed')).toBeFocused();
       await sidebar(pg, true);
       await pg.click('#sb [data-nav=tpl]');
-      names = await pg.locator('.tpl b').allInnerTexts();
+      names = await pg.locator('.tg-bd > b').allInnerTexts();
       await pg.keyboard.press('Escape');
       await pg.waitForTimeout(300);
     }
-    expect(names).toHaveLength(10);
+    expect(names).toHaveLength(32);
     for (const name of names) {
       await use(pg, name);
       // the form fits in the window, buttons included
@@ -187,4 +189,100 @@ test('the PDF draws the charts instead of printing their code', async ({ page })
   expect(pdf).toContain('(1,957.50 ');
   expect(pdf).not.toMatch(/\((type|figure|link): /);
   expect(pdf).not.toContain('(?)');
+});
+
+test('the store shows each note in small, by place, and finds them by what they hold', async ({ page }) => {
+  await sidebar(page, true);
+  await page.click('#sb [data-nav=tpl]');
+  await expect(page.locator('.tg-sec')).toHaveText(['Day to day', 'Home and family', 'Personal life', 'Study and teach', 'Work']);
+  expect(await page.locator('.tg-bd > b').allInnerTexts()).toEqual(NAMES);
+  // the pictures are drawn as they come into view, and they are the note itself
+  await expect(page.locator('.tpl').first().locator('.tp-sh')).toContainText('Send the quote');
+  await page.locator('.tpl').last().scrollIntoViewIfNeeded();
+  await expect(page.locator('.tpl').last().locator('.tp-sh')).toContainText('Job search');
+  const cut = await page.evaluate(() => [...document.querySelectorAll('.tg-bd > span:last-child')].filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+  expect(cut).toEqual([]); // no description ends in dots
+  await page.fill('#tgq', 'gift');
+  await expect(page.locator('.tg-bd > b')).toHaveText(['Birthdays and gifts']);
+  await page.fill('#tgq', 'passport');
+  await expect(page.locator('.tg-bd > b')).toHaveText(['Family', 'Trip']);
+});
+
+test('chores: the share counts itself and turns rotate every week', async ({ page }) => {
+  await use(page, 'Chores');
+  await page.click('[data-f=who] [data-rm="0"]');
+  await chips(page, 'who', ['Ana', 'Leo', 'Nora']);
+  await create(page);
+  const who = () => page.locator('#blocks .tbl').first().locator('tbody tr td:nth-child(2)').allInnerTexts();
+  expect(await who()).toEqual(['Ana', 'Leo', 'Nora', 'Ana', 'Leo', 'Nora']);
+  await page.locator('#blocks .tck').first().click();
+  await expect(page.locator('#blocks .tbl').nth(1).locator('tbody tr').first()).toContainText(/Ana\s*2\s*1\s*50%/);
+  await expect(page.locator('.ch-n').first()).toContainText('17%');
+  await page.click('[data-per=new]');
+  await page.waitForTimeout(400);
+  expect(await who()).toEqual(['Leo', 'Nora', 'Ana', 'Leo', 'Nora', 'Ana']);
+  await expect(page.locator('#blocks .tck.on')).toHaveCount(0);
+  await expect(page.locator('#blocks .tbl').first()).toContainText('Dec 28');
+});
+
+test('the menu starts the next week blank, with its days moved', async ({ page }) => {
+  await use(page, 'Weekly menu');
+  await chips(page, 'p', ['Lentil stew']);
+  await create(page);
+  await page.locator('#blocks .tbl').first().locator('tbody td').nth(1).click();
+  await page.keyboard.type('Paella');
+  await page.keyboard.press('Escape');
+  await addRow(page, 'Add a product', ['Rice', '1 kg']);
+  await expect(page.locator('#blocks')).toContainText('Paella');
+  await page.click('[data-per=new]');
+  await page.waitForTimeout(400);
+  const t = page.locator('#blocks .tbl').first();
+  await expect(t.locator('tbody tr')).toHaveCount(7);
+  await expect(t.locator('tbody tr').first()).toContainText('Dec 28');
+  await expect(page.locator('#blocks')).not.toContainText(/Paella|Rice/);
+  await openAll(page);
+  await expect(page.locator('#blocks')).toContainText('Lentil stew');
+});
+
+test('a pasted shopping list is sorted by aisle, and can be used again', async ({ page }) => {
+  await use(page, 'Shopping list');
+  await page.click('#ta_p');
+  await page.evaluate(() => {
+    const d = new DataTransfer();
+    d.setData('text', 'milk\ntomatoes\nchicken\ntomato sauce\nbread\ntoilet paper\nbananas\nsparkling water');
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+  });
+  await create(page);
+  const text = (await page.locator('#blocks').innerText()).replace(/\s+/g, ' ');
+  expect(text).toContain('Fruit and veg Tomatoes Bananas Meat and fish Chicken Fridge Milk Pantry Tomato sauce Bread and breakfast Bread Drinks Sparkling water Cleaning and home Toilet paper');
+  for (const k of [0, 1, 2]) await page.locator('#blocks .cb').nth(k).click();
+  await expect(page.locator('.ch-n')).toContainText('3 of 8');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Untick everything');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ch-n')).toContainText('0 of 8');
+  await page.click('#toast button');
+  await expect(page.locator('.ch-n')).toContainText('3 of 8');
+});
+
+test('birthdays keep people and move the date to next year', async ({ page }) => {
+  await use(page, 'Birthdays and gifts');
+  await chips(page, 'who', ['Mum']);
+  await page.fill('#ta_max', '30');
+  await create(page);
+  await page.locator('#blocks .tbl tbody td').nth(1).click();
+  await page.keyboard.type('03/14/2026');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Theatre tickets');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#blocks .tbl')).toContainText('Theatre tickets');
+  await page.click('[data-per=new]');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#blocks h1').first()).toHaveText('Birthdays and gifts · 2027');
+  const row = page.locator('#blocks .tbl tbody tr').first();
+  await expect(row).toContainText('Mum');
+  await expect(row).toContainText('Mar 14, 2027');
+  await expect(row).toContainText('30 €');
+  await expect(row).not.toContainText('Theatre');
 });

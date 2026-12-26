@@ -15,7 +15,7 @@ Thanks for wanting to help. Kerno aims to stay fast, private and minimal, so eve
 1. **No network.** Kerno must work fully offline. Do not add requests to external servers, CDNs, analytics or fonts loaded from the internet.
 2. **No runtime dependencies.** The app is a single HTML file with no libraries. Development tools (tests, build scripts) are fine.
 3. **Minimal interface.** New features should not add permanent clutter. Prefer the `/` menu, keyboard shortcuts and settings.
-4. **Both languages.** Every visible text must have its English translation in the `I18N` dictionary in `src/kerno.html`.
+4. **Both languages.** Every visible text must be in Spanish and English: with `LX('español', 'English')`, or in the `I18N` dictionary in `src/app/i18n.js`.
 5. **Light and dark mode.** Check every visual change in both.
 
 ## Development
@@ -28,7 +28,14 @@ npm run build   # writes dist/index.html and docs/app/index.html
 npm test        # builds and runs the browser tests
 ```
 
-Edit `src/kerno.html`, then run `npm run build` and open `dist/index.html` in your browser.
+The source is plain HTML, CSS and JavaScript, in one file per topic:
+
+- `src/kerno.html` is the page. Each `/*@ file */` line is replaced by that file, so it also says in which order everything goes.
+- `src/app/` is the app: the editor, tables, search, review, settings…
+- `src/styles/` is how it looks.
+- `src/*.js` are the larger pieces: Home, dates, charts, templates, icons, and what only the desktop app has (`desktop.js`, `dictation.js`, `know.js`).
+
+Everything ends up in one scope, as if it were a single file: there are no imports. Edit what you need, run `npm run build` and open `dist/index.html` in your browser.
 
 Commit the rebuilt `docs/app/index.html` together with your change, so the web demo stays up to date.
 

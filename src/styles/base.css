@@ -1,0 +1,35 @@
+[hidden]{display:none!important}
+:root{color-scheme:light dark;
+/* Color. Un gris de texto por debajo de --ink3 no llega a 4,5:1 sobre las superficies de la app. */
+--bg:light-dark(#fff,#1c1c1e);--bg2:light-dark(#f6f6f8,#232326);--bg3:light-dark(#fff,#2c2c2e);
+--ink:light-dark(#1d1d1f,#ececee);--ink-h:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#5c5c61,#aeaeb2);--ink3:light-dark(#6a6a70,#9a9aa0);
+--line:light-dark(#e2e2e6,#3a3a3c);--line2:light-dark(#ebebee,#343437);--ctl:light-dark(#8e8e93,#7c7c82);
+--hov:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06));--sel:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));
+/* todo lo que lleva color sale de --acc: al cambiar el acento cambia entero */
+--acc:#0071e3;--on-acc:#fff;--link:light-dark(color-mix(in srgb,var(--acc) 90%,#000),color-mix(in srgb,var(--acc) 62%,#fff));--acc-t:light-dark(color-mix(in srgb,var(--acc) 82%,#000),color-mix(in srgb,var(--acc) 54%,#fff));--dng:light-dark(#c4313a,#ff8b8f);--pos:light-dark(#17794a,#4cd08a);
+--mark:light-dark(color-mix(in srgb,var(--acc) 13%,transparent),color-mix(in srgb,var(--acc) 30%,transparent));--flash:light-dark(color-mix(in srgb,var(--acc) 10%,transparent),color-mix(in srgb,var(--acc) 22%,transparent));--pill:light-dark(#e3e3e6,#3a3a3c);--warn:light-dark(#b64400,#ff8a80);
+/* Forma: controles, filas y botones, tarjetas y menús, ventanas, píldora */
+--r1:6px;--r2:8px;--r3:12px;--r4:16px;--rf:999px;
+/* Sombra: pieza que se apoya, menú, ventana */
+--sh1:0 1px 2px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.3));--shadow:0 8px 28px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.45));--shw:0 20px 60px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.6));
+/* Movimiento: tres duraciones y dos curvas, sin rebote */
+--t1:.12s;--t2:.2s;--t3:.32s;--e:cubic-bezier(.2,.8,.2,1);--e2:cubic-bezier(.4,0,.2,1);
+/* Capas, de abajo arriba */
+--z-view:20;--z-bar:30;--z-side:35;--z-float:45;--z-panel:60;--z-set:90;--z-dlg:92;--z-top:95;
+/* Medidas que comparten varias zonas */
+--sbw:272px;--lpw:308px;--col:660px;
+--sans:"Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;--disp:var(--sans);--mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace}
+/* Inter va dentro de Kerno y se ve igual en cualquier Windows; en Safari manda la letra del sistema */
+@supports (font:-apple-system-body){:root{--sans:-apple-system,"Inter Variable",sans-serif}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.k-light{color-scheme:light!important}html.k-dark{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+kbd{font:11px var(--sans);color:var(--ink3);letter-spacing:0}
+::selection{background:light-dark(#b3d7ff,rgba(41,151,255,.38))}
+svg{flex:none}
+:focus-visible{outline:2px solid light-dark(var(--acc),color-mix(in srgb,var(--acc) 72%,#fff));outline-offset:2px}
+body.tch :is(button,a,[tabindex]):focus-visible{outline:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

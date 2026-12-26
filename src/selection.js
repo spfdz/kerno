@@ -113,6 +113,7 @@ function placeTSbar() {
   if (!TS || !s.rangeCount) return;
   const m = $('#main').getBoundingClientRect(), R = [...s.getRangeAt(0).getClientRects()].filter(r => r.width > 1 && r.height > 1), vis = R.filter(r => r.bottom > m.top + 50 && r.top < m.bottom);
   sb.classList.add('multi');
+  clBar();
   if (!vis.length) { sb.hidden = true; return; }
   sb.hidden = false;
   const h = sb.offsetHeight, w = sb.offsetWidth, top = vis[0].top - h - 8;
@@ -205,7 +206,7 @@ function partsHTML(P) {
   let h = '', list = '';
   const end = () => { if (list) h += `</${list}>`; list = ''; };
   P.forEach(b => {
-    const f = blockInfo(b.text), c = inline(f.content ?? b.text).replace(/ (?:class|title|data-\w+)="[^"]*"/g, '').replace(/\n/g, '<br>'), li = { bullet: 'ul', task: 'ul', num: 'ol' }[f.type];
+    const f = blockInfo(b.text), c = clCopy(inline(f.content ?? b.text).replace(/ (?:class|title|data-\w+)="[^"]*"/g, ''), b).replace(/\n/g, '<br>'), li = { bullet: 'ul', task: 'ul', num: 'ol' }[f.type];
     if (li !== list) { end(); if (li) h += `<${(list = li)}>`; }
     if (li) h += `<li>${f.type === 'task' ? (f.checked ? '☑ ' : '☐ ') : ''}${c}</li>`;
     else if (f.type === 'table') h += '<table>' + parseTable(b.text).map((r, k) => `<tr>${r.map(v => `<t${k ? 'd' : 'h'}>${inline(v).replace(/ (?:class|title|data-\w+)="[^"]*"/g, '')}</t${k ? 'd' : 'h'}>`).join('')}</tr>`).join('') + '</table>';
@@ -338,6 +339,7 @@ function tsKey(e) {
   if (k === 'Home' || k === 'End') { if (!e.shiftKey) return false; stepTS(k === 'Home' ? 'backward' : 'forward', mod ? 'documentboundary' : 'lineboundary'); return true; }
   if (k === 'Tab') { const n = S.notes[cur], t = TS; tsIdx().forEach(i => { if (i) n.blocks[i].indent = Math.max(0, Math.min(6, (n.blocks[i].indent || 0) + (e.shiftKey ? -1 : 1))); }); touch(); renderNote(); showTS(t); return true; }
   if (mod && !e.altKey && k.toLowerCase() === 'a') return selectAllTS();
+  if (e.altKey && !mod && e.code === 'KeyC') { clAgain(); return true; }
   if (mod && !e.altKey && TSW(e)) { wrapTS(TSW(e)); return true; }
   if (mod && !e.altKey && k.toLowerCase() === 'v') { delTS(); return 'pass'; } // el pegado cae en el hueco
   if (k === 'Enter' && !mod) { const ta = delTS(); ta?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); return true; }
@@ -369,7 +371,7 @@ function dragTo(x, y) {
 }
 $('#blocks').addEventListener('mousedown', e => {
   DG = null;
-  if (e.button !== 0 || e.target.closest('button,.hd,.ad,.cb,.tci,.chart,input,select,.tbh,.tb-bar')) return;
+  if (e.button !== 0 || e.target.closest('button,.hd,.ad,.cb,.bdw,.tci,.chart,.img .im,.im-f,input,select,.tbh,.tb-bar')) return;
   const blk = e.target.closest('.blk'), ta = e.target.closest('textarea.ed');
   if (!blk) return;
   if (e.shiftKey && !ta && (TS || editing)) {
@@ -447,7 +449,7 @@ addEventListener('mouseup', e => {
 });
 // el clic que sigue a un arrastre no es un clic
 addEventListener('click', e => { if (noClick && Date.now() - noClick < 60) { noClick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
-addEventListener('mousedown', e => { if (TS && e.button === 0 && !e.shiftKey && !e.target.closest('#selbar,#kai')) clearTS(true); }, true);
+addEventListener('mousedown', e => { if (TS && e.button === 0 && !e.shiftKey && !e.target.closest('#selbar,#kai,#tb,#fmt')) clearTS(true); }, true);
 document.addEventListener('selectionchange', () => {
   if (!TS || DG) return;
   const s = getSelection();

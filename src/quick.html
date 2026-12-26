@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Kerno</title>
+<style>/*__INTER__*/
+:root{color-scheme:light dark;--acc:#0071e3;--bg:light-dark(#fff,#252528);--ink:light-dark(#1d1d1f,#f4f4f6);--ink2:light-dark(#6b6b73,#a4a4ad);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12))}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.5 "Inter Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+form{display:flex;flex-direction:column;height:100%;box-shadow:inset 0 0 0 1px var(--line)}
+textarea{flex:1;width:100%;margin:0;padding:22px 24px 8px;border:0;outline:0;background:none;color:inherit;font:20px/1.45 "Inter Variable",system-ui,sans-serif;resize:none;user-select:text;caret-color:var(--acc)}textarea::placeholder{color:var(--ink2);opacity:.75}
+footer{display:flex;align-items:center;gap:14px;padding:10px 12px 12px 24px;color:var(--ink2);font-size:13px}footer span{flex:1}
+button{height:38px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:500 14px "Inter Variable",system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ok textarea,.ok footer{opacity:0;transition:opacity .15s}.ok::after{content:attr(data-ok);position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:16px}
+</style></head>
+<body><form id="f"><textarea id="t" maxlength="20000" autofocus></textarea><footer><span id="h"></span><button id="b" disabled></button></footer></form>
+<script>
+// The small window that a shortcut opens from any program (see src-tauri/src/quick.rs). What is written here becomes a new note.
+const T = window.__TAURI__, inv = (c, a) => T.core.invoke(c, a), $ = (i) => document.getElementById(i), f = $('f'), t = $('t'), b = $('b');
+let busy = false;
+function look(q) {
+  const p = new URLSearchParams(q), en = p.get('l') === 'en', d = p.get('d');
+  document.documentElement.lang = en ? 'en' : 'es';
+  document.documentElement.style.colorScheme = d === '1' ? 'dark' : d === '0' ? 'light' : 'light dark';
+  if (/^#[0-9a-f]{6}$/i.test(p.get('a') || '')) document.documentElement.style.setProperty('--acc', p.get('a'));
+  t.placeholder = en ? 'Write something…' : 'Escribe algo…';
+  t.setAttribute('aria-label', en ? 'New note' : 'Nota nueva');
+  $('h').textContent = en ? 'Enter to save · Shift+Enter for a new line' : 'Intro para guardar · Mayús+Intro para otra línea';
+  b.textContent = en ? 'Save' : 'Guardar';
+  f.dataset.ok = en ? 'Saved in a new note' : 'Guardado en una nota nueva';
+}
+look(location.search.slice(1));
+const sync = () => { b.disabled = !t.value.trim(); };
+t.addEventListener('input', sync);
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = t.value.trim();
+  if (!text || busy) return;
+  busy = true;
+  try {
+    await inv('quick_send', { text });
+    f.classList.add('ok');
+    t.value = '';
+    sync();
+    setTimeout(async () => { await inv('quick_hide'); f.classList.remove('ok'); busy = false; }, 650);
+  } catch (x) { busy = false; } // what was written stays there
+});
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') inv('quick_hide');
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); }
+});
+// clicking somewhere else puts it away; what was written is still there next time
+addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus() && !busy) inv('quick_hide'); }, 120));
+addEventListener('contextmenu', (e) => { if (e.target !== t) e.preventDefault(); });
+T.event.listen('quick-open', () => { t.focus(); t.select(); });
+T.event.listen('quick-look', (e) => look(e.payload));
+</script></body></html>

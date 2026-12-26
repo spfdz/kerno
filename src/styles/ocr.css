@@ -1,0 +1,6 @@
+/* ---------- el texto de las fotos ---------- */
+.oc{min-height:96px}.oc-w{outline:0;display:grid;justify-items:center;padding:6px 0 18px;font:14px var(--sans)}.oc-0{margin:6px 0 10px;color:var(--ink2)}
+.oc-t{max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;border-radius:var(--r3);background:var(--bg2);color:var(--ink-h);font:14px/1.6 var(--sans);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}.oc-t p{margin:0 0 4px}.oc-t p:last-child{margin:0}.oc-t .oc-p{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}.oc-t .oc-p span+span{flex:none}.oc-t:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+body.ph .oc-t{font-size:16px}
+.oc-m{position:absolute;z-index:2;border-radius:4px;background:color-mix(in srgb,var(--acc) 30%,transparent);box-shadow:0 0 0 2px var(--acc);pointer-events:none;animation:ocIn 4.2s var(--e2) both}@keyframes ocIn{0%{opacity:0;transform:scale(1.12)}6%,82%{opacity:1;transform:none}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.oc-m{animation:none}}

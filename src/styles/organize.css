@@ -1,0 +1,14 @@
+/* ---------- Kerno ordena solo ---------- */
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.kc{display:inline-flex;align-items:center;gap:4px;vertical-align:1px;margin-left:8px;padding:1px 8px 1px 6px;border:0;border-radius:var(--rf);font:500 12px/18px var(--sans);color:var(--ink2);background:var(--hov);white-space:nowrap;cursor:pointer;transition:background var(--t1),color var(--t1),opacity var(--t2)}
+.kc svg{flex:none;width:12px;height:12px}
+.kc:hover{background:var(--sel);color:var(--ink-h)}
+.kc-d{color:var(--acc-t);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.kc-d:hover{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc-t)}
+.kc-d.late{color:var(--dng);background:color-mix(in srgb,var(--dng) 10%,transparent)}
+.kc-d.dn{opacity:.55}
+.kc-s{position:absolute;opacity:0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2)}
+.blk:hover .kc-s,.blk.bsel .kc-s,.kc-s:focus-visible{opacity:1}
+@media (hover:none){.kc-s{opacity:.85}}
+.kc-on{color:var(--acc-t);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.kc-i,.kc-i:hover{cursor:default;color:light-dark(#7d5600,#ffd666);background:light-dark(#fff4d1,#40370f)}

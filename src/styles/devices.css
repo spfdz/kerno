@@ -1,0 +1,17 @@
+.btn.sm{white-space:nowrap}
+#sb .row:focus-visible,#sb button:focus-visible,#lp .li:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:var(--r2)}
+.rcl{margin-left:auto;float:right;font:500 12px var(--sans);color:var(--ink3);letter-spacing:0;text-transform:none}
+.rcl.new{color:var(--acc-t)}
+.exb{font:500 12px var(--sans);color:var(--acc-t);background:light-dark(color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc) 20%,transparent));padding:3px 8px;border-radius:var(--rf);margin-right:10px}
+.exrow{display:flex;gap:10px;align-items:center}
+.inp.sm{height:32px;padding:0 10px;font-size:13px;width:auto;color-scheme:light dark}
+.soonb{display:inline-block;vertical-align:middle;margin-left:8px;font:600 11px var(--sans);letter-spacing:.02em;color:var(--acc-t);background:light-dark(color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc) 20%,transparent));padding:3px 8px;border-radius:var(--rf)}
+.pair{display:flex;gap:22px;align-items:center;padding:16px;margin:6px 0 10px;border-radius:var(--r3);background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.qrw{position:relative;flex:none;padding:10px;border-radius:var(--r3);background:var(--bg3);box-shadow:0 0 0 1px var(--line);color:var(--ink-h)}
+.qrw svg{display:block;opacity:.88}
+.qrw>span{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:600 11px var(--sans);background:var(--ink-h);color:var(--bg);padding:2px 8px;border-radius:var(--rf);white-space:nowrap}
+.pair ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:st}
+.pair li{counter-increment:st;display:grid;grid-template-columns:24px 1fr;column-gap:10px}
+.pair li::before{content:counter(st);grid-row:span 2;width:22px;height:22px;border-radius:var(--rf);display:grid;place-items:center;font:600 12px var(--sans);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+.pair li b{font-weight:600;color:var(--ink-h);font-size:14px}.pair li small{color:var(--ink3);font-size:13px}
+.soonp{margin-top:10px;color:var(--ink3)}

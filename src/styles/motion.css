@@ -1,0 +1,32 @@
+#mdl:not([hidden]){animation:ovIn var(--t2) var(--e)}
+#mdl:not([hidden]) .mdl{animation:mdlIn var(--t3) var(--e)}
+#mdl.closing{animation:ovOut var(--t2) var(--e2) forwards}
+#mdl.closing .mdl{animation:mdlOut var(--t2) var(--e2) forwards}
+#pal:not([hidden]){animation:ovIn var(--t2) var(--e)}
+#pal:not([hidden]) .pal{animation:mdlIn var(--t2) var(--e)}
+@keyframes ovIn{from{opacity:0}}
+@keyframes ovOut{to{opacity:0}}
+@keyframes mdlIn{from{opacity:0;transform:translateY(12px) scale(.965)}}
+@keyframes mdlOut{to{opacity:0;transform:translateY(6px) scale(.98)}}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateX(6px)}}
+.helpm .hk,.helpm .help h3{animation:rowIn var(--t3) var(--e) both;animation-delay:calc(var(--i,0)*12ms + 60ms)}
+#lp.anim .li{animation:rowIn var(--t3) var(--e) both;animation-delay:calc(var(--i,0)*28ms + 80ms)}
+#lp.anim .lph,#lp.anim .empty{animation:rowIn var(--t3) var(--e) both;animation-delay:40ms}
+.setb.tabin>*{animation:fadeIn var(--t2) var(--e) both}
+.setb.tabin>*:nth-child(2){animation-delay:30ms}.setb.tabin>*:nth-child(3){animation-delay:60ms}.setb.tabin>*:nth-child(4){animation-delay:90ms}.setb.tabin>*:nth-child(n+5){animation-delay:120ms}
+.setn button,.sg button,.vhi,.chip,.row{transition:background var(--t2),color var(--t2),box-shadow var(--t2)}
+#themeB svg.swap{animation:iconSwap var(--t3) var(--e)}
+@keyframes iconSwap{from{opacity:0;transform:scale(.8)}}
+#trashB:active svg,#setB:active svg,#helpB:active svg{transform:scale(.88)}
+.sbf .ib svg{transition:transform var(--t2) var(--e)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+html.vt *,html.vt *::before,html.vt *::after{transition:none!important;animation-play-state:paused!important}
+html.vt{view-transition-name:kold}html.vt.vn{view-transition-name:knew}
+::view-transition-group(kold),::view-transition-group(knew),::view-transition-old(kold),::view-transition-new(knew){animation:none;mix-blend-mode:normal}
+::view-transition-group(kold){z-index:1}::view-transition-old(kold){opacity:1}
+::view-transition-group(knew){z-index:2;left:calc(var(--vx) - var(--vr));top:calc(var(--vy) - var(--vr));width:calc(2*var(--vr));height:calc(2*var(--vr));transform:scale(0);border-radius:50%;overflow:clip}
+::view-transition-image-pair(knew){position:absolute;inset:0;isolation:auto}
+::view-transition-new(knew){position:absolute;inset:auto;left:calc(var(--vr) - var(--vx));top:calc(var(--vr) - var(--vy));width:100vw;height:100vh;transform-origin:var(--vx) var(--vy)}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color var(--t3) var(--e2),color var(--t3) var(--e2),border-color var(--t3) var(--e2),box-shadow var(--t3) var(--e2)!important}

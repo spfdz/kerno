@@ -145,53 +145,96 @@ jobs:
           if (-not (Test-Engine (Resolve-Path $out).Path @())) {
             if (-not (Test-Engine (Resolve-Path $out).Path @('--fit', 'off', '--load-mode', 'none', '--no-repack', '--no-warmup'))) { throw "The packaged AI engine does not start" }
           }
+          "KERNO_LLAMA_TAG=$chosenTag" >> $env:GITHUB_ENV
           Write-Host "AI engine ready"
 
-      # The voice engine (whisper.cpp, MIT licence) for transcribing voice
-      # notes on the computer. Its 60 MB model is downloaded by Kerno only
-      # when someone transcribes for the first time. Each candidate release
-      # is tested on a real recording; if none works, Kerno ships without it.
-      - name: Get and test the voice engine
+      # The voice engine for dictation: whisper.cpp's server (MIT licence).
+      # It is compiled here against the very libraries of the AI engine, so it
+      # is one 2 MB file that also uses the graphics card. If that ever fails,
+      # whisper.cpp's own Windows release (processor only) takes its place.
+      # Either way, it is tested on a real recording before it is shipped.
+      - name: Build and test the voice engine
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ErrorActionPreference = 'Stop'
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $model = "$env:RUNNER_TEMP\whisper-tiny.bin"
           $wav = "$env:RUNNER_TEMP\jfk.wav"
+          $canTest = $true
           try {
-            Invoke-WebRequest -Uri https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin -OutFile $model -TimeoutSec 300
-            Invoke-WebRequest -Uri https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav -OutFile $wav -TimeoutSec 120
-          } catch { Write-Warning "Could not download the voice test files: $_"; exit 0 }
-          $tags = @(gh release list -R ggml-org/whisper.cpp -L 15 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
-          $chosen = $null
-          foreach ($tag in ($tags | Select-Object -First 6)) {
-            $zipDir = Join-Path $env:RUNNER_TEMP "wz-$tag"
-            New-Item -ItemType Directory -Force $zipDir | Out-Null
-            gh release download $tag -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D $zipDir --clobber 2>$null
-            $zip = Get-ChildItem $zipDir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $zip) { continue }
-            $dir = Join-Path $env:RUNNER_TEMP "w-$tag"
-            Expand-Archive $zip.FullName -DestinationPath $dir -Force
-            $exe = Get-ChildItem $dir -Recurse -Filter whisper-cli.exe | Select-Object -First 1
-            if (-not $exe) { continue }
-            $bin = $exe.DirectoryName
-            foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
-              if (-not (Test-Path "$bin/$dll")) { Copy-Item "$env:WINDIR\System32\$dll" $bin/ -ErrorAction SilentlyContinue }
+            Invoke-WebRequest -Uri https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin -OutFile $model -TimeoutSec 300 -ErrorAction Stop
+            Invoke-WebRequest -Uri https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav -OutFile $wav -TimeoutSec 120 -ErrorAction Stop
+          } catch { Write-Warning "Could not download the voice test files, so the engine is not tested: $_"; $canTest = $false }
+          function Test-Voice([string]$dir) {
+            $log = Join-Path $env:RUNNER_TEMP ("voice-" + [guid]::NewGuid().ToString('N') + ".log")
+            $p = Start-Process -FilePath (Join-Path $dir 'whisper-server.exe') -WorkingDirectory $dir -ArgumentList @('-m', $model, '--host', '127.0.0.1', '--port', '18666', '--request-path', '/k', '-t', '2', '-nt', '-nlp', '-sns', '-l', 'auto', '-ng') -RedirectStandardError $log -RedirectStandardOutput "$($log).out" -PassThru -NoNewWindow
+            $text = ''
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              if ($p.HasExited) { break }
+              try {
+                if ((Invoke-WebRequest -Uri http://127.0.0.1:18666/k/health -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop).StatusCode -ne 200) { continue }
+              } catch { continue }
+              $text = & curl.exe -s -m 120 -F "file=@$wav" -F response_format=verbose_json -F temperature=0 http://127.0.0.1:18666/k/inference | Out-String
+              break
             }
-            $out = Join-Path $env:RUNNER_TEMP "wout-$tag"
-            Write-Host "=== Testing whisper.cpp $tag"
-            $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $bin -ArgumentList @('-m', $model, '-f', $wav, '-l', 'auto', '-t', '2', '-nt', '-np', '-otxt', '-of', $out) -PassThru -NoNewWindow -Wait
-            $txt = if (Test-Path "$out.txt") { Get-Content "$out.txt" -Raw } else { '' }
-            Write-Host "Exit code: $($p.ExitCode) Text: $txt"
-            if ($txt -match 'country') { $chosen = $bin; Write-Host "OK: $tag"; break }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Start-Sleep -Seconds 1 }
+            $ok = $text -match 'country'
+            if (-not $ok) { Write-Host "Answer: $text"; Get-Content $log -Tail 15 -ErrorAction SilentlyContinue | Out-Host }
+            return [bool]$ok
           }
-          if (-not $chosen) { Write-Warning "No whisper.cpp release works; shipping without voice transcription"; exit 0 }
-          $dest = 'src-tauri/resources/whisper'
-          New-Item -ItemType Directory -Force $dest | Out-Null
-          Copy-Item "$chosen/whisper-cli.exe" $dest/
-          Get-ChildItem $chosen -Filter *.dll | Where-Object { $_.Name -ne 'SDL2.dll' } | ForEach-Object { Copy-Item $_.FullName $dest/ }
-          Get-ChildItem $dest | Format-Table Name, Length
+          $engine = (Resolve-Path 'src-tauri/resources/llama').Path
+          $gpp = @((Get-Command g++ -ErrorAction SilentlyContinue).Source, 'C:\mingw64\bin\g++.exe', 'C:\msys64\ucrt64\bin\g++.exe', 'C:\msys64\mingw64\bin\g++.exe', 'C:\Strawberry\c\bin\g++.exe') | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          Write-Host "Compiler: $gpp"
+          $done = $false
+          if ($gpp -and $env:KERNO_LLAMA_TAG) {
+            $env:PATH = (Split-Path $gpp) + ';' + $env:PATH
+            $ll = "$env:RUNNER_TEMP\ll"
+            git clone -q --depth 1 --filter=blob:none --sparse -b $env:KERNO_LLAMA_TAG https://github.com/ggml-org/llama.cpp $ll
+            git -C $ll sparse-checkout set ggml/include
+            $versions = @(git ls-remote --tags https://github.com/ggml-org/whisper.cpp | ForEach-Object { if ($_ -match 'refs/tags/v(\d+\.\d+\.\d+)$') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 4)
+            foreach ($v in $versions) {
+              Write-Host "=== Compiling whisper.cpp v$v with the libraries of llama.cpp $env:KERNO_LLAMA_TAG"
+              $w = "$env:RUNNER_TEMP\w-$v"
+              git clone -q --depth 1 -b "v$v" https://github.com/ggml-org/whisper.cpp $w
+              if (-not (Test-Path "$w\examples\server\server.cpp")) { continue }
+              $src = @("$w\src\whisper.cpp", "$w\examples\server\server.cpp", "$w\examples\common.cpp", "$w\examples\common-ggml.cpp", "$w\examples\common-whisper.cpp") + @(Get-ChildItem "$w\src\aneforge" -Filter *.cpp -ErrorAction SilentlyContinue | ForEach-Object FullName)
+              Set-Content -Path "$w\kerno-version.h" -Value ('#define WHISPER_VERSION "' + $v + '"')
+              & $gpp -O2 -s -std=c++17 -D_WIN32_WINNT=0x0A00 -DGGML_BACKEND_DL -DGGML_SHARED -DGGML_BACKEND_SHARED -include "$w\kerno-version.h" "-I$w\include" "-I$ll\ggml\include" "-I$w\src" "-I$w\examples" "-I$w\examples\server" @src "$engine\ggml.dll" "$engine\ggml-base.dll" -static -lws2_32 -o "$engine\whisper-server.exe"
+              if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$engine\whisper-server.exe")) { Write-Host "It does not compile"; continue }
+              if ((-not $canTest) -or (Test-Voice $engine)) { $done = $true; Copy-Item "$w\LICENSE" "$engine\LICENSE-whisper.cpp.txt"; Write-Host "Voice engine ready: v$v"; break }
+              Remove-Item "$engine\whisper-server.exe" -ErrorAction SilentlyContinue
+            }
+          }
+          if (-not $done) {
+            Write-Warning "Using whisper.cpp's own Windows release: dictation will not use the graphics card"
+            foreach ($tag in @(gh release list -R ggml-org/whisper.cpp -L 15 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' | Select-Object -First 8)) {
+              $zipDir = Join-Path $env:RUNNER_TEMP "wz-$tag"
+              New-Item -ItemType Directory -Force $zipDir | Out-Null
+              gh release download $tag -R ggml-org/whisper.cpp -p 'whisper-bin-x64.zip' -D $zipDir --clobber 2>$null
+              $zip = Get-ChildItem $zipDir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+              if (-not $zip) { continue }
+              Expand-Archive $zip.FullName -DestinationPath "$zipDir\x" -Force
+              $exe = Get-ChildItem "$zipDir\x" -Recurse -Filter whisper-server.exe | Select-Object -First 1
+              if (-not $exe) { continue }
+              foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+                if (-not (Test-Path "$($exe.DirectoryName)/$dll")) { Copy-Item "$env:WINDIR\System32\$dll" $exe.DirectoryName -ErrorAction SilentlyContinue }
+              }
+              Write-Host "=== Testing whisper.cpp $tag"
+              if ((-not $canTest) -or (Test-Voice $exe.DirectoryName)) {
+                $dest = 'src-tauri/resources/whisper'
+                New-Item -ItemType Directory -Force $dest | Out-Null
+                Copy-Item $exe.FullName $dest/
+                Get-ChildItem $exe.DirectoryName -Filter *.dll | Where-Object { $_.Name -notin 'SDL2.dll', 'parakeet.dll' } | ForEach-Object { Copy-Item $_.FullName $dest/ }
+                $done = $true; Write-Host "OK: $tag"; break
+              }
+            }
+          }
+          if (-not $done) { throw "No voice engine works on Windows" }
+          Get-ChildItem src-tauri/resources -Recurse -File | Measure-Object Length -Sum | ForEach-Object { Write-Host ("Engines: {0:N0} MB" -f ($_.Sum / 1MB)) }
+          exit 0
 
       - name: Read version
         id: ver

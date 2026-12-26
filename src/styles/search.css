@@ -1,0 +1,30 @@
+/* ---------- buscar ---------- */
+/* los filtros: uno por botón, con lo elegido escrito en él */
+.pf{gap:6px;padding:10px 12px}
+.pf button{display:inline-flex;align-items:center;gap:4px;flex:none;height:28px;padding:0 7px 0 11px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}.pf button:hover{background:var(--hov)}
+.pf button>span{overflow:hidden;max-width:180px;text-overflow:ellipsis}.pf button>svg{flex:none;color:var(--ink2)}.pf :is([data-f=pin],[data-f=cmds]){padding:0 11px}
+.pf button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:none;color:var(--acc-t)}.pf button.on>svg{color:inherit}.pf .px{justify-content:center;width:28px;padding:0}
+body.ph .pf button{gap:5px;height:38px;padding:0 9px 0 14px;background:none;font-weight:500}body.ph .pf :is([data-f=pin],[data-f=cmds]){padding:0 14px}body.ph .pf .px{width:38px;padding:0}body.ph .pf button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc-t)}
+/* los resultados: la nota y, debajo, sus líneas, con una raya que las une */
+.pg{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--ink2);padding:14px 10px 5px}.pg:first-child{padding-top:8px}.pg small{font:12px var(--sans);font-variant-numeric:tabular-nums}.pg button{margin-left:auto;padding:4px 6px;border:0;border-radius:var(--r1);background:none;color:var(--acc-t);font:500 12px var(--sans);cursor:pointer}.pg button:hover{background:var(--hov)}
+body.ph #pal .pg{font:500 14px var(--sans);padding:16px 10px 6px}body.ph .pg small,body.ph .pg button{font-size:14px}body.ph .pg button{margin:-9px 0 -9px auto;padding:9px 6px}
+.p-note{margin:6px 10px 2px;padding:9px 12px;border-radius:var(--r2);background:var(--bg2);font:13px/1.45 var(--sans);color:var(--ink2)}body.ph .p-note{font-size:14px;margin:8px 10px 0}
+.pi .t1{line-height:1.4}.pi .t2{margin-top:1px;line-height:1.4}.pi .t2.fx{display:flex;align-items:center;gap:6px}.pi .t2>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pi .pfo{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}.pi .pfo>span:last-child{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap}.pi .pfo:has(+.psu){flex:none;max-width:60%}.pi .psu{flex:1;min-width:0}.pi .pfo+.psu::before{content:"·";margin-right:6px}
+.pi .t3{display:inline-flex;align-items:center;gap:4px;color:var(--ink2);font-size:12px}.pi>.bkm{margin-top:1px}
+.pi.pn:not(:first-child){margin-top:4px}
+.pi.pl{position:relative;gap:8px;padding:5px 10px 5px 42px;align-items:flex-start}.pi.pl::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1.5px;border-radius:1px;background:var(--line)}
+.pi .lt{flex:1;min-width:0;overflow:hidden;font:13px/1.5 var(--sans);color:var(--ink2);text-overflow:ellipsis;white-space:nowrap}.pi .lt.lh{font-weight:500;color:var(--ink)}.pi .lt i{font-style:normal;color:var(--ink2)}.pi.on .lt{color:var(--ink)}
+.li-i{display:grid;flex:none;margin-top:2px}.li-i svg{color:var(--ink2)}.pi.pm .lt{color:var(--acc-t);font-weight:500}.pi.pm:not(.pl){justify-content:center;margin-top:8px}.pi.pm:not(.pl) .lt{flex:none}
+.pi mark{padding:0 1px;margin:0 -1px;border-radius:3px;background:color-mix(in srgb,var(--acc) 24%,transparent);color:var(--ink-h)}
+.pimg{display:flex;flex:none;gap:4px}.pimg img{width:44px;height:44px;border-radius:7px;object-fit:cover;background:var(--bg2)}.pl:has(.pimg){align-items:center}
+.p-0{padding:34px 24px 26px;text-align:center}.p-0 b{display:block;font:600 16px/1.35 var(--sans);color:var(--ink-h);overflow-wrap:anywhere}.p-0 p{margin:5px 0 0;font:14px/1.45 var(--sans);color:var(--ink2)}.p-0 .btn{margin-top:14px}
+.pvt{margin:0;color:var(--ink2)}
+/* en el móvil caben dos renglones por línea y la fecha va arriba */
+body.ph .pi .t3{display:inline-flex;margin-top:4px;font-size:13px}body.ph .pi.pn{margin-top:6px}body.ph .pi.pl{min-height:44px;padding:7px 10px 7px 42px;align-items:center}body.ph .pi .lt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}body.ph .pi.on .lt{color:var(--ink2)}body.ph .pi.pm .lt{color:var(--acc-t)}
+body.ph.tab .pi.on{background:var(--sel)}
+/* dentro de la nota: las marcas y las flechas */
+::highlight(seek),::highlight(seekpv){background-color:color-mix(in srgb,var(--acc) 24%,transparent)}::highlight(seeknow){background-color:var(--acc);color:var(--on-acc)}
+#seek{position:fixed;left:calc(50% + var(--ml,0px)/2);bottom:28px;z-index:5;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 16px;border-radius:var(--rf);background:var(--bg3);box-shadow:var(--shw),0 0 0 1px var(--line);color:var(--ink);translate:-50% 0}@media (min-width:701px){body.sb-open:not(.ph) #seek{left:calc(50% + var(--sbw)/2)}}@media (min-width:1000px){body.sb-open.lp-open:not(.ph) #seek{left:calc(50% + (var(--sbw) + var(--lpw))/2)}}#seek[hidden]{display:none}
+#seek span{margin-right:8px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}#seek button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink2);cursor:pointer}#seek button:hover{background:var(--hov);color:var(--ink-h)}
+body.ph #seek{bottom:calc(20px + var(--sab,0px))}body.ph #seek button{width:44px;height:44px}body.ph.seeking #blocks{padding-bottom:96px}
+:is(body.lp-open.ph:not(.tab),body[data-ph=home],body[data-ph=notes],body[data-ph=search],body[data-ph=review],body[data-ph=chat]) #seek{display:none}

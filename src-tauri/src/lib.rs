@@ -3,8 +3,12 @@
 
 mod ai;
 mod files;
+mod quick;
+mod remind;
 mod store;
 mod sync;
+mod vad;
+mod voice;
 
 use base64::Engine;
 use serde_json::{json, Value};
@@ -19,6 +23,7 @@ struct App {
     store: store::Store,
     files: files::Files,
     ai: Arc<ai::Ai>,
+    voice: Arc<voice::Voice>,
     sync: Arc<sync::Sync>,
     data_dir: PathBuf,
     page_ready: AtomicBool,
@@ -219,13 +224,28 @@ fn close_cancel(st: S) {
 }
 
 #[tauri::command]
-fn close_now(app: AppHandle) {
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.destroy();
+fn close_now(app: AppHandle, st: S) {
+    // with the shortcut for jotting things down or the reminders on, Kerno stays next to the clock
+    if quick::stays() {
+        st.closing.store(OPEN, Ordering::SeqCst);
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.hide();
+        }
+        return;
+    }
+    for id in ["quick", "main"] {
+        if let Some(w) = app.get_webview_window(id) {
+            let _ = w.destroy();
+        }
     }
 }
 
 fn on_close(w: &tauri::Window, api: &tauri::CloseRequestApi) {
+    if w.label() != "main" {
+        api.prevent_close();
+        let _ = w.hide();
+        return;
+    }
     let Some(st) = w.try_state::<App>() else { return };
     if !st.page_ready.load(Ordering::SeqCst) {
         return;
@@ -299,6 +319,12 @@ fn md_remove(st: S, rel: String) -> Result<(), String> {
     files::remove(&st.files, &rel)
 }
 
+/// Removes a file of the notes folder for good: its note is protected now.
+#[tauri::command(async)]
+fn md_wipe(st: S, rel: String) -> Result<(), String> {
+    files::wipe(&st.files, &rel)
+}
+
 #[tauri::command(async)]
 fn md_scan(st: S) -> Result<files::Scan, String> {
     files::scan(&st.files)
@@ -368,17 +394,89 @@ async fn ai_chat(
         .await
 }
 
-#[tauri::command]
+// ---------- dictation ----------
+
+#[tauri::command(async)]
 fn voice_status(st: S) -> Value {
-    st.ai.voice_status()
+    st.voice.status()
+}
+
+/// Loads the voice engine while the microphone is being opened. With little
+/// memory in the graphics card, the AI makes room for it.
+#[tauri::command]
+fn voice_warm(app: AppHandle) {
+    let st = app.state::<App>();
+    if st.ai.gpu_known().is_some_and(|g| g.vram_mb < 5500) {
+        st.ai.stop();
+    }
+    let v = st.voice.clone();
+    tauri::async_runtime::spawn(async move { v.warm().await });
+}
+
+fn style(lang: Option<String>, usual: Option<String>, before: Option<String>, before_lang: Option<String>) -> voice::Style {
+    voice::Style {
+        lang: lang.filter(|l| l != "auto"),
+        usual: usual.unwrap_or_default(),
+        before: before.unwrap_or_default(),
+        before_lang: before_lang.unwrap_or_default(),
+    }
 }
 
 #[tauri::command]
-async fn voice_transcribe(app: AppHandle, wav: String, lang: Option<String>) -> Result<String, String> {
-    use base64::Engine;
-    let bytes = base64::engine::general_purpose::STANDARD.decode(wav.as_bytes()).map_err(|e| e.to_string())?;
-    let a = app.state::<App>().ai.clone();
-    a.transcribe(bytes, lang.unwrap_or_else(|| "auto".into())).await
+async fn dictate_start(app: AppHandle, id: String, lang: Option<String>, usual: Option<String>, before: Option<String>, before_lang: Option<String>) -> Result<(), String> {
+    let v = app.state::<App>().voice.clone();
+    let emit: Arc<ai::Emit> = Arc::new(move |e: &str, d: Value| { let _ = app.emit(e, d); });
+    v.open(emit, id, style(lang, usual, before, before_lang))
+}
+
+/// Audio from the page: raw bytes, or a list of numbers when the page has to
+/// use the slower channel.
+fn audio(body: &tauri::ipc::InvokeBody) -> Result<Vec<u8>, String> {
+    match body {
+        tauri::ipc::InvokeBody::Raw(b) => Ok(b.clone()),
+        tauri::ipc::InvokeBody::Json(Value::Array(v)) => Ok(v.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect()),
+        _ => Err("?".into()),
+    }
+}
+
+/// A piece of audio: they arrive several times per second.
+#[tauri::command]
+fn dictate_push(st: S, req: tauri::ipc::Request<'_>) -> Result<bool, String> {
+    let id = req.headers().get("x-id").and_then(|h| h.to_str().ok()).unwrap_or("");
+    st.voice.push(id, &audio(req.body())?)
+}
+
+#[tauri::command]
+async fn dictate_stop(app: AppHandle, id: String) -> Result<String, String> {
+    let v = app.state::<App>().voice.clone();
+    v.close(&id).await
+}
+
+#[tauri::command]
+fn dictate_cancel(st: S, id: String) {
+    st.voice.cancel(&id)
+}
+
+/// Writes a whole recording: raw audio in the body, options in the headers.
+#[tauri::command]
+async fn voice_file(app: AppHandle, req: tauri::ipc::Request<'_>) -> Result<Value, String> {
+    let h = |k: &str| req.headers().get(k).and_then(|h| h.to_str().ok()).map(str::to_string);
+    let (id, how) = (h("x-id").unwrap_or_default(), style(h("x-lang"), h("x-usual"), None, None));
+    let (b, v, a) = (audio(req.body())?, app.state::<App>().voice.clone(), app.clone());
+    v.file(&move |e, d| { let _ = a.emit(e, d); }, &id, &b, how).await
+}
+
+/// The voice model picked in the installer, if it still has to arrive.
+#[tauri::command]
+fn voice_pending(st: S) -> Option<String> {
+    let p = st.ai.models_dir.join("voice-choice.txt");
+    let id = std::fs::read_to_string(p).ok()?.trim().to_string();
+    ai::VOICES.iter().find(|m| m.id == id).map(|m| m.id.to_string())
+}
+
+#[tauri::command]
+fn voice_pending_clear(st: S) {
+    let _ = std::fs::remove_file(st.ai.models_dir.join("voice-choice.txt"));
 }
 
 #[tauri::command]
@@ -442,15 +540,15 @@ fn sync_reply(st: S, rid: String, data: Value) {
     st.sync.reply(&rid, data)
 }
 
-fn whisper_cli(app: &AppHandle) -> PathBuf {
-    let exe = if cfg!(windows) { "whisper-cli.exe" } else { "whisper-cli" };
+/// The voice engine: next to the AI, whose libraries it shares, or in its
+/// own folder when a release had to ship the complete one.
+fn voice_engines(app: &AppHandle) -> [PathBuf; 2] {
+    let exe = if cfg!(windows) { "whisper-server.exe" } else { "whisper-server" };
     if let Ok(p) = std::env::var("KERNO_WHISPER") {
-        return PathBuf::from(p);
+        return [PathBuf::from(p), PathBuf::from("none")];
     }
-    app.path()
-        .resource_dir()
-        .map(|d| d.join("resources").join("whisper").join(exe))
-        .unwrap_or_else(|_| PathBuf::from(exe))
+    let own = app.path().resource_dir().map(|d| d.join("resources").join("whisper").join(exe)).unwrap_or_else(|_| PathBuf::from("none"));
+    [llama_server(app).with_file_name(exe), own]
 }
 
 fn llama_server(app: &AppHandle) -> PathBuf {
@@ -468,16 +566,18 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
     // KERNO_MULTI lets the tests run two copies side by side.
     if std::env::var_os("KERNO_MULTI").is_none() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
-            }
-        }));
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| quick::open_main(app)));
     }
     builder
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // the page shows the window when it is ready, or leaves it hidden when Kerno starts with the computer
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(tauri_plugin_window_state::StateFlags::all() & !tauri_plugin_window_state::StateFlags::VISIBLE)
+                .with_denylist(&["quick"])
+                .build(),
+        )
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .on_window_event(|w, e| {
@@ -496,25 +596,26 @@ pub fn run() {
             if sync.cfg.lock().unwrap().enabled {
                 let _ = sync.start(&handle);
             }
-            if let Some(w) = app.get_webview_window("main") {
+            if let Some(w) = app.get_webview_window("main").filter(|_| !quick::from_startup()) {
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_secs(4));
                     let _ = w.show();
                 });
             }
+            // Models are big: they live in the local (non-roaming) data folder,
+            // where the installer also downloads the ones chosen during setup.
+            let ai = ai::Ai::new(
+                std::env::var("KERNO_DATA_DIR")
+                    .map(|d| PathBuf::from(d).join("models"))
+                    .or_else(|_| app.path().app_local_data_dir().map(|d| d.join("models")))
+                    .unwrap_or_else(|_| data_dir.join("models")),
+                llama_server(&handle),
+            );
             app.manage(App {
                 store: store::Store::new(data_dir.join("notes")),
                 files: files::Files::new(&data_dir),
-                // Models are big: they live in the local (non-roaming) data folder,
-                // where the installer also downloads the one chosen during setup.
-                ai: ai::Ai::new(
-                    std::env::var("KERNO_DATA_DIR")
-                        .map(|d| PathBuf::from(d).join("models"))
-                        .or_else(|_| app.path().app_local_data_dir().map(|d| d.join("models")))
-                        .unwrap_or_else(|_| data_dir.join("models")),
-                    llama_server(&handle),
-                    whisper_cli(&handle),
-                ),
+                voice: voice::Voice::new(ai.clone(), voice_engines(&handle)),
+                ai,
                 sync,
                 data_dir,
                 page_ready: AtomicBool::new(false),
@@ -553,6 +654,7 @@ pub fn run() {
             md_read,
             md_read_b64,
             md_remove,
+            md_wipe,
             md_scan,
             ai_status,
             ai_download,
@@ -561,7 +663,14 @@ pub fn run() {
             ai_unload,
             ai_warm,
             voice_status,
-            voice_transcribe,
+            voice_warm,
+            voice_file,
+            voice_pending,
+            voice_pending_clear,
+            dictate_start,
+            dictate_push,
+            dictate_stop,
+            dictate_cancel,
             ai_pending,
             ai_pending_clear,
             ai_stop,
@@ -575,7 +684,15 @@ pub fn run() {
             sync_forget,
             sync_mark,
             sync_call,
-            sync_reply
+            sync_reply,
+            quick::quick_set,
+            quick::background_set,
+            remind::remind_set,
+            remind::notice_show,
+            remind::notice_ok,
+            quick::quick_send,
+            quick::quick_hide,
+            quick::start_hidden
         ])
         .build(tauri::generate_context!())
         .expect("error while running Kerno")
@@ -583,6 +700,7 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 let st = app.state::<App>();
                 st.ai.stop();
+                st.voice.stop();
                 st.sync.stop();
             }
         });

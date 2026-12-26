@@ -1,0 +1,30 @@
+/* ---------- color de texto ---------- */
+/* todos se leen bien sobre el fondo de la nota, en claro y en oscuro (4,5:1), y el texto normal sobre cualquiera de los fondos */
+:root{--k-red:light-dark(#c4313a,#ff8f92);--k-orange:light-dark(#b04a00,#ffab6b);--k-yellow:light-dark(#8a6200,#f0cb5a);--k-green:light-dark(#17794a,#62d29a);--k-blue:light-dark(#0a63d8,#7ab8ff);--k-purple:light-dark(#7440cf,#c4a5ff);--k-pink:light-dark(#b52d7b,#ff97cb);--k-gray:light-dark(#6a6a70,#a0a0a6);
+--g-red:light-dark(#fbe0e1,#5a2b2e);--g-orange:light-dark(#fde6d3,#57361d);--g-yellow:light-dark(#fbefbf,#4f431b);--g-green:light-dark(#d9f1e2,#204532);--g-blue:light-dark(#dbeafd,#1f3f63);--g-purple:light-dark(#eae0fb,#40315f);--g-pink:light-dark(#fbdfee,#562a43);--g-gray:light-dark(#e9e9ec,#434347)}
+.tx-red{color:var(--k-red)}.tx-orange{color:var(--k-orange)}.tx-yellow{color:var(--k-yellow)}.tx-green{color:var(--k-green)}.tx-blue{color:var(--k-blue)}.tx-purple{color:var(--k-purple)}.tx-pink{color:var(--k-pink)}.tx-gray{color:var(--k-gray)}
+.hl-red{background:var(--g-red)}.hl-orange{background:var(--g-orange)}.hl-yellow{background:var(--g-yellow)}.hl-green{background:var(--g-green)}.hl-blue{background:var(--g-blue)}.hl-purple{background:var(--g-purple)}.hl-pink{background:var(--g-pink)}.hl-gray{background:var(--g-gray)}
+[class*=hl-]{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c.done [class*=hl-]{background:none}mark [class*=hl-],[class*=hl-] mark{background:none}
+/* la línea que se escribe, con sus colores encima */
+.ed.hasco{-webkit-text-fill-color:transparent}.ed.hasco::placeholder{-webkit-text-fill-color:var(--ink3)}
+#blocks .ed.edco{position:absolute;z-index:1;flex:none;min-height:0;box-sizing:border-box;margin:0;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
+/* elegir */
+.cl-p{display:grid;gap:6px;padding:8px}.cl-p small{font:500 12px var(--sans);color:var(--ink3);padding:0 3px}.cl-p small~small{margin-top:4px}
+.cl-r{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+:is(#pop,.selbar,#tb) button.cl-b{display:grid;place-items:center;width:28px;min-width:0;height:28px;padding:0;border:0;border-radius:var(--r2);background:none;font:600 14px/1 var(--sans);color:var(--ink);cursor:pointer}
+.cl-b i{display:grid;place-items:center;width:24px;height:24px;font-style:normal;border-radius:var(--r1)}.cl-b.bg i{box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
+.cl-b.no.bg i{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.cl-b.no.bg i::after{content:"";position:absolute;width:28px;height:1.5px;background:var(--k-red);rotate:-45deg}
+:is(#pop,.selbar,#tb) button.cl-b:hover{background:var(--hov)}:is(#pop,.selbar,#tb) button.cl-b[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 2px var(--acc)}
+.selbar .cl-d{position:absolute;width:max-content;top:calc(100% + 6px);background:var(--bg3);border-radius:var(--r3);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);animation:clIn .14s var(--e)}.selbar .cl-d.up{top:auto;bottom:calc(100% + 6px)}@keyframes clIn{from{opacity:0;transform:translateY(-3px)}}
+#pop>.cl-p{min-width:284px;padding:6px}
+#tb [data-tb=col] svg{pointer-events:none}
+/* la letra, en el sitio del teclado */
+#fmt{position:fixed;left:0;right:0;bottom:0;height:var(--kb);z-index:var(--z-float);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px calc(10px + var(--sab));background:var(--bg2);border-top:1px solid var(--line2);animation:panIn .22s var(--e);user-select:none;-webkit-user-select:none}#fmt[hidden]{display:none}
+.fm-g{display:grid;gap:6px;margin-bottom:6px}.fm-g.n4{grid-template-columns:repeat(4,1fr)}.fm-g.n5{grid-template-columns:repeat(5,1fr)}
+#fmt .fm-g button{display:grid;place-items:center;min-width:0;height:44px;padding:0 2px;border:0;border-radius:var(--r2);background:var(--bg3);color:var(--ink);font:500 14px var(--sans);white-space:nowrap}#fmt .fm-g button:active{background:var(--sel)}#fmt .fm-g button.on{background:color-mix(in srgb,var(--acc) 16%,var(--bg3));color:var(--acc-t)}
+#fmt .tx{font:600 16px var(--sans)}#fmt .x-it span{font-style:italic;font-family:Georgia,serif;font-size:17px}#fmt .x-strike span{text-decoration:line-through}#fmt .x-mark span{background:var(--mark);border-radius:4px;padding:1px 6px}#fmt .fm-n:not(.x-p){font:600 16px var(--sans)}
+#fmt .cl-p{display:block;padding:0}#fmt .cl-p small{display:block;padding:6px 2px 4px;margin:0;font-size:12px}#fmt .cl-r{gap:0}#fmt .cl-p+.fm-g{margin-top:12px}
+#fmt button.cl-b{display:grid;place-items:center;width:100%;height:42px;padding:0;border:0;background:none;font:600 16px/1 var(--sans);color:var(--ink)}#fmt .cl-b i{width:32px;height:32px;border-radius:var(--r2)}#fmt button.cl-b[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--acc)}
+body.tab #fmt{left:var(--ml);padding-inline:max(16px,calc((100vw - var(--ml) - 620px)/2))}
+body.ph:not(.tab) #pop>.cl-p{min-width:0;padding:0 8px 6px}body.ph #pop button.cl-b{width:100%;height:46px;font-size:16px}body.ph #pop .cl-b i{width:34px;height:34px;border-radius:var(--r2)}body.ph #pop .cl-p small{font-size:13px}
