@@ -1,6 +1,6 @@
 {
   "name": "kerno",
-  "version": "0.5.10",
+  "version": "0.5.11",
   "description": "Notes that help you remember. Fast, private, minimalist notes with built-in spaced repetition.",
   "private": true,
   "type": "module",

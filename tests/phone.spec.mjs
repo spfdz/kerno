@@ -1,6 +1,6 @@
 // Kerno on a phone: the bar at the bottom, the note on its own screen, the buttons above the keyboard and going back.
 import { test, expect } from '@playwright/test';
-import { DESK, engine, newWindow, closeWindows } from './helper.mjs';
+import { DESK, engine, newWindow, closeWindows, start } from './helper.mjs';
 
 test.afterEach(closeWindows);
 const PHONE = { viewport: { width: 360, height: 692 }, screen: { width: 360, height: 780 }, hasTouch: true, isMobile: true, locale: 'es-ES' };
@@ -151,8 +151,8 @@ test('inside another page, where the keyboard cannot be measured, nothing is lef
     await page.keyboard.type('Plan');
     for (let i = 0; i < 22; i++) { await page.keyboard.press('Enter'); await page.keyboard.type(`Línea ${i}`); }
     const low = async (s) => { const b = await f.locator(s).boundingBox(); return b.y + b.height; };
+    await expect.poll(async () => Math.abs(await low('#tb') - edge)).toBeLessThan(3); // la barra, justo encima cuando acaba de subir
     const tb = await f.locator('#tb').boundingBox();
-    expect(Math.abs(tb.y + tb.height - edge)).toBeLessThan(3); // la barra, justo encima
     expect(await low('#blocks textarea.ed')).toBeLessThan(tb.y);
     await page.keyboard.press('Enter');
     await page.keyboard.type('/');
@@ -319,4 +319,16 @@ test('with larger letters in the system, boxes, tips and chart numbers stay leve
   };
   for (const size of [100, 130, 160]) for (const d of await far(size)) expect(d, `${size} %`).toBeLessThan(2.2);
   await closeWindows();
+});
+
+test('a tap as soon as Kerno opens is never lost', async ({ browser }) => {
+  const page = await newWindow(browser, PHONE);
+  await page.addInitScript(() => { performance.now = () => 5; }); // the app has just started, however slow this computer is
+  await start(page);
+  await page.evaluate(() => __kerno.openView());
+  await page.locator('#vw [data-phm]').first().tap();
+  await expect(page.locator('#pop')).toBeVisible();
+  await page.goBack();
+  await page.locator('#vw [data-phs]').first().tap();
+  await expect(page.locator('#pal')).toBeVisible();
 });

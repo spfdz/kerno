@@ -143,7 +143,8 @@ for (const lang of ['en', 'es'])
       await pg.waitForTimeout(300);
     }
     expect(names).toHaveLength(32);
-    for (const name of names) {
+    // each one with its own time: if something hangs, it says which one
+    for (const name of names) await test.step(name, async () => {
       await use(pg, name);
       // the form fits in the window, buttons included
       if (await pg.locator('#taf').count()) {
@@ -157,7 +158,7 @@ for (const lang of ['en', 'es'])
       expect(text, name).not.toMatch(/undefined|NaN|\[object|\{\{|@\w{3}\b/);
       expect(text.length, name).toBeGreaterThan(80);
       expect(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
-    }
+    }, { timeout: 40000 });
   });
 
 test('a shared note keeps calculating and cannot bring code with it', async ({ page }) => {

@@ -12,7 +12,7 @@ function laterRow(row) {
 }
 vwEl.addEventListener('click', e => { const b = e.target.closest('[data-later]'); if (!b) return; e.stopImmediatePropagation(); laterRow(b.closest('.vi')); }, true);
 {
-  let g = null, eat = 0;
+  let g = null, eat = -Infinity; // cuándo se soltó: el toque que llega justo después no abre nada
   const make = r => {
     const it = itemOf(r.row), w = document.createElement('div');
     w.className = 'swp swt';
@@ -59,5 +59,5 @@ vwEl.addEventListener('click', e => { const b = e.target.closest('[data-later]')
   };
   vwEl.addEventListener('touchend', end);
   vwEl.addEventListener('touchcancel', end);
-  vwEl.addEventListener('click', e => { if (performance.now() - eat < 350) { eat = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  vwEl.addEventListener('click', e => { if (performance.now() - eat < 350) { eat = -Infinity; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
