@@ -7,6 +7,6 @@
 @media (max-width:560px){.mds{grid-template-columns:1fr;gap:8px}.md{grid-template-columns:104px minmax(0,1fr);align-items:center;align-content:center;gap:8px;padding:8px}.md svg{height:auto}}
 /* lo que está apagado */
 .no-ai #setp [data-tab=ia],.no-voice #setp [data-tab=dictado],.no-rev #setp [data-tab=repaso]{display:none!important}
-.no-rev .cap,.no-ideas .kc:not(.kc-d,.kc-t),.no-ai :is(#aiBtn,.sb-ai,.sb-ai+.sx),.no-voice #micBtn{display:none!important}
+.no-ideas .kc:not(.kc-d,.kc-t),.no-ai :is(#aiBtn,.sb-ai,.sb-ai+.sx),.no-voice #micBtn{display:none!important}
 .ob2.obc{width:min(640px,100%);gap:22px;animation:obIn .34s var(--e) both}@keyframes obIn{from{opacity:0;transform:translateX(18px)}}.ob2 h2{margin-top:0}.ob2 .mds{width:100%;margin:12px 0 0}.ob2 .md{background:var(--bg3)}
 @media (max-height:640px),(max-width:560px){#onb{align-items:center;overflow-y:auto;padding:20px 16px}.ob2.obc{gap:18px}}

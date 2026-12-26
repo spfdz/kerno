@@ -1,0 +1,9 @@
+/* ---------- modo lectura: la nota sin sus herramientas ---------- */
+.cap.off .ind{opacity:0}
+body.reading :is(#hint,#bsbar,#addBtn,#micBtn),body.reading #blocks :is(.hd,.ad,.tadd,.tblb,.tty,.tcr,.im-f,[data-ro],.ch-tb,.ch-add,.ch-del,.ch-new,.ch-hint,.bd-a,.bd-g,.bd-m,.bd-n){display:none!important}
+body.reading #ed,body.reading #ed :is(.tbl,.mathb,figcaption,.c){cursor:auto}body.reading #blocks .img .im{cursor:zoom-in}body.reading #blocks a{cursor:pointer}
+body.reading #blocks,body.reading #blocks *{user-select:text;-webkit-user-select:text}body.reading #blocks :is(button,.mk),body.reading #blocks :is(button,.mk) *{user-select:none;-webkit-user-select:none}
+body.reading #blocks :is([data-fh],.hasph,h1[data-ph])::before,body.reading #blocks :is([data-fh],.hasph)::after{content:none!important}
+body.reading #ncov [data-icn]{pointer-events:none}
+/* de las fotos, verlas y guardarlas; de buscar, buscar */
+body.reading #iv .iv-a [data-iv]:not([data-iv=save]){display:none}body.reading #fr,body.reading #find .fr2{display:none}

@@ -1,11 +1,11 @@
 /* ---------- modo repaso ---------- */
 let RV={cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};
-function moveInd(){const on=mode==='write'?$('#mW'):$('#mR');const ind=$('#capInd');if(!on||!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`}
+function moveInd(){const on=READ.on?$('#mR'):$('#mW');const ind=$('#capInd');if(!on||!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`}
 function setMode(m0,...r0){$('#tipB')?.remove();if(!r0[0]&&$('#cx'))EXT.chatClose();return setMode0(m0,...r0)}
 function setMode0(m,silent){clearBsel();setTimeout(()=>{try{renderToc()}catch(e){}},0);if(typeof VW!=='undefined'&&VW.open)closeView(true);
  if(m==='review'&&!silent){if(editing)commitEdit();mode='review';RV={home:true,cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};if(innerWidth<=700)document.body.classList.remove('sb-open','lp-open')}
  else mode=m;
- $('#mW').setAttribute('aria-pressed',mode==='write');$('#mR').setAttribute('aria-pressed',mode==='review');moveInd();
+ readCap();
  $('#main').hidden=mode!=='write';$('#rv').hidden=mode!=='review';if(mode==='review')renderReview();if(document.body.classList.contains('sb-open'))renderSidebar()}
 function startReview(scope){if(editing)commitEdit();markStep('review');closePalette();let cards,label;
  if(scope==='queue'){cards=dueCards().sort((a,b)=>(S.srs[a.id]?.due||0)-(S.srs[b.id]?.due||0));label='Pendientes de hoy'}
@@ -61,6 +61,4 @@ function undoGrade(){const h=RV.hist.pop();if(!h)return;if(h.prev)S.srs[h.id]=h.
 $('#rv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)return grade(+b.dataset.g);if(b.dataset.sc){const k=b.dataset.sc;return startReview(k==='note'?{note:cur}:k)}const a=b.dataset.a;
  if(a==='home')return rvOut();if(a==='start')return startReview('queue');if(a==='all')return startReview('all');if(a==='note')return startReview({note:cur});if(a==='sample'){const n=sampleCards();return startReview({note:n.id})}if(a==='aicards'){setMode('write');setTimeout(()=>aiCards(),200);return}if(b.dataset.deck)return startReview({note:b.dataset.deck});if(b.dataset.px!=null)return pxSetup(b.dataset.px);
  if(a==='show'){RV.shown=true;renderReview()}else if(a==='write')setMode('write');else if(a==='again')startReview(RV.scope);else if(a==='undo')undoGrade();else if(a==='open'){const c=RV.cards[RV.i];if(c)openNote(c.note,{block:c.block})}});
-$('#mW').addEventListener('click',()=>{if(VW.open&&mode==='write'){closeView();return}setMode('write')});
-$('#mR').addEventListener('click',()=>setMode('review'));
 addEventListener('resize',moveInd);

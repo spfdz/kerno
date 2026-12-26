@@ -77,7 +77,7 @@ for (const dark of [false, true]) {
     await check('settings');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    await page.click('#mR');
+    await page.click('#sb [data-nav=queue]');
     await page.waitForTimeout(600);
     await check('review');
   });

@@ -1,5 +1,6 @@
 // The bar at the top: its buttons, going back and forward, the menu, the chats on the right and the buttons of the window.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { DESK, engine, newWindow, closeWindows } from './helper.mjs';
 
 test.afterEach(closeWindows);
@@ -101,6 +102,14 @@ test('the window is moved, made bigger and closed from the bar, without losing t
   await page.click('#wc [data-w=max]');
   await expect(page.locator('html')).not.toHaveClass(/dk-fs/);
   expect(page.errors).toEqual([]);
+});
+
+test('there is only one bar: the one of Windows never comes back, not even from an older version', async ({ browser }) => {
+  const page = await open(browser);
+  expect(await page.evaluate(() => __win.deco)).toBe(false);
+  expect(JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')).app.windows[0].decorations).toBe(false);
+  // what the window remembers between sessions must not include it
+  expect(readFileSync('src-tauri/src/lib.rs', 'utf8')).not.toMatch(/StateFlags::all\(\)|F::DECORATIONS/);
 });
 
 test('the chats open with KernoAI, on the right, and their button is next to the window ones', async ({ browser }) => {

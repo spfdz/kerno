@@ -39,7 +39,7 @@ test('one piece at a time, and back to how the mode came', async ({ page }) => {
   await settings(page);
   await page.locator('label.pc').filter({ hasText: 'Review' }).click();
   await expect(page.locator('[data-pc=rev]')).not.toBeChecked();
-  await expect(page.locator('.cap')).toBeHidden();
+  await expect(page.locator('#sb [data-nav=queue]')).toBeHidden();
   expect(await page.evaluate(() => __kerno.S().settings.pc)).toEqual({ rev: 0 });
   await page.click('[data-act=pcreset]');
   await expect(page.locator('[data-pc=rev]')).toBeChecked();

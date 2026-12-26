@@ -26,19 +26,21 @@ function keepFocus(root,fn){const ae=document.activeElement,k=ae&&ae!==root&&roo
 /* hidden panels must not be reachable with Tab */
 function syncInert(){const c=document.body.classList,ob=$('#onb'),sp=$('#setp'),setOpen=!!sp&&!sp.hidden,block=(!ob.hidden&&!ob.classList.contains('out'))||!$('#lock').hidden||setOpen;
  if(sp)sp.inert=!$('#mdl').hidden||!$('#lock').hidden;
- ['#main','#tbar .tb-l','#tbar .tb-c','#tbar .tb-r','#sbR','#toc','#bsbar','#find','#vw','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block});
+ ['#main','#tbar .tb-l','#tbar .tb-c','#tbar .tb-r','#sbR','#toc','#bsbar','#find','#vw','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block||(q==='#main'&&!!$('#cx'))});
  const sb=$('#sb'),lp=$('#lp');if(sb)sb.inert=block||!c.contains('sb-open');if(lp)lp.inert=block||!c.contains('lp-open')}
 new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(syncInert).observe($('#onb'),{attributes:true,attributeFilter:['hidden','class']});new MutationObserver(syncInert).observe($('#lock'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(syncInert).observe($('#mdl'),{attributes:true,attributeFilter:['hidden']});
 /* remember where the caret was, so closing a dialog puts you back exactly there */
 let LASTED=null;document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('#blocks textarea.ed')){const bk=t.closest('[data-id]');if(bk)LASTED={id:bk.dataset.id,pos:t.selectionStart,note:cur}}},true);
-function backToEditor(){if(onPhone()){if(document.querySelector('#blocks .blk.editing')){renderNote();hideTb()}return}if(mode!=='write'||!S||!S.notes[cur])return;if(LASTED&&LASTED.note===cur&&S.notes[cur].blocks.some(b=>b.id===LASTED.id)){editBlock(LASTED.id,LASTED.pos)}else focusEditor()}
+/* con el chat abierto, se escribe en él: la nota está detrás y no se ve */
+function toChat(){const t=$('#cx textarea');if(t&&t.offsetParent)t.focus({preventScroll:true});return !!$('#cx')}
+function backToEditor(){if(!onPhone()&&toChat())return;if(onPhone()){if(document.querySelector('#blocks .blk.editing')){renderNote();hideTb()}return}if(mode!=='write'||!S||!S.notes[cur])return;if(LASTED&&LASTED.note===cur&&S.notes[cur].blocks.some(b=>b.id===LASTED.id)){editBlock(LASTED.id,LASTED.pos)}else focusEditor()}
 /* any keyboard navigation shows the hidden top buttons again */
 addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape'||e.key==='F6')document.body.classList.remove('typing')},true);
 document.addEventListener('focusin',e=>{if(!(e.target.closest&&e.target.closest('#blocks')))document.body.classList.remove('typing')});
 function kbSidebar(force){const on=force??!document.body.classList.contains('sb-open');if(editing)commitEdit();toggleSidebar(on);if(on)setTimeout(sbFocus,70);else focusEditor()}
 function sbItems(){const seen=new Set();return [...document.querySelectorAll('#sb button,#sb [tabindex="0"]')].filter(x=>!x.matches('[data-fold],.ibtn,[data-fmenu]')&&x.offsetParent&&!seen.has(x)&&seen.add(x))}
 function sbFocus(sel){const it=sbItems();const a=(sel&&document.querySelector(sel))||document.querySelector('#sb .row.on')||it[0];a&&a.focus({preventScroll:false})}
-function focusEditor(){if(onPhone())return;const n=S.notes[cur];if(!n||mode!=='write')return;const b=n.blocks.length>1?n.blocks[n.blocks.length-1]:n.blocks[0];editBlock(b.id,'end')}
+function focusEditor(){if(onPhone()||toChat()||READ.on)return;const n=S.notes[cur];if(!n||mode!=='write')return;const b=n.blocks.length>1?n.blocks[n.blocks.length-1]:n.blocks[0];editBlock(b.id,'end')}
 $('#sb').addEventListener('keydown',e=>{const it=sbItems(),el=document.activeElement,i=it.indexOf(el);if(i<0&&!['Escape'].includes(e.key))return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();it[(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length]?.focus();return}
  if(e.key==='Home'||e.key==='End'){e.preventDefault();(e.key==='Home'?it[0]:it.at(-1))?.focus();return}

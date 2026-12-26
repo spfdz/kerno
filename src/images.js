@@ -407,7 +407,7 @@ ivEl.hidden = true;
 ivEl.setAttribute('role', 'dialog');
 ivEl.setAttribute('aria-modal', 'true');
 document.body.append(ivEl);
-function imView(id, k = 0) {
+function imView(id, k = 0) { // en modo lectura, sin lo que la cambia: reading.css
   if (!imBlk(id)) return;
   closePop(false);
   IV = { id, k, z: 1, x: 0, y: 0, from: document.activeElement };

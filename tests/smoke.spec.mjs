@@ -43,7 +43,7 @@ test('slash menu turns a line into a heading', async ({ page }) => {
 test('sidebar opens with Ctrl+. and review mode shows cards', async ({ page }) => {
   await page.keyboard.press('Control+Period');
   await expect(page.locator('body')).toHaveClass(/sb-open/);
-  await page.click('#mR');
+  await page.click('#sb [data-nav=queue]');
   await expect(page.locator('#rv')).toBeVisible();
 });
 

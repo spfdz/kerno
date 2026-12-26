@@ -572,7 +572,11 @@ pub fn run() {
         // the page shows the window when it is ready, or leaves it hidden when Kerno starts with the computer
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_state_flags(tauri_plugin_window_state::StateFlags::all() & !tauri_plugin_window_state::StateFlags::VISIBLE)
+                // DECORATIONS out too: with it, a window saved by an older version got the bar of Windows back over ours
+                .with_state_flags({
+                    use tauri_plugin_window_state::StateFlags as F;
+                    F::SIZE | F::POSITION | F::MAXIMIZED | F::FULLSCREEN
+                })
                 .with_denylist(&["quick"])
                 .build(),
         )

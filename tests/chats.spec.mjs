@@ -106,6 +106,10 @@ test('the name: the first words, then the one KernoAI gives, and yours always wi
   await page.fill('#clN', 'My garden');
   await page.keyboard.press('Enter');
   await expect(page.locator('.cx-tt')).toHaveText('My garden');
+  await expect(page.locator('#cx textarea')).toBeFocused(); // not in the note behind
+  await page.keyboard.press('Control+.');
+  await page.keyboard.press('Control+.');
+  await expect(page.locator('#cx textarea')).toBeFocused();
   await send(page, 'And onions?');
   await reply(page, 'Too.');
   await page.waitForTimeout(900);

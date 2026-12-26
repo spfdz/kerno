@@ -75,15 +75,18 @@ function tbMenu() {
 const tbName = (id, l, k) => { const b = $(id); b.setAttribute('aria-label', l); b.title = k ? `${l} (${k})` : l; };
 EXT.bar = () => {
   if (onPhone()) return;
-  const sb = document.body.classList.contains('sb-open'), cx = $('#cx'), li = !!cx && (cx.classList.contains('col') || cx.classList.contains('lst')), dk = effDark(), key = [LANG, sb, !!cx, li, dk].join();
+  const sb = document.body.classList.contains('sb-open'), cx = $('#cx'), li = !!cx && (cx.classList.contains('col') || cx.classList.contains('lst')), dk = effDark(), at = readHere(), key = [LANG, sb, !!cx, li, dk, at, simOn()].join();
   if (!TB.t) TB.t = setTimeout(tbMark, 0);
   if (TB.lang === key) return;
   TB.lang = key;
+  if (READ.on && simOn()) readSet(false, true); else readCap();
   tbName('#tbMenu', LX('Menú', 'Menu'));
   tbName('#sbBtn', sb ? LX('Cerrar la barra lateral', 'Close the sidebar') : LX('Abrir la barra lateral', 'Open the sidebar'), MOD + '.');
   $('#sbBtn').setAttribute('aria-expanded', sb);
   tbName('#tbBack', LX('Atrás', 'Back'), isMac ? '⌘[' : 'Alt+←');
   tbName('#tbFwd', LX('Adelante', 'Forward'), isMac ? '⌘]' : 'Alt+→');
+  tbName('#mW', LX('Modo escritura', 'Writing mode'), ALT + 'L');
+  tbName('#mR', LX('Modo lectura', 'Reading mode'), ALT + 'L');
   tbName('#srchBtn', tr('Buscar'), MOD + 'K');
   tbName('#helpB', LX('Atajos del teclado', 'Keyboard shortcuts'), 'F1');
   tbName('#themeB', dk ? LX('Pasar a modo claro', 'Switch to light mode') : LX('Pasar a modo oscuro', 'Switch to dark mode'));
@@ -149,7 +152,7 @@ if (DESK) (() => {
   /* sin ratón, Kerno se ve como en un teléfono: ahí la barra la pone Windows */
   const mq = matchMedia('(pointer:coarse)'), deco = () => run(() => W.setDecorations(mq.matches));
   mq.addEventListener?.('change', deco);
-  if (mq.matches) deco();
+  deco();
   winNames();
-  size();
+  run(async () => { if (await W.isFullscreen()) document.documentElement.classList.add('dk-fs'); size(); }); // si se cerró a pantalla completa, vuelve así
 })();

@@ -8,7 +8,7 @@ function openNote(id,o={}){if(!S)return;ocSoon();if($('#cx'))EXT.chatClose();sel
  if(editing)commitEdit();clearBsel();clearTS();$('#tipB:not([data-k=list])')?.remove();
  if(cur&&cur!==id){const prev=S.notes[cur],pid=cur;if(prev&&isEmpty(prev)){if(dropNote(pid))toast('Nota movida a la papelera',{label:'Deshacer',fn:()=>restoreNote(pid)})}else if(prev)maybeVersion(prev,true)}
  if(cur&&cur!==id){const P0=S.settings.pos=S.settings.pos||{};P0[cur]=$('#main').scrollTop;const ks=Object.keys(P0);if(ks.length>60)delete P0[ks[0]]}
- const swap=cur!==id;cur=id;S.recent=[id,...S.recent.filter(x=>x!==id&&S.notes[x])].slice(0,15);histReset();
+ const swap=cur!==id;cur=id;if(READ.on&&(o.focus||isEmpty(S.notes[id])))readSet(false,true);S.recent=[id,...S.recent.filter(x=>x!==id&&S.notes[x])].slice(0,15);histReset();
  if(mode!=='write')setMode('write',true);
  if(S.notes[id].blocks.some(b=>b.ct?.includes?.('calc'))){syncCalcs(S.notes[id]);syncLinks(S.notes[id])}
  renderNote();{const sp=(!o.focus&&!o.block&&S.settings.pos&&S.settings.pos[id])||0;$('#main').scrollTop=sp}if(swap&&!RM()){const ed=$('#ed');ed.classList.remove('swap');void ed.offsetWidth;ed.classList.add('swap');clearTimeout(ed._sw);ed._sw=setTimeout(()=>ed.classList.remove('swap'),400)}save();

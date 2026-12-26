@@ -74,7 +74,7 @@ class HomeSpot extends BoxSpot{
  undo(){const r=this.got.pop();if(!r)return;r.undo();if(VW.open)renderView();document.getElementById('qaf')?.focus({preventScroll:true});micBtns()}
  drop(){while(this.got.length)this.undo();const e=this.box;e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}
 }
-function pickSpot(){const a=document.activeElement;
+function pickSpot(){if(READ.on)readSet(false,true);const a=document.activeElement;
  if(VW.open&&$('#mdl').hidden&&$('#pal').hidden){const f=document.getElementById('qaf');if(f&&(a===f||!a?.matches?.('#vw input'))){f.focus({preventScroll:true});return new HomeSpot(f)}}
  if(a&&a.matches('input:not([type]),input[type=text],input[type=search],textarea')&&!a.matches('#blocks textarea.ed')&&!a.readOnly&&a.offsetParent)return new BoxSpot(a);
  if(!$('#mdl').hidden||!$('#pal').hidden){closeModal?.()}

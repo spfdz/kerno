@@ -4,7 +4,6 @@
 @media (min-width:701px){body.sb-open #vw{left:var(--sbw)}}@media (min-width:1000px){body.sb-open.lp-open #vw{left:calc(var(--sbw) + var(--lpw))}}
 body.vw-open #main{visibility:hidden}
 body.vw-open #topfade{opacity:0;pointer-events:none}
-body.vw-open .cap .ind{opacity:0}body.vw-open .cap button[aria-pressed=true]{color:var(--ink2)}
 #vw::before{content:"";position:sticky;top:0;z-index:2;display:block;height:56px;margin-bottom:-56px;background:var(--bg)}
 .vwrap{max-width:1116px;margin:0 auto;padding:84px 28px 96px}.vwrap.v-tasks .vbody{max-width:816px}.vwrap.v-cal{max-width:1360px}
 @media (max-width:1300px){.vwrap.v-tasks .vbody{max-width:none}}

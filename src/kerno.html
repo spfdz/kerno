@@ -54,6 +54,7 @@
 /*@ styles/board.css */
 /*@ styles/color.css */
 /*@ styles/protect.css */
+/*@ styles/reading.css */
 /*@ styles/print.css */
 </style>
 </head>
@@ -64,7 +65,7 @@
 <header id="tbar">
 <div class="tb-l"><button id="tbMenu" class="ib" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button id="sbBtn" class="ib" aria-label="Mostrar barra lateral"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9.500 5v14"/></svg></button><button id="tbBack" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="tbFwd" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button></div>
 <div class="tb-c"><button id="srchBtn" class="ib" aria-label="Buscar" title="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button></div>
-<div class="tb-r"><div class="cap" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true" title="Modo escritura (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><u>Escritura</u></button><button id="mR" aria-pressed="false" title="Modo repaso (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><u>Repaso</u><span class="n" id="mRn"></span></button></div><button id="helpB" class="ib"></button><button id="themeB" class="ib"></button><button id="tbChats" class="ib" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg></button></div>
+<div class="tb-r"><div class="cap" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><u>Escritura</u></button><button id="mR" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-1.700-4.800-2.300-8-2v13c3.200-.300 6 .300 8 2 2-1.700 4.800-2.300 8-2V5c-3.200-.300-6 .300-8 2z"/><path d="M12 7v13"/></svg><u>Lectura</u></button><span id="mRn" hidden></span></div><button id="helpB" class="ib"></button><button id="themeB" class="ib"></button><button id="tbChats" class="ib" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg></button></div>
 </header>
 
 <aside id="sb" aria-label="Barra lateral"></aside><div id="sbR" role="separator" aria-orientation="vertical" aria-label="Ancho de la barra lateral" aria-valuemin="220" aria-valuenow="272" aria-valuemax="360" tabindex="0" title="Arrastra para cambiar el ancho · doble clic para restaurarlo"></div>
@@ -209,6 +210,7 @@
 /*@ insert.js */
 /*@ board.js */
 /*@ topbar.js */
+/*@ reading.js */
 /*@ color.js */
 /*@ propose.js */
 

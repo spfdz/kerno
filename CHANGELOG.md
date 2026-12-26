@@ -2,6 +2,17 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.13] - 2026-12-26
+
+### Reading mode
+- The switch at the top is now between writing and reading (Alt + L). Reading shows the note without its tools and without changing anything by accident: select and copy as on any page, follow links, fold sections, make photos bigger and tick tasks.
+- Review stays in the sidebar, with the number of cards for today (Alt + R).
+
+### Fixed
+- With the chat open, after closing a window the cursor went to the note behind it. Now it goes back to the chat.
+- After updating from an earlier version, the bar of Windows was still on top of the new one. Now there is only one.
+- If Kerno was closed in full screen, it opens in full screen and its button goes back to the window.
+
 ## [0.5.12] - 2026-12-26
 
 ### A new logo

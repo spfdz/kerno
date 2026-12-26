@@ -492,7 +492,7 @@ tr.flash td{animation:setFlash 1.4s var(--e)}
 #tbar .ib{flex:none;width:34px;height:32px}#tbar .ib:disabled{opacity:.36;background:none;color:var(--ink2)}#tbar .ib.on,body:is(.o-pop,#_) #tbMenu[aria-expanded=true]{background:var(--sel);color:var(--ink-h)}
 #pop .pk{display:flex;align-items:center;gap:28px}#pop .pk kbd{margin-left:auto;color:var(--ink2)}
 /* dentro del chat solo queda lo que sirve en el chat */
-body:is(.o-cx,#_) #tbar :is(#addBtn,#aiBtn,#micBtn){display:none}body:is(.o-cx,#_) .cap .ind{opacity:0}body:is(.o-cx,#_) .cap button[aria-pressed=true]{color:var(--ink2)}
+body:is(.o-cx,#_) #tbar :is(#addBtn,#aiBtn,#micBtn){display:none}
 #tbBack svg,#tbFwd svg{transition:transform var(--t2) var(--e)}#tbBack:not(:disabled):active svg{transform:translateX(-2px)}#tbFwd:not(:disabled):active svg{transform:translateX(2px)}
 body.ph #tbar{display:none}
 /* los botones de la ventana, siempre a mano: por encima de Ajustes, de la bienvenida y de lo que haya */
@@ -650,7 +650,6 @@ a.url{color:var(--link)}
 @media (min-width:701px){body.sb-open #vw{left:var(--sbw)}}@media (min-width:1000px){body.sb-open.lp-open #vw{left:calc(var(--sbw) + var(--lpw))}}
 body.vw-open #main{visibility:hidden}
 body.vw-open #topfade{opacity:0;pointer-events:none}
-body.vw-open .cap .ind{opacity:0}body.vw-open .cap button[aria-pressed=true]{color:var(--ink2)}
 #vw::before{content:"";position:sticky;top:0;z-index:2;display:block;height:56px;margin-bottom:-56px;background:var(--bg)}
 .vwrap{max-width:1116px;margin:0 auto;padding:84px 28px 96px}.vwrap.v-tasks .vbody{max-width:816px}.vwrap.v-cal{max-width:1360px}
 @media (max-width:1300px){.vwrap.v-tasks .vbody{max-width:none}}
@@ -1877,7 +1876,7 @@ body.ph .oc-t{font-size:16px}
 @media (max-width:560px){.mds{grid-template-columns:1fr;gap:8px}.md{grid-template-columns:104px minmax(0,1fr);align-items:center;align-content:center;gap:8px;padding:8px}.md svg{height:auto}}
 /* lo que está apagado */
 .no-ai #setp [data-tab=ia],.no-voice #setp [data-tab=dictado],.no-rev #setp [data-tab=repaso]{display:none!important}
-.no-rev .cap,.no-ideas .kc:not(.kc-d,.kc-t),.no-ai :is(#aiBtn,.sb-ai,.sb-ai+.sx),.no-voice #micBtn{display:none!important}
+.no-ideas .kc:not(.kc-d,.kc-t),.no-ai :is(#aiBtn,.sb-ai,.sb-ai+.sx),.no-voice #micBtn{display:none!important}
 .ob2.obc{width:min(640px,100%);gap:22px;animation:obIn .34s var(--e) both}@keyframes obIn{from{opacity:0;transform:translateX(18px)}}.ob2 h2{margin-top:0}.ob2 .mds{width:100%;margin:12px 0 0}.ob2 .md{background:var(--bg3)}
 @media (max-height:640px),(max-width:560px){#onb{align-items:center;overflow-y:auto;padding:20px 16px}.ob2.obc{gap:18px}}
 /* ---------- las carpetas ---------- */
@@ -2375,6 +2374,15 @@ body.ph:not(.tab) #pop>.cl-p{min-width:0;padding:0 8px 6px}body.ph #pop button.c
 .li .lk-t{display:inline-block;vertical-align:-2px;margin:0 5px 0 0;flex:none}
 .lk-w{display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:13px;line-height:1.4;color:var(--ink2);text-align:left}.lk-w svg{flex:none;color:var(--ink3)}
 @media (prefers-reduced-motion:reduce){.lk-a,.lk-i{transition:none}.lkc :is(.lk-i,.lk-a),.lkc>*{animation:none!important}}
+/* ---------- modo lectura: la nota sin sus herramientas ---------- */
+.cap.off .ind{opacity:0}
+body.reading :is(#hint,#bsbar,#addBtn,#micBtn),body.reading #blocks :is(.hd,.ad,.tadd,.tblb,.tty,.tcr,.im-f,[data-ro],.ch-tb,.ch-add,.ch-del,.ch-new,.ch-hint,.bd-a,.bd-g,.bd-m,.bd-n){display:none!important}
+body.reading #ed,body.reading #ed :is(.tbl,.mathb,figcaption,.c){cursor:auto}body.reading #blocks .img .im{cursor:zoom-in}body.reading #blocks a{cursor:pointer}
+body.reading #blocks,body.reading #blocks *{user-select:text;-webkit-user-select:text}body.reading #blocks :is(button,.mk),body.reading #blocks :is(button,.mk) *{user-select:none;-webkit-user-select:none}
+body.reading #blocks :is([data-fh],.hasph,h1[data-ph])::before,body.reading #blocks :is([data-fh],.hasph)::after{content:none!important}
+body.reading #ncov [data-icn]{pointer-events:none}
+/* de las fotos, verlas y guardarlas; de buscar, buscar */
+body.reading #iv .iv-a [data-iv]:not([data-iv=save]){display:none}body.reading #fr,body.reading #find .fr2{display:none}
 /* ---------- la nota en papel: solo ella, en claro y sin los botones de escribir ---------- */
 @media print{
  @page{margin:18mm 16mm}
@@ -2382,7 +2390,7 @@ body.ph:not(.tab) #pop>.cl-p{min-width:0;padding:0 8px 6px}body.ph #pop button.c
  body>:not(#main,style,script){display:none!important}
  body #main{position:static!important;inset:auto!important;overflow:visible!important;visibility:visible!important;animation:none!important;transform:none!important}
  body #main>#ed{max-width:none!important;padding:0!important;zoom:1}
- #main :is(#bl,#hint,.hd,.ad,.tadd,.tyb,.kc,.ch-b,.bd-add,.x-add){display:none!important}
+ #main :is(#bl,#hint,.hd,.ad,.tadd,.tyb,.kc,.ch-tb,.ch-add,.ch-del,.ch-new,.ch-hint,.bd-a,.tblb){display:none!important}
  #main .blk{break-inside:avoid;content-visibility:visible!important}#main .blk:has(.tbl,pre){break-inside:auto}#main :is(tr,img,figure,.ch,.callout){break-inside:avoid}#main :is(.t-h1,.t-h2,.t-h3){break-after:avoid}
  #main *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  body.focus #blocks .blk{opacity:1!important}
@@ -2396,7 +2404,7 @@ body.ph:not(.tab) #pop>.cl-p{min-width:0;padding:0 8px 6px}body.ph #pop button.c
 <header id="tbar">
 <div class="tb-l"><button id="tbMenu" class="ib" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button id="sbBtn" class="ib" aria-label="Mostrar barra lateral"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9.500 5v14"/></svg></button><button id="tbBack" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="tbFwd" class="ib" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button></div>
 <div class="tb-c"><button id="srchBtn" class="ib" aria-label="Buscar" title="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button></div>
-<div class="tb-r"><div class="cap" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true" title="Modo escritura (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><u>Escritura</u></button><button id="mR" aria-pressed="false" title="Modo repaso (Alt+R para cambiar)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><u>Repaso</u><span class="n" id="mRn"></span></button></div><button id="helpB" class="ib"></button><button id="themeB" class="ib"></button><button id="tbChats" class="ib" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg></button></div>
+<div class="tb-r"><div class="cap" role="group" aria-label="Modo"><span class="ind" id="capInd"></span><button id="mW" aria-pressed="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><u>Escritura</u></button><button id="mR" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-1.700-4.800-2.300-8-2v13c3.200-.300 6 .300 8 2 2-1.700 4.800-2.300 8-2V5c-3.200-.300-6 .300-8 2z"/><path d="M12 7v13"/></svg><u>Lectura</u></button><span id="mRn" hidden></span></div><button id="helpB" class="ib"></button><button id="themeB" class="ib"></button><button id="tbChats" class="ib" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M14.500 5v14"/></svg></button></div>
 </header>
 
 <aside id="sb" aria-label="Barra lateral"></aside><div id="sbR" role="separator" aria-orientation="vertical" aria-label="Ancho de la barra lateral" aria-valuemin="220" aria-valuenow="272" aria-valuemax="360" tabindex="0" title="Arrastra para cambiar el ancho · doble clic para restaurarlo"></div>
@@ -2436,6 +2444,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const MOD=isMac?'⌘':'Ctrl+',ALT=isMac?'⌥':'Alt+';
 const DAY=864e5;
+const READ={on:false};// el modo lectura, en reading.js
 const DESK=!!window.__TAURI_INTERNALS__;const EXT={tab:{},act:{},after:null,saveFile:null,onSave:null};
 // minúsculas y sin acentos, siempre con la misma longitud que el original (la búsqueda usa las posiciones)
 const NRC=new Map();const nrm=s=>{if(/^[\x00-\x7f]*$/.test(s))return s.toLowerCase();let o='';for(let i=0;i<s.length;i++){const c=s[i];let v=NRC.get(c);if(v===undefined){v=(c.normalize('NFD')[0]||c).toLowerCase()[0];NRC.set(c,v)}o+=v}return o};
@@ -4539,7 +4548,7 @@ const coKind=k=>({info:'info',nota:'info',note:'info',tip:'tip',consejo:'tip',wa
 // un recuadro se escribe dentro de su recuadro: la marca «> [!tip] » sigue en el texto, pero ni se ve ni se puede entrar en ella
 const COPRE=/^>\s?\[!\w+\]\s?/,coKeep=ta=>{const k=ta._pre;if(k&&ta.selectionStart<k&&(COPRE.test(ta.value)||HANG.test(ta.value)))ta.setSelectionRange(k,Math.max(k,ta.selectionEnd),ta.selectionDirection)};
 document.addEventListener('selectionchange',()=>{const t=document.activeElement;if(t?._pre)coKeep(t)});
-function editBlock(id,pos='end',end){if(lkShut(S.notes[cur]))return void(onPhone()||lkFocus());
+function editBlock(id,pos='end',end){if(lkShut(S.notes[cur]))return void(onPhone()||lkFocus());if(READ.on)return;
  {const b0=S.notes[cur]?.blocks.find(x=>x.id===id);if(b0&&MEDIA.test(b0.text)){if(editing)commitEdit();if(pos==='name')return b0.text.includes('](img:')?imCaption(id,0):mediaName(b0);return selectBlocks(id)}}
  if(TS)clearTS();
  if($('#main').inert&&typeof syncInert==='function')syncInert();
@@ -4906,7 +4915,7 @@ function openNote(id,o={}){if(!S)return;ocSoon();if($('#cx'))EXT.chatClose();sel
  if(editing)commitEdit();clearBsel();clearTS();$('#tipB:not([data-k=list])')?.remove();
  if(cur&&cur!==id){const prev=S.notes[cur],pid=cur;if(prev&&isEmpty(prev)){if(dropNote(pid))toast('Nota movida a la papelera',{label:'Deshacer',fn:()=>restoreNote(pid)})}else if(prev)maybeVersion(prev,true)}
  if(cur&&cur!==id){const P0=S.settings.pos=S.settings.pos||{};P0[cur]=$('#main').scrollTop;const ks=Object.keys(P0);if(ks.length>60)delete P0[ks[0]]}
- const swap=cur!==id;cur=id;S.recent=[id,...S.recent.filter(x=>x!==id&&S.notes[x])].slice(0,15);histReset();
+ const swap=cur!==id;cur=id;if(READ.on&&(o.focus||isEmpty(S.notes[id])))readSet(false,true);S.recent=[id,...S.recent.filter(x=>x!==id&&S.notes[x])].slice(0,15);histReset();
  if(mode!=='write')setMode('write',true);
  if(S.notes[id].blocks.some(b=>b.ct?.includes?.('calc'))){syncCalcs(S.notes[id]);syncLinks(S.notes[id])}
  renderNote();{const sp=(!o.focus&&!o.block&&S.settings.pos&&S.settings.pos[id])||0;$('#main').scrollTop=sp}if(swap&&!RM()){const ed=$('#ed');ed.classList.remove('swap');void ed.offsetWidth;ed.classList.add('swap');clearTimeout(ed._sw);ed._sw=setTimeout(()=>ed.classList.remove('swap'),400)}save();
@@ -5431,12 +5440,12 @@ document.addEventListener('keydown', e => {
 
 /* ---------- modo repaso ---------- */
 let RV={cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};
-function moveInd(){const on=mode==='write'?$('#mW'):$('#mR');const ind=$('#capInd');if(!on||!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`}
+function moveInd(){const on=READ.on?$('#mR'):$('#mW');const ind=$('#capInd');if(!on||!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-3}px)`}
 function setMode(m0,...r0){$('#tipB')?.remove();if(!r0[0]&&$('#cx'))EXT.chatClose();return setMode0(m0,...r0)}
 function setMode0(m,silent){clearBsel();setTimeout(()=>{try{renderToc()}catch(e){}},0);if(typeof VW!=='undefined'&&VW.open)closeView(true);
  if(m==='review'&&!silent){if(editing)commitEdit();mode='review';RV={home:true,cards:[],i:0,shown:false,label:'',scope:null,stats:[0,0,0,0],hist:[]};if(innerWidth<=700)document.body.classList.remove('sb-open','lp-open')}
  else mode=m;
- $('#mW').setAttribute('aria-pressed',mode==='write');$('#mR').setAttribute('aria-pressed',mode==='review');moveInd();
+ readCap();
  $('#main').hidden=mode!=='write';$('#rv').hidden=mode!=='review';if(mode==='review')renderReview();if(document.body.classList.contains('sb-open'))renderSidebar()}
 function startReview(scope){if(editing)commitEdit();markStep('review');closePalette();let cards,label;
  if(scope==='queue'){cards=dueCards().sort((a,b)=>(S.srs[a.id]?.due||0)-(S.srs[b.id]?.due||0));label='Pendientes de hoy'}
@@ -5492,8 +5501,6 @@ function undoGrade(){const h=RV.hist.pop();if(!h)return;if(h.prev)S.srs[h.id]=h.
 $('#rv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)return grade(+b.dataset.g);if(b.dataset.sc){const k=b.dataset.sc;return startReview(k==='note'?{note:cur}:k)}const a=b.dataset.a;
  if(a==='home')return rvOut();if(a==='start')return startReview('queue');if(a==='all')return startReview('all');if(a==='note')return startReview({note:cur});if(a==='sample'){const n=sampleCards();return startReview({note:n.id})}if(a==='aicards'){setMode('write');setTimeout(()=>aiCards(),200);return}if(b.dataset.deck)return startReview({note:b.dataset.deck});if(b.dataset.px!=null)return pxSetup(b.dataset.px);
  if(a==='show'){RV.shown=true;renderReview()}else if(a==='write')setMode('write');else if(a==='again')startReview(RV.scope);else if(a==='undo')undoGrade();else if(a==='open'){const c=RV.cards[RV.i];if(c)openNote(c.note,{block:c.block})}});
-$('#mW').addEventListener('click',()=>{if(VW.open&&mode==='write'){closeView();return}setMode('write')});
-$('#mR').addEventListener('click',()=>setMode('review'));
 addEventListener('resize',moveInd);
 
 /* ---------- diálogos propios ---------- */
@@ -7191,7 +7198,7 @@ function insertBlocks(ta,arr){const n=S.notes[cur],b=ta._b,i=n.blocks.indexOf(b)
 let BS=null;
 function bselIds(){if(!BS||!S.notes[cur])return [];const n=S.notes[cur];const vis=visible(n).filter(i=>i>0).map(i=>n.blocks[i].id);let a=vis.indexOf(BS.a),f=vis.indexOf(BS.f);if(a<0||f<0)return [];if(a>f)[a,f]=[f,a];return vis.slice(a,f+1)}
 function paintBsel(){setTimeout(()=>document.body.classList.toggle('bs-on',!$('#bsbar').hidden),0);document.querySelectorAll('#blocks .bsel').forEach(x=>x.classList.remove('bsel'));const ids=bselIds();ids.forEach(id=>blockEl(id)?.classList.add('bsel'));const p=$('#bsbar');if(ids.length){p.hidden=false;p.innerHTML=`<b>${ids.length} ${ids.length===1?'bloque':'bloques'}</b><span><kbd>Supr</kbd> borrar</span><span><kbd>${MOD}C</kbd> copiar</span><span><kbd>Tab</kbd> sangría</span><span><kbd>${ALT}↑↓</kbd> mover</span><span><kbd>↵</kbd> editar</span>`;EXT.bsbar&&EXT.bsbar(p,ids)}else p.hidden=true;imFrame()}
-function selectBlocks(a,f){if(editing)commitEdit();const n=S.notes[cur];if(!n)return;const i=n.blocks.findIndex(b=>b.id===a);if(i<1)return;BS={a,f:f||a};const ae=document.activeElement;if(ae&&ae!==document.body)ae.blur();getSelection()?.removeAllRanges();paintBsel()}
+function selectBlocks(a,f){if(READ.on)return;if(editing)commitEdit();const n=S.notes[cur];if(!n)return;const i=n.blocks.findIndex(b=>b.id===a);if(i<1)return;BS={a,f:f||a};const ae=document.activeElement;if(ae&&ae!==document.body)ae.blur();getSelection()?.removeAllRanges();paintBsel()}
 function clearBsel(){if(TS)clearTS();if(!BS)return;BS=null;paintBsel()}
 function blocksToMd(n,ids){const bs=n.blocks.filter(b=>ids.includes(b.id));const mn=Math.min(...bs.map(b=>b.indent||0));return bs.map(b=>'  '.repeat((b.indent||0)-mn)+b.text).join('\n')}
 function moveRange(ids,dir){const n=S.notes[cur];const i=n.blocks.findIndex(b=>b.id===ids[0]);let e=n.blocks.findIndex(b=>b.id===ids.at(-1))+1;const li=n.blocks[e-1].indent||0;while(e<n.blocks.length&&(n.blocks[e].indent||0)>li)e++;const seg=n.blocks.slice(i,e);
@@ -7783,7 +7790,7 @@ $('#hint').addEventListener('click',e=>{if(e.target.closest('[data-a=tpl]'))temp
 
 /* ---------- buscar y reemplazar en la nota ---------- */
 const F={m:[],i:0};
-function openFind(rep){let pre='';if(editing){const ta=document.querySelector('.ed');if(ta)pre=ta.value.slice(ta.selectionStart,ta.selectionEnd);commitEdit()}if(pre&&!pre.includes('\n'))$('#fq').value=pre;$('#find').hidden=false;if(rep)$('#frow').hidden=false;$('#fq').focus();$('#fq').select();runFind()}
+function openFind(rep){if(READ.on)rep=false;let pre='';if(editing){const ta=document.querySelector('.ed');if(ta)pre=ta.value.slice(ta.selectionStart,ta.selectionEnd);commitEdit()}if(pre&&!pre.includes('\n'))$('#fq').value=pre;$('#find').hidden=false;if(rep)$('#frow').hidden=false;$('#fq').focus();$('#fq').select();runFind()}
 function closeFind(){const inF=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#find');$('#find').hidden=true;$('#frow').hidden=true;F.m=[];clearFindMarks();if(inF&&!editing)backToEditor()}
 function findMatches(){const q=nrm($('#fq').value);F.m=[];const n=S.notes[cur];if(!q||!n)return;n.blocks.forEach(b=>{if(/^!\[/.test(b.text))return;const t=nrm(b.text);let p=0;while((p=t.indexOf(q,p))>=0){F.m.push({b:b.id,s:p,e:p+q.length});p+=q.length}})}
 function runFind(keep){findMatches();if(!keep)F.i=0;F.i=Math.max(0,Math.min(F.i,F.m.length-1));$('#fc').textContent=F.m.length?`${F.i+1} de ${F.m.length}`:($('#fq').value?'Sin resultados':'');applyFind(true)}
@@ -9077,7 +9084,7 @@ function settingsDialog(tab){if(editing)commitEdit();closePop(false);const phone
   if(t==='ia')h=`<p class="small"><span class="soonb">${tr('App de escritorio')}</span></p><ul class="ail"><li>${tr('Crear tarjetas de repaso a partir de tus apuntes')}</li><li>${tr('Resumir una nota larga')}</li><li>${tr('Preguntar sobre tus notas')}</li><li>${tr('Ordenar mejor lo que escribes: tareas, fechas, ideas')}</li><li>${tr('Transcribir notas de voz')}</li></ul><p class="small" style="margin-top:14px">${tr('Funciona con 4 GB de RAM; con 8 GB o más usa un modelo mejor.')}</p><p class="small">${tr('Ya en esta demo, Kerno ordena tus notas al momento con reglas, sin IA.')}</p><a class="btn" href="https://github.com/spfdz/kerno/releases" target="_blank" rel="noopener" style="margin-top:8px;justify-self:start">${tr('Descargar la app de escritorio')}</a>`;
   if(t==='dispositivos')h=`<p class="small"><span class="soonb">${tr('App de escritorio')}</span></p><div class="pair"><div class="qrw" aria-label="${tr('Código QR de muestra')}">${demoQR()}<span>${tr('Vista previa')}</span></div><ol><li><b>${tr('Abre Kerno en tu otro dispositivo')}</b><small>${tr('En Ajustes, entra en Dispositivos.')}</small></li><li><b>${tr('Escanea este código')}</b><small>${tr('Los dos dispositivos deben estar en la misma wifi.')}</small></li><li><b>${tr('Listo')}</b><small>${tr('Los cambios se sincronizan solos mientras ambos estén abiertos.')}</small></li></ol></div>${row('Este dispositivo','<span>'+tr(/Mac/.test(navigator.platform)?'Este Mac':'Este ordenador')+'</span>')}${row('Dispositivos vinculados','<span>'+tr('Ninguno')+'</span>','<button class="lnk2" data-act="soon">'+tr('Vincular un dispositivo')+'</button>')}<p class="small soonp">${tr('Esta función estará disponible en la app de escritorio y en la de móvil. En la versión web es una vista previa.')}</p>`;
   if(t==='copias')h=`${row('En este dispositivo',PERSIST?'<span class="ok">Protegido</span>':'',storageInfo())}${row('Última copia de seguridad',S.settings.lastBackup?fmtDate(S.settings.lastBackup):'<span>Nunca</span>',PERSIST?'El navegador no borrará tus notas aunque le falte espacio.':'Si al navegador le falta espacio, podría borrar datos. Haz copias de seguridad de vez en cuando.')}<h3>${tr('Exportar e importar')}</h3>${row('Copia cifrada','<button class="btn sm" data-act="bk">Exportar…</button>','Un solo archivo con notas, imágenes, carpetas y repaso.')}${row('Restaurar una copia','<label class="btn sm">Importar…<input type="file" id="imp" accept=".json,.kerno,application/json" hidden></label>','Se añade a lo que ya tienes.')}${row('Todo en Markdown','<button class="btn sm" data-act="zip">Exportar .zip</button>','Con tus mismas carpetas, para abrir en cualquier app.')}${row('Importar Markdown','<span class="act"><button class="btn sm" data-act="mdf">Archivos…</button><button class="btn sm" data-act="mdd">Carpeta…</button></span>','Desde Obsidian u otra app, con sus carpetas.')}<h3>${tr('En la app de escritorio')}</h3>${row('Notas como archivos Markdown','<button class="btn sm" data-act="soon">'+tr('Elegir carpeta…')+'</button>',tr('Cada nota se guarda como un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor.'))}`;
-  if(t==='atajos')h=`<h3>${tr('General')}</h3>${K(MOD+'K','Buscar en todas las notas')}${K(ALT+'N','Nueva nota')}${K(MOD+'.','Barra lateral')}${K(isMac?'⌘[  ·  ⌘]':'Alt+←  ·  Alt+→',LX('Atrás y adelante','Back and forward'))}${K(ALT+'R','Escritura o repaso')}${K(MOD+'F','Buscar y reemplazar en la nota')}${EXT.version?K(MOD+'J','KernoAI')+K(MOD+'D','Dictar'):''}${K(MOD+(EXT.version?'+ · − · 0':LX('rueda','wheel')),'Tamaño de la nota')}${K(MOD+'P','Exportar a PDF')}${K(MOD+'⇧F','Modo enfoque')}${K(MOD+'⇧L','Bloquear Kerno')}${K(MOD+',','Ajustes')}<h3>${tr('Formato')}</h3>${K(MOD+'B','Negrita')}${K(MOD+'I','Cursiva')}${K(MOD+'E','Código')}${K(MOD+'⇧H','Resaltar')}${K(MOD+'⇧1 · 2 · 3','Títulos')}${K(MOD+'↵','Convertir en tarea o marcarla')}<h3>${tr('Bloques')}</h3>${K('/','Comandos')}${K(ALT+'↑ ↓','Mover el bloque')}${K('Tab  ·  ⇧Tab','Sangría')}${K('Esc','Seleccionar el bloque')}<div class="setmore"><button class="btn sm" data-act="help">${tr('Ver todos los atajos y el formato')}</button></div>`;
+  if(t==='atajos')h=`<h3>${tr('General')}</h3>${K(MOD+'K','Buscar en todas las notas')}${K(ALT+'N','Nueva nota')}${K(MOD+'.','Barra lateral')}${K(isMac?'⌘[  ·  ⌘]':'Alt+←  ·  Alt+→',LX('Atrás y adelante','Back and forward'))}${K(ALT+'L',LX('Escritura o lectura','Writing or reading'))}${K(ALT+'R',LX('Repaso','Review'))}${K(MOD+'F','Buscar y reemplazar en la nota')}${EXT.version?K(MOD+'J','KernoAI')+K(MOD+'D','Dictar'):''}${K(MOD+(EXT.version?'+ · − · 0':LX('rueda','wheel')),'Tamaño de la nota')}${K(MOD+'P','Exportar a PDF')}${K(MOD+'⇧F','Modo enfoque')}${K(MOD+'⇧L','Bloquear Kerno')}${K(MOD+',','Ajustes')}<h3>${tr('Formato')}</h3>${K(MOD+'B','Negrita')}${K(MOD+'I','Cursiva')}${K(MOD+'E','Código')}${K(MOD+'⇧H','Resaltar')}${K(MOD+'⇧1 · 2 · 3','Títulos')}${K(MOD+'↵','Convertir en tarea o marcarla')}<h3>${tr('Bloques')}</h3>${K('/','Comandos')}${K(ALT+'↑ ↓','Mover el bloque')}${K('Tab  ·  ⇧Tab','Sangría')}${K('Esc','Seleccionar el bloque')}<div class="setmore"><button class="btn sm" data-act="help">${tr('Ver todos los atajos y el formato')}</button></div>`;
   if(t==='acerca')h=`<div class="about"><svg viewBox="0 0 236 236" width="52" height="52" aria-hidden="true"><use href="#logoc"/></svg><div><b>Kerno</b><small>${EXT.version?tr('Versión')+' '+EXT.version:tr('Demo web')}</small></div></div>${row('Licencia','<span>GPL-3.0</span>','Libre y de código abierto: puedes usarlo, estudiarlo y mejorarlo.')}${row('Código fuente','<a class="btn sm" href="https://github.com/spfdz/kerno" target="_blank" rel="noopener">GitHub</a>')}${row('Web','<a class="btn sm" href="https://spfdz.github.io/kerno/" target="_blank" rel="noopener">spfdz.github.io/kerno</a>')}${row('Introducción','<button class="btn sm" data-act="intro">'+tr('Ver de nuevo')+'</button>','Elegir idioma y tema, como el primer día.')}<h3>${tr('Créditos')}</h3><p class="small">${tr('Kerno usa FSRS para el repaso, qrcode-generator para los códigos QR, la letra Inter (SIL OFL)')}${EXT.version?tr(', llama.cpp y Qwen3 (Apache 2.0) para KernoAI, y whisper.cpp, Whisper y Silero VAD (MIT) para el dictado'):''}.</p>`;
   if(EXT.tab[t])h=EXT.tab[t]({row,tog,seg});if(t==='modo')h=setModo();
   return h.replace(/^\s*<h3>[^<]*(<span class="soonb">[^<]*<\/span>)?\s*<\/h3>/,'')};
@@ -9112,7 +9119,7 @@ setInterval(()=>{if(S&&vaultKey&&S.settings.autoLock>0&&Date.now()-lastAct>S.set
 
 /* ---------- ayuda ---------- */
 function helpDialog(){if(onPhone())return phHelp();if(editing)commitEdit();setTimeout(()=>{const d=$('#mdl .mdl');if(d){d.tabIndex=-1;d.setAttribute('aria-label',tr('Atajos y formato'));d.focus({preventScroll:true});d.scrollTop=0}},40);const K=(k,t)=>`<div class="hk"><span>${t}</span><kbd>${k}</kbd></div>`,X=(c,t)=>`<div class="hk"><span>${t}</span><code>${esc(c)}</code></div>`;
- const d=modal(`<h2>Atajos y formato</h2><div class="help"><div><h3>General</h3>${K(MOD+'K','Buscar en todas las notas')}${K(ALT+'N','Nueva nota')}${K(MOD+'.','Barra lateral')}${K(isMac?'⌘[  ·  ⌘]':'Alt+←  ·  Alt+→',LX('Atrás y adelante','Back and forward'))}${K(ALT+'R','Escritura o repaso')}${K(MOD+'F','Buscar y reemplazar en la nota')}${K(MOD+'Z  ·  '+MOD+'⇧Z','Deshacer, rehacer')}${EXT.version?K(MOD+'J','KernoAI')+K(MOD+'D','Dictar'):''}${K(MOD+(EXT.version?'+ · − · 0':LX('rueda','wheel')),'Tamaño de la nota')}${K(MOD+'P','Exportar a PDF')}${K(MOD+'⇧F','Modo enfoque')}${K(MOD+'⇧L','Bloquear Kerno')}${K(MOD+',','Ajustes')}${K('F1','Esta ayuda')}<h3>Formato</h3>${K(MOD+'B','Negrita')}${K(MOD+'I','Cursiva')}${K(MOD+'E','Código')}${K(MOD+'⇧S','Tachado')}${K(MOD+'⇧H','Resaltar')}${K(ALT+'C',LX('Último color','Last colour'))}${K(ALT+'H','Ocultar dato')}${K(MOD+'⇧1 · 2 · 3','Títulos')}${K(MOD+'⇧0','Texto normal')}${K(MOD+'↵','Convertir en tarea o marcarla')}<h3>Bloques</h3>${K('/','Comandos')}${K('Tab  ·  ⇧Tab','Sangría')}${K(ALT+'↑ ↓','Mover el bloque')}${K('Esc','Seleccionar el bloque')}${K('⇧↑ ⇧↓','Seleccionar varios')}<h3>Navegar sin ratón</h3>${K('↑ ↓','Moverte por la barra y las listas')}${K('↵','Abrir')}${K('→ ←','Pasar a la lista y volver')}${K('Supr','Mover la nota a la papelera')}${K('Esc','Cerrar y volver a la nota')}${K('⇧F10','Opciones del bloque o de la nota')}${K('Esc · ↑ ↓','Seleccionar bloques')}${K('Tab','Del título al texto')}</div><div><h3>Mientras escribes</h3>${X('# Título','Título')}${X('- lista','Lista')}${X('[] tarea','Tarea')}${X('> cita','Cita')}${X('```','Bloque de código')}${X('$$','Fórmula')}${X('---','Divisor')}${X('[[Nota]]','Enlace')}${X('#etiqueta','Etiqueta')}${X(tr('@hoy  ·  @viernes'),'Fecha')}<h3>Kerno ordena solo</h3>${X(tr('Llamar a Ana el viernes'),'Tarea con fecha, sale en Hoy')}${X(LX('Regar cada lunes','Water the plants every Monday'),LX('Tarea que se repite','Repeating task'))}${X(tr('Cena el 3 de enero a las 21:00'),'Evento en el calendario')}${X('Idea: …','Se guarda en Ideas')}${X(tr('X es Y'),'Te propone una tarjeta')}<h3>Para estudiar</h3>${X('pregunta :: respuesta','Tarjeta')}${X('palabra ::: traducción','En los dos sentidos')}${X('pregunta ::','Respuesta en las líneas de debajo')}${X('{{dato}}','Dato oculto')}<h3>En el repaso</h3>${K('Espacio','Mostrar la respuesta')}${K('1 · 2 · 3 · 4','Otra vez, difícil, bien, fácil')}${K('Z','Deshacer')}${K('Esc','Salir')}</div></div><div class="act"><button class="btn" id="hIntro">Ver la introducción</button><button class="btn pri" data-close>Entendido</button></div>`);d.classList.add('wide','helpm');d.querySelector('#hIntro').addEventListener('click',()=>{closeModal();onboarding()});d.querySelectorAll('.hk,.help h3').forEach((x,i)=>x.style.setProperty('--i',Math.min(i,30)))}
+ const d=modal(`<h2>Atajos y formato</h2><div class="help"><div><h3>General</h3>${K(MOD+'K','Buscar en todas las notas')}${K(ALT+'N','Nueva nota')}${K(MOD+'.','Barra lateral')}${K(isMac?'⌘[  ·  ⌘]':'Alt+←  ·  Alt+→',LX('Atrás y adelante','Back and forward'))}${K(ALT+'L',LX('Escritura o lectura','Writing or reading'))}${K(ALT+'R',LX('Repaso','Review'))}${K(MOD+'F','Buscar y reemplazar en la nota')}${K(MOD+'Z  ·  '+MOD+'⇧Z','Deshacer, rehacer')}${EXT.version?K(MOD+'J','KernoAI')+K(MOD+'D','Dictar'):''}${K(MOD+(EXT.version?'+ · − · 0':LX('rueda','wheel')),'Tamaño de la nota')}${K(MOD+'P','Exportar a PDF')}${K(MOD+'⇧F','Modo enfoque')}${K(MOD+'⇧L','Bloquear Kerno')}${K(MOD+',','Ajustes')}${K('F1','Esta ayuda')}<h3>Formato</h3>${K(MOD+'B','Negrita')}${K(MOD+'I','Cursiva')}${K(MOD+'E','Código')}${K(MOD+'⇧S','Tachado')}${K(MOD+'⇧H','Resaltar')}${K(ALT+'C',LX('Último color','Last colour'))}${K(ALT+'H','Ocultar dato')}${K(MOD+'⇧1 · 2 · 3','Títulos')}${K(MOD+'⇧0','Texto normal')}${K(MOD+'↵','Convertir en tarea o marcarla')}<h3>Bloques</h3>${K('/','Comandos')}${K('Tab  ·  ⇧Tab','Sangría')}${K(ALT+'↑ ↓','Mover el bloque')}${K('Esc','Seleccionar el bloque')}${K('⇧↑ ⇧↓','Seleccionar varios')}<h3>Navegar sin ratón</h3>${K('↑ ↓','Moverte por la barra y las listas')}${K('↵','Abrir')}${K('→ ←','Pasar a la lista y volver')}${K('Supr','Mover la nota a la papelera')}${K('Esc','Cerrar y volver a la nota')}${K('⇧F10','Opciones del bloque o de la nota')}${K('Esc · ↑ ↓','Seleccionar bloques')}${K('Tab','Del título al texto')}</div><div><h3>Mientras escribes</h3>${X('# Título','Título')}${X('- lista','Lista')}${X('[] tarea','Tarea')}${X('> cita','Cita')}${X('```','Bloque de código')}${X('$$','Fórmula')}${X('---','Divisor')}${X('[[Nota]]','Enlace')}${X('#etiqueta','Etiqueta')}${X(tr('@hoy  ·  @viernes'),'Fecha')}<h3>Kerno ordena solo</h3>${X(tr('Llamar a Ana el viernes'),'Tarea con fecha, sale en Hoy')}${X(LX('Regar cada lunes','Water the plants every Monday'),LX('Tarea que se repite','Repeating task'))}${X(tr('Cena el 3 de enero a las 21:00'),'Evento en el calendario')}${X('Idea: …','Se guarda en Ideas')}${X(tr('X es Y'),'Te propone una tarjeta')}<h3>Para estudiar</h3>${X('pregunta :: respuesta','Tarjeta')}${X('palabra ::: traducción','En los dos sentidos')}${X('pregunta ::','Respuesta en las líneas de debajo')}${X('{{dato}}','Dato oculto')}<h3>En el repaso</h3>${K('Espacio','Mostrar la respuesta')}${K('1 · 2 · 3 · 4','Otra vez, difícil, bien, fácil')}${K('Z','Deshacer')}${K('Esc','Salir')}</div></div><div class="act"><button class="btn" id="hIntro">Ver la introducción</button><button class="btn pri" data-close>Entendido</button></div>`);d.classList.add('wide','helpm');d.querySelector('#hIntro').addEventListener('click',()=>{closeModal();onboarding()});d.querySelectorAll('.hk,.help h3').forEach((x,i)=>x.style.setProperty('--i',Math.min(i,30)))}
 
 /* ---------- menú contextual pequeño ---------- */
 let popFrom=null;function popMenu(anchor,items){const p=$('#pop');$('#psc')?.replaceChildren();if(onPhone()){$('#toast').classList.remove('on');const a=document.activeElement;if(phText(a)&&!a.closest('#blocks'))a.blur()}popFrom=document.activeElement&&document.activeElement!==document.body&&!p.contains(document.activeElement)?document.activeElement:popFrom;p.setAttribute('role','menu');const ticks=items.some(it=>it.ck!=null);p.innerHTML=items.map((it,i)=>it.head!=null?`<p class="pph"><b>${esc(it.head)}</b><small>${esc(it.sub||'')}</small></p>`:`${it.sep&&i?'<hr>':''}<button role="${it.ck!=null||it.ckd!=null?'menuitemcheckbox':'menuitem'}"${it.ck!=null||it.ckd!=null?` aria-checked="${!!(it.ck??it.ckd)}"`:''} data-i="${i}" class="${it.danger?'dng':''}${it.on?' on':''}${it.q?' pq':''}${it.ckd?' ckd':''}${it.k?' pk':''}">${ticks?`<i class="pck">${it.ck?sv('<path d="M5 12.5l4.2 4L19 7"/>',14):''}</i>`:''}${it.ic&&onPhone()?sv(it.ic,20):''}${it.raw?`<span translate="no">${esc(it.label)}</span>`:esc(it.label)}${it.n!=null?`<small>${it.n}</small>`:''}${it.k?`<kbd>${it.k}</kbd>`:''}${it.ckd&&!it.q?`<i class="pcd">${sv('<path d="M5 12.5l4.2 4L19 7"/>',16)}</i>`:''}</button>`).join('');p.hidden=false;p.scrollTop=0;if(!onPhone())setTimeout(()=>{if(!p.hidden)(p.querySelector('button.on')||p.querySelector('button'))?.focus({preventScroll:true})},0);const r=anchor.getBoundingClientRect?anchor.getBoundingClientRect():{left:anchor.x,bottom:anchor.y};p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.min(r.bottom+4,innerHeight-p.offsetHeight-8)+'px';p.onclick=e=>{const b=e.target.closest('button');if(!b)return;closePop(true);items[+b.dataset.i].fn()}}
@@ -9484,7 +9491,7 @@ addEventListener('keydown',e=>{
  if($('#setp')&&!$('#setp').hidden&&$('#mdl').hidden&&$('#pal').hidden){if((mod&&k===',')||(e.key==='Escape'&&$('#pop').hidden&&!e.defaultPrevented)){e.preventDefault();closeSettings()}return}
  const inUI=e.target.closest&&e.target.closest('#pal,#mdl,#find,#lock,#pop');
  // arrows reach the sidebar or the list even when they were opened with the mouse
- if(!inUI&&!mod&&!e.altKey&&/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)&&!editing&&mode==='write'&&$('#vw').hidden&&!(e.target.closest&&e.target.closest('textarea,input,select,[contenteditable="true"],#sb,#lp,#vw,#menu,#setp'))&&!document.querySelector('#blocks .blk.sel')){const c=document.body.classList;
+ if(!inUI&&!mod&&!e.altKey&&/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)&&!editing&&!READ.on&&mode==='write'&&$('#vw').hidden&&!(e.target.closest&&e.target.closest('textarea,input,select,[contenteditable="true"],#sb,#lp,#vw,#menu,#setp'))&&!document.querySelector('#blocks .blk.sel')){const c=document.body.classList;
   if(c.contains('lp-open')){const li=document.querySelector('#lp .li.on[data-id]')||document.querySelector('#lp .li[data-id]');if(li){e.preventDefault();li.focus();return}}
   if(c.contains('sb-open')){e.preventDefault();sbFocus();return}}
  if(mod&&k==='k'){e.preventDefault();$('#pal').hidden?openPalette():closePalette();return}
@@ -9492,8 +9499,9 @@ addEventListener('keydown',e=>{
  if(mod&&k==='f'){e.preventDefault();if(mode==='write')openFind(false);return}
  if(mod&&(e.key==='/'||e.code==='Slash')){e.preventDefault();helpDialog();return}
  if(mod&&e.key===','){e.preventDefault();settingsDialog();return}
- if(mod&&(k==='z'||k==='y')&&!inUI&&mode==='write'){e.preventDefault();undoRedo(k==='y'||e.shiftKey);return}
+ if(mod&&(k==='z'||k==='y')&&!inUI&&!READ.on&&mode==='write'){e.preventDefault();undoRedo(k==='y'||e.shiftKey);return}
  if(e.altKey&&e.code==='KeyN'){e.preventDefault();newNoteOpen();return}
+ if(e.altKey&&!mod&&e.code==='KeyL'){e.preventDefault();readKey();return}
  if(e.altKey&&e.code==='KeyR'){e.preventDefault();setMode(mode==='write'?'review':'write');return}
  if(mod&&!e.altKey&&(e.code==='Period'||e.key==='.'||e.key==='\\'||e.code==='Backslash')){e.preventDefault();const on=!document.body.classList.contains('sb-open');if(editing&&on)commitEdit();toggleSidebar(on);if(on&&!e.target.closest('textarea,input'))setTimeout(sbFocus,70);else if(on)setTimeout(sbFocus,70);else focusEditor();return}
  if(e.key==='F1'){e.preventDefault();helpDialog();return}
@@ -9501,14 +9509,14 @@ addEventListener('keydown',e=>{
  if(mod&&!e.shiftKey&&!e.altKey&&e.code==='KeyP'){e.preventDefault();exportPdf();return}
  if(mod&&!e.shiftKey&&!e.altKey&&e.code==='KeyN'){e.preventDefault();newNoteOpen();return}
  if(mod&&e.shiftKey&&!e.altKey&&e.code==='KeyL'){e.preventDefault();if(vaultKey)lockNow();else toast(tr('Activa el cifrado en Ajustes → Privacidad para poder bloquear Kerno'));return}
- if((e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))&&mode==='write'&&!inUI&&$('#pop').hidden){const id=editing||(BS&&BS.f);const el=id&&blockEl(id);if(el){e.preventDefault();const r=el.getBoundingClientRect();if(editing)commitEdit();blockMenu({x:r.left+8,y:Math.min(r.top+22,r.bottom)},id);return}}
+ if((e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))&&mode==='write'&&!READ.on&&!inUI&&$('#pop').hidden){const id=editing||(BS&&BS.f);const el=id&&blockEl(id);if(el){e.preventDefault();const r=el.getBoundingClientRect();if(editing)commitEdit();blockMenu({x:r.left+8,y:Math.min(r.top+22,r.bottom)},id);return}}
  if(TS&&!inUI&&!editing){const d=tsKey(e);if(d==='pass')return;if(d){e.preventDefault();return}}
  if(BS&&!inUI&&!editing&&$('#pop').hidden&&bselKey(e)){e.preventDefault();return}
- if(mod&&!e.shiftKey&&!e.altKey&&k==='a'&&!inUI&&!editing&&mode==='write'&&!(typeof VW!=='undefined'&&VW.open)&&!e.target.closest('input,textarea')&&!e.target.closest('#sb,#lp')&&selectAllTS()){e.preventDefault();return}
+ if(mod&&!e.shiftKey&&!e.altKey&&k==='a'&&!inUI&&!editing&&!READ.on&&mode==='write'&&!(typeof VW!=='undefined'&&VW.open)&&!e.target.closest('input,textarea')&&!e.target.closest('#sb,#lp')&&selectAllTS()){e.preventDefault();return}
  if(e.key==='Escape'&&onPhone()&&!editing&&$('#pop').hidden&&$('#find').hidden&&!e.defaultPrevented&&phWhere()!=='note'){phBack();return}
  if(e.key==='Escape'){if(!$('#pop').hidden){closePop(true);return}if(VW.open&&$('#mdl').hidden&&$('#pal').hidden){closeView();return}if(!$('#mdl').hidden){closeModal();return}if(!$('#pal').hidden){closePalette();return}if(!$('#find').hidden&&!editing){closeFind();return}if(mode==='review'){setMode('write');return}if(document.body.classList.contains('lp-open')&&!editing&&!onPhone()){closeList();return}}
  if(mode==='review'&&$('#pal').hidden&&$('#mdl').hidden&&!e.target.closest('input,textarea')){const c=RV.cards[RV.i];if(!c){if(k==='z'&&RV.hist.length)undoGrade();return}if(!RV.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();RV.shown=true;renderReview()}else if(RV.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();grade(+e.key-1)}else if(k==='z'&&!mod&&RV.hist.length){e.preventDefault();undoGrade()}}
- if(mode==='write'&&!editing&&!BS&&$('#pal').hidden&&$('#mdl').hidden&&!e.target.closest('input,textarea,button,[role=button]')&&e.key.length===1&&!mod&&!e.altKey&&S.notes[cur]){const n=S.notes[cur];if(isEmpty(n))editBlock(n.blocks[0].id);else{const last=n.blocks.at(-1);if(/^(!\[|\||\$\$|```)/.test(last.text)||!last.text.trim()&&false){const nb={id:uid(),text:'',indent:0};n.blocks.push(nb);renderNote();editBlock(nb.id)}else editBlock(last.id,'end')}}
+ if(mode==='write'&&!READ.on&&!editing&&!BS&&$('#pal').hidden&&$('#mdl').hidden&&!e.target.closest('input,textarea,button,[role=button]')&&e.key.length===1&&!mod&&!e.altKey&&S.notes[cur]){const n=S.notes[cur];if(isEmpty(n))editBlock(n.blocks[0].id);else{const last=n.blocks.at(-1);if(/^(!\[|\||\$\$|```)/.test(last.text)||!last.text.trim()&&false){const nb={id:uid(),text:'',indent:0};n.blocks.push(nb);renderNote();editBlock(nb.id)}else editBlock(last.id,'end')}}
 });
 addEventListener('mousemove',()=>document.body.classList.remove('typing'));
 /* el navegador puede guardar la página y devolverla tal cual al volver atrás: la nota vacía vuelve con ella */
@@ -9585,19 +9593,21 @@ function keepFocus(root,fn){const ae=document.activeElement,k=ae&&ae!==root&&roo
 /* hidden panels must not be reachable with Tab */
 function syncInert(){const c=document.body.classList,ob=$('#onb'),sp=$('#setp'),setOpen=!!sp&&!sp.hidden,block=(!ob.hidden&&!ob.classList.contains('out'))||!$('#lock').hidden||setOpen;
  if(sp)sp.inert=!$('#mdl').hidden||!$('#lock').hidden;
- ['#main','#tbar .tb-l','#tbar .tb-c','#tbar .tb-r','#sbR','#toc','#bsbar','#find','#vw','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block});
+ ['#main','#tbar .tb-l','#tbar .tb-c','#tbar .tb-r','#sbR','#toc','#bsbar','#find','#vw','#dkpill'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=block||(q==='#main'&&!!$('#cx'))});
  const sb=$('#sb'),lp=$('#lp');if(sb)sb.inert=block||!c.contains('sb-open');if(lp)lp.inert=block||!c.contains('lp-open')}
 new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(syncInert).observe($('#onb'),{attributes:true,attributeFilter:['hidden','class']});new MutationObserver(syncInert).observe($('#lock'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(syncInert).observe($('#mdl'),{attributes:true,attributeFilter:['hidden']});
 /* remember where the caret was, so closing a dialog puts you back exactly there */
 let LASTED=null;document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('#blocks textarea.ed')){const bk=t.closest('[data-id]');if(bk)LASTED={id:bk.dataset.id,pos:t.selectionStart,note:cur}}},true);
-function backToEditor(){if(onPhone()){if(document.querySelector('#blocks .blk.editing')){renderNote();hideTb()}return}if(mode!=='write'||!S||!S.notes[cur])return;if(LASTED&&LASTED.note===cur&&S.notes[cur].blocks.some(b=>b.id===LASTED.id)){editBlock(LASTED.id,LASTED.pos)}else focusEditor()}
+/* con el chat abierto, se escribe en él: la nota está detrás y no se ve */
+function toChat(){const t=$('#cx textarea');if(t&&t.offsetParent)t.focus({preventScroll:true});return !!$('#cx')}
+function backToEditor(){if(!onPhone()&&toChat())return;if(onPhone()){if(document.querySelector('#blocks .blk.editing')){renderNote();hideTb()}return}if(mode!=='write'||!S||!S.notes[cur])return;if(LASTED&&LASTED.note===cur&&S.notes[cur].blocks.some(b=>b.id===LASTED.id)){editBlock(LASTED.id,LASTED.pos)}else focusEditor()}
 /* any keyboard navigation shows the hidden top buttons again */
 addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape'||e.key==='F6')document.body.classList.remove('typing')},true);
 document.addEventListener('focusin',e=>{if(!(e.target.closest&&e.target.closest('#blocks')))document.body.classList.remove('typing')});
 function kbSidebar(force){const on=force??!document.body.classList.contains('sb-open');if(editing)commitEdit();toggleSidebar(on);if(on)setTimeout(sbFocus,70);else focusEditor()}
 function sbItems(){const seen=new Set();return [...document.querySelectorAll('#sb button,#sb [tabindex="0"]')].filter(x=>!x.matches('[data-fold],.ibtn,[data-fmenu]')&&x.offsetParent&&!seen.has(x)&&seen.add(x))}
 function sbFocus(sel){const it=sbItems();const a=(sel&&document.querySelector(sel))||document.querySelector('#sb .row.on')||it[0];a&&a.focus({preventScroll:false})}
-function focusEditor(){if(onPhone())return;const n=S.notes[cur];if(!n||mode!=='write')return;const b=n.blocks.length>1?n.blocks[n.blocks.length-1]:n.blocks[0];editBlock(b.id,'end')}
+function focusEditor(){if(onPhone()||toChat()||READ.on)return;const n=S.notes[cur];if(!n||mode!=='write')return;const b=n.blocks.length>1?n.blocks[n.blocks.length-1]:n.blocks[0];editBlock(b.id,'end')}
 $('#sb').addEventListener('keydown',e=>{const it=sbItems(),el=document.activeElement,i=it.indexOf(el);if(i<0&&!['Escape'].includes(e.key))return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();it[(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length]?.focus();return}
  if(e.key==='Home'||e.key==='End'){e.preventDefault();(e.key==='Home'?it[0]:it.at(-1))?.focus();return}
@@ -12917,7 +12927,7 @@ ivEl.hidden = true;
 ivEl.setAttribute('role', 'dialog');
 ivEl.setAttribute('aria-modal', 'true');
 document.body.append(ivEl);
-function imView(id, k = 0) {
+function imView(id, k = 0) { // en modo lectura, sin lo que la cambia: reading.css
   if (!imBlk(id)) return;
   closePop(false);
   IV = { id, k, z: 1, x: 0, y: 0, from: document.activeElement };
@@ -15031,15 +15041,18 @@ function tbMenu() {
 const tbName = (id, l, k) => { const b = $(id); b.setAttribute('aria-label', l); b.title = k ? `${l} (${k})` : l; };
 EXT.bar = () => {
   if (onPhone()) return;
-  const sb = document.body.classList.contains('sb-open'), cx = $('#cx'), li = !!cx && (cx.classList.contains('col') || cx.classList.contains('lst')), dk = effDark(), key = [LANG, sb, !!cx, li, dk].join();
+  const sb = document.body.classList.contains('sb-open'), cx = $('#cx'), li = !!cx && (cx.classList.contains('col') || cx.classList.contains('lst')), dk = effDark(), at = readHere(), key = [LANG, sb, !!cx, li, dk, at, simOn()].join();
   if (!TB.t) TB.t = setTimeout(tbMark, 0);
   if (TB.lang === key) return;
   TB.lang = key;
+  if (READ.on && simOn()) readSet(false, true); else readCap();
   tbName('#tbMenu', LX('Menú', 'Menu'));
   tbName('#sbBtn', sb ? LX('Cerrar la barra lateral', 'Close the sidebar') : LX('Abrir la barra lateral', 'Open the sidebar'), MOD + '.');
   $('#sbBtn').setAttribute('aria-expanded', sb);
   tbName('#tbBack', LX('Atrás', 'Back'), isMac ? '⌘[' : 'Alt+←');
   tbName('#tbFwd', LX('Adelante', 'Forward'), isMac ? '⌘]' : 'Alt+→');
+  tbName('#mW', LX('Modo escritura', 'Writing mode'), ALT + 'L');
+  tbName('#mR', LX('Modo lectura', 'Reading mode'), ALT + 'L');
   tbName('#srchBtn', tr('Buscar'), MOD + 'K');
   tbName('#helpB', LX('Atajos del teclado', 'Keyboard shortcuts'), 'F1');
   tbName('#themeB', dk ? LX('Pasar a modo claro', 'Switch to light mode') : LX('Pasar a modo oscuro', 'Switch to dark mode'));
@@ -15105,10 +15118,87 @@ if (DESK) (() => {
   /* sin ratón, Kerno se ve como en un teléfono: ahí la barra la pone Windows */
   const mq = matchMedia('(pointer:coarse)'), deco = () => run(() => W.setDecorations(mq.matches));
   mq.addEventListener?.('change', deco);
-  if (mq.matches) deco();
+  deco();
   winNames();
-  size();
+  run(async () => { if (await W.isFullscreen()) document.documentElement.classList.add('dk-fs'); size(); }); // si se cerró a pantalla completa, vuelve así
 })();
+/* ---------- modo lectura ----------
+   La nota, sin nada que la cambie sin querer: se selecciona y se copia como en una página, se siguen los enlaces, se pliegan
+   las secciones, se destapan los datos, se amplían las fotos y se marcan las tareas. Todo lo demás espera al modo escritura.
+   Es del ordenador: en el móvil una nota ya se lee sin editarla hasta que se toca. */
+const readHere = () => mode === 'write' && !VW.open && !$('#cx');
+/* los dos botones: en Inicio, en Repaso o en el chat no hay ninguno puesto */
+function readCap() {
+  const at = readHere();
+  $('.cap').classList.toggle('off', !at);
+  $('#mW').setAttribute('aria-pressed', at && !READ.on);
+  $('#mR').setAttribute('aria-pressed', at && READ.on);
+  moveInd();
+}
+function readSet(on, quiet) {
+  on = !!on && !onPhone() && !simOn();
+  if (on === READ.on) return readCap();
+  if (on) {
+    if (editing) commitEdit();
+    clearBsel(); clearTS(); selEnd(true); closeMenu();
+    if (CHA) chClose();
+    closePop(false);
+    $('#selbar').hidden = true;
+    if ($('#chs') && !$('#chs').hidden) csClose();
+  }
+  READ.on = on;
+  document.body.classList.toggle('reading', on);
+  getSelection()?.removeAllRanges();
+  readCap();
+  updateHint();
+  if (!quiet) document.activeElement?.closest?.('#blocks') && document.activeElement.blur();
+}
+/* desde donde se esté, a la nota */
+function readGo(on) {
+  if ($('#cx')) EXT.chatClose();
+  if (VW.open) closeView();
+  if (mode !== 'write') setMode('write');
+  if (on && isEmpty(S.notes[cur])) { readSet(false); return toast(LX('Esta nota está vacía: aún no hay nada que leer', 'This note is empty: there is nothing to read yet')); }
+  readSet(on);
+}
+const readKey = () => { if (!onPhone() && !simOn() && $('#mdl').hidden && $('#pal').hidden) readGo(!(READ.on && readHere())); };
+$('#mW').addEventListener('click', () => readGo(false));
+$('#mR').addEventListener('click', () => readGo(true));
+
+/* lo que sí funciona al leer */
+const READOK = 'a.url,.wl,.tag,.cpy,.apl,.awv,[data-fo],.cz,.tg,.cb,.tck,.ch-tk,.prop,.prop-all,.ain,.bli';
+const readIn = e => READ.on && readHere() && !document.body.classList.contains('lkd') && e.target.closest?.('#main');
+for (const ev of ['pointerdown', 'mousedown', 'click', 'dblclick', 'contextmenu', 'dragstart', 'dragover', 'drop', 'beforeinput', 'cut']) addEventListener(ev, e => {
+  const m = readIn(e);
+  if (!m) return;
+  if (/^(dragstart|dragover|drop|beforeinput)$/.test(ev)) { if (e.target.closest('.prop,.prop-all,.ain')) return; e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (e.target.closest(READOK)) return;
+  e.stopImmediatePropagation();
+  if (ev === 'mousedown') { closePop(false); if (e.target.closest('button,.img .im')) e.preventDefault(); else if (!e.button && !e.shiftKey && e.detail < 2) getSelection()?.removeAllRanges(); /* si no, arrastrar sobre lo ya elegido no elige */ return; }
+  if (ev !== 'click') return;
+  const im = e.target.closest('.img .im');
+  if (im) imView(im.closest('.blk').dataset.id, +im.dataset.k);
+}, true);
+/* el teclado mueve la página */
+addEventListener('keydown', e => {
+  if (!READ.on || !readHere() || e.ctrlKey || e.metaKey || e.altKey || !$('#mdl').hidden || !$('#pal').hidden || !$('#pop').hidden || !$('#onb').hidden || !$('#lock').hidden || document.body.classList.contains('lkd') || ($('#setp') && !$('#setp').hidden)) return;
+  const t = e.target;
+  if (t !== document.body && !t.closest?.('#main') || t.matches?.('input,textarea,select') || (/^( |Enter)$/.test(e.key) && t.closest?.('button,a,[role=button]'))) return;
+  const m = $('#main'), H = m.clientHeight, y = { ArrowDown: 60, ArrowUp: -60, PageDown: H * .9, PageUp: -H * .9, ' ': H * .9 * (e.shiftKey ? -1 : 1), Home: -1e7, End: 1e7 }[e.key];
+  if (!y || (e.shiftKey && e.key !== ' ')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  m.scrollBy({ top: y, behavior: RM() || Math.abs(y) < 100 || e.repeat ? 'auto' : 'smooth' });
+}, true);
+/* Ctrl+A: solo la nota */
+addEventListener('keydown', e => {
+  if (!READ.on || !readHere() || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'a' || e.target.matches?.('input,textarea') || !$('#mdl').hidden || !$('#pal').hidden) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  getSelection().selectAllChildren($('#blocks'));
+}, true);
+CMDS.push({ id: 'read', g: 'Vista', note: 1, label: () => (READ.on ? tr('Modo escritura') : tr('Modo lectura')), d: 'Leer sin cambiar nada sin querer', kw: 'lectura leer reading read escritura writing editar edit bloquear', gl: '▤', hint: ALT + 'L', run: () => readGo(!READ.on) });
+Object.assign(I18N, { 'Lectura': 'Reading', 'Modo lectura': 'Reading mode', 'Modo escritura': 'Writing mode', 'Leer sin cambiar nada sin querer': 'Read without changing anything by accident' });
 /* ---------- color de texto ----------
    El color no se escribe en el texto: va aparte, en b.co = { t: el texto al que se refiere, r: [[desde, hasta, letra, fondo]] }.
    Así no hay marcas que ver ni que borrar sin querer, y buscar, las fechas, la IA y las tarjetas leen el texto limpio.

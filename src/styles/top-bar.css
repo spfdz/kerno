@@ -7,7 +7,7 @@
 #tbar .ib{flex:none;width:34px;height:32px}#tbar .ib:disabled{opacity:.36;background:none;color:var(--ink2)}#tbar .ib.on,body:is(.o-pop,#_) #tbMenu[aria-expanded=true]{background:var(--sel);color:var(--ink-h)}
 #pop .pk{display:flex;align-items:center;gap:28px}#pop .pk kbd{margin-left:auto;color:var(--ink2)}
 /* dentro del chat solo queda lo que sirve en el chat */
-body:is(.o-cx,#_) #tbar :is(#addBtn,#aiBtn,#micBtn){display:none}body:is(.o-cx,#_) .cap .ind{opacity:0}body:is(.o-cx,#_) .cap button[aria-pressed=true]{color:var(--ink2)}
+body:is(.o-cx,#_) #tbar :is(#addBtn,#aiBtn,#micBtn){display:none}
 #tbBack svg,#tbFwd svg{transition:transform var(--t2) var(--e)}#tbBack:not(:disabled):active svg{transform:translateX(-2px)}#tbFwd:not(:disabled):active svg{transform:translateX(2px)}
 body.ph #tbar{display:none}
 /* los botones de la ventana, siempre a mano: por encima de Ajustes, de la bienvenida y de lo que haya */

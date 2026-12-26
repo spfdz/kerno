@@ -1,6 +1,6 @@
 /* ---------- buscar y reemplazar en la nota ---------- */
 const F={m:[],i:0};
-function openFind(rep){let pre='';if(editing){const ta=document.querySelector('.ed');if(ta)pre=ta.value.slice(ta.selectionStart,ta.selectionEnd);commitEdit()}if(pre&&!pre.includes('\n'))$('#fq').value=pre;$('#find').hidden=false;if(rep)$('#frow').hidden=false;$('#fq').focus();$('#fq').select();runFind()}
+function openFind(rep){if(READ.on)rep=false;let pre='';if(editing){const ta=document.querySelector('.ed');if(ta)pre=ta.value.slice(ta.selectionStart,ta.selectionEnd);commitEdit()}if(pre&&!pre.includes('\n'))$('#fq').value=pre;$('#find').hidden=false;if(rep)$('#frow').hidden=false;$('#fq').focus();$('#fq').select();runFind()}
 function closeFind(){const inF=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#find');$('#find').hidden=true;$('#frow').hidden=true;F.m=[];clearFindMarks();if(inF&&!editing)backToEditor()}
 function findMatches(){const q=nrm($('#fq').value);F.m=[];const n=S.notes[cur];if(!q||!n)return;n.blocks.forEach(b=>{if(/^!\[/.test(b.text))return;const t=nrm(b.text);let p=0;while((p=t.indexOf(q,p))>=0){F.m.push({b:b.id,s:p,e:p+q.length});p+=q.length}})}
 function runFind(keep){findMatches();if(!keep)F.i=0;F.i=Math.max(0,Math.min(F.i,F.m.length-1));$('#fc').textContent=F.m.length?`${F.i+1} de ${F.m.length}`:($('#fq').value?'Sin resultados':'');applyFind(true)}

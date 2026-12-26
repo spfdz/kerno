@@ -78,7 +78,7 @@ const coKind=k=>({info:'info',nota:'info',note:'info',tip:'tip',consejo:'tip',wa
 // un recuadro se escribe dentro de su recuadro: la marca «> [!tip] » sigue en el texto, pero ni se ve ni se puede entrar en ella
 const COPRE=/^>\s?\[!\w+\]\s?/,coKeep=ta=>{const k=ta._pre;if(k&&ta.selectionStart<k&&(COPRE.test(ta.value)||HANG.test(ta.value)))ta.setSelectionRange(k,Math.max(k,ta.selectionEnd),ta.selectionDirection)};
 document.addEventListener('selectionchange',()=>{const t=document.activeElement;if(t?._pre)coKeep(t)});
-function editBlock(id,pos='end',end){if(lkShut(S.notes[cur]))return void(onPhone()||lkFocus());
+function editBlock(id,pos='end',end){if(lkShut(S.notes[cur]))return void(onPhone()||lkFocus());if(READ.on)return;
  {const b0=S.notes[cur]?.blocks.find(x=>x.id===id);if(b0&&MEDIA.test(b0.text)){if(editing)commitEdit();if(pos==='name')return b0.text.includes('](img:')?imCaption(id,0):mediaName(b0);return selectBlocks(id)}}
  if(TS)clearTS();
  if($('#main').inert&&typeof syncInert==='function')syncInert();
