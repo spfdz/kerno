@@ -5,7 +5,8 @@ import { start, note, lines, engine, serve } from './helper.mjs';
 const TICKET = [['CORNER SHOP'], ['Date: 14/11/2024 18:42'], ['Whole milk', '1.15'], ['Bread', '1.89'], ['Shampoo', '4.99'], ['TOTAL', '8.03'], ['Next visit: 3 January 2031']];
 /* a stand-in for the reader: gives those lines and counts how many times it is asked */
 const stub = (page, rows = TICKET) => page.evaluate((R) => { window.__n = 0; window.__ocr = async () => { __n++; return R.map((r, i) => ({ t: r.join('  '), s: 99, b: r.map((_, k) => [100 + k * 500, 50 + i * 120, 300, 80]) })); }; }, rows);
-const pic = (page, w = 400, h = 300, text = '') => page.evaluate(([w, h, text]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.font = '34px sans-serif'; text.split('\n').forEach((t, i) => g.fillText(t, 40, 70 + i * 60)); return { d: c.toDataURL('image/jpeg', 0.9), w, h }; }, [w, h, text]);
+/* the letter always comes with Kerno, so the photo is the same on every computer */
+const pic = (page, w = 400, h = 300, text = '', font = '34px "Inter Variable", sans-serif') => page.evaluate(async ([w, h, text, font]) => { await document.fonts.load(font); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.font = font; text.split('\n').forEach((t, i) => g.fillText(t, 40, 70 + i * 60)); return { d: c.toDataURL('image/jpeg', 0.9), w, h }; }, [w, h, text, font]);
 const open = async (page) => { await page.locator('#blocks .im').first().click(); await page.click('#imt [data-im=ocr]'); await expect(page.locator('.oc-t')).toBeVisible(); };
 
 test.describe('with a stand-in', () => {

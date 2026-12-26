@@ -146,12 +146,16 @@ test('the bar slides: the AI beside +, and more buttons to the right', async ({ 
   await k.type('Nota\nuno\ndos\n');
   const keys = await page.locator('#tb .tb-x [data-tb]').evaluateAll((L) => L.map((b) => b.dataset.tb));
   expect(keys.slice(0, 3)).toEqual(['add', 'ai', 'task']);
-  const c = await page.context().newCDPSession(page), b = await page.locator('#tb').boundingBox(), y = b.y + 20;
-  const touch = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  await touch('touchStart', 250);
-  for (let i = 1; i < 9; i++) { await touch('touchMove', 250 - i * 25); await page.waitForTimeout(16); }
-  await touch('touchEnd');
-  await expect.poll(() => page.evaluate(() => document.querySelector('.tb-x').scrollLeft)).toBeGreaterThan(120);
+  const c = await page.context().newCDPSession(page), at = () => page.evaluate(() => document.querySelector('.tb-x').scrollLeft);
+  await page.locator('#tb').evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0)))); // it has finished coming up
+  await expect(async () => {
+    const y = (await page.locator('#tb').boundingBox()).y + 20;
+    const touch = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await touch('touchStart', 250);
+    for (let i = 1; i < 9; i++) { await touch('touchMove', 250 - i * 25); await page.waitForTimeout(16); }
+    await touch('touchEnd');
+    await expect.poll(at, { timeout: 1500 }).toBeGreaterThan(120);
+  }).toPass({ timeout: 15000 });
   await page.waitForTimeout(400); // it settles
   await expect(page.locator('#blocks textarea.ed')).toBeFocused(); // sliding does not press anything nor closes the keyboard
   const L = (await lines(page)).filter(Boolean);

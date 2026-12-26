@@ -2,6 +2,11 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.11] - Unreleased
+
+### Text in photos
+- Phone numbers and other long numbers keep their spaces with more kinds of letter: 612 345 678 no longer turns into 612 345678.
+
 ## [0.5.10] - 2026-12-26
 
 ### Two ways to use Kerno: Full and Simple

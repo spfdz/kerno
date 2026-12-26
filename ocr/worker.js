@@ -108,6 +108,34 @@ function around(H) {
 }
 
 /* ---------- qué pone ---------- */
+const DIG = /^[0-9]$/;
+/* Entre dos cifras, el modelo se come a veces el espacio («612 345678»): se mira en la imagen. Es un espacio si el hueco es ancho
+   para la altura de las cifras y para los demás huecos de esa línea. El 1 deja más aire a los lados. Devuelve qué letras lo llevan delante. */
+function holes(g, w, C) {
+  const d = g.getImageData(0, 0, w, 48).data, V = new Uint8Array(w * 48), H = new Array(256).fill(0), O = new Set(), G = [];
+  for (let i = 0; i < V.length; i++) { V[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; H[V[i]]++; }
+  const at = f => { let k = 0, n = f * V.length; while (k < 255 && (n -= H[k]) > 0) k++; return k; }, lo = at(0.03), hi = at(0.97), mid = at(0.5);
+  if (hi - lo < 40) return O;
+  // el fondo es lo que más hay; la tinta, lo que se aparta de él
+  const dark = mid - lo > hi - mid, cut = dark ? mid - (mid - lo) * 0.4 : mid + (hi - mid) * 0.4, ink = i => (dark ? V[i] < cut : V[i] > cut);
+  const col = x => { for (let y = 8; y < 40; y++) if (ink(y * w + x)) return true; return false; };
+  const tall = [];
+  C.forEach(([x, i], k) => {
+    if (!DIG.test(x)) return;
+    const X = i * 8 + 4;
+    let a = 48, b = -1;
+    for (let y = 2; y < 46; y++) for (let u = Math.max(0, X - 5); u < Math.min(w, X + 6); u++) if (ink(y * w + u)) { if (y < a) a = y; b = y; break; }
+    if (b > a) tall.push(b - a + 1);
+    if (!k || !DIG.test(C[k - 1][0])) return;
+    let n = 0, best = 0;
+    for (let u = Math.max(0, C[k - 1][1] * 8); u < Math.min(w, i * 8 + 8); u++) { n = col(u) ? 0 : n + 1; if (n > best) best = n; }
+    G.push([k, best, x === '1' || C[k - 1][0] === '1']);
+  });
+  const m = L => L.sort((a, b) => a - b)[L.length >> 1], h = m(tall), q = m(G.map(x => x[1]));
+  if (!h || G.length < 3) return O;
+  for (const [k, n, one] of G) if (n >= h * (one ? 0.52 : 0.36) && n >= q * 1.8) O.add(k);
+  return O;
+}
 async function read(img, q, turn) {
   let { w, h, a } = q;
   if (turn != null) { if (turn % 2) [w, h] = [h, w]; a += (turn * Math.PI) / 2; }
@@ -129,8 +157,9 @@ async function read(img, q, turn) {
   }
   // un hueco de casi dos letras sin nada es un espacio que se le ha pasado
   const G = C.slice(1).map((x, i) => x[1] - C[i][1]).sort((x, y) => x - y), gap = Math.max(4, (G[G.length >> 1] || 0) * 2.1);
+  const N = C.some(([x], k) => k && DIG.test(x) && DIG.test(C[k - 1][0])) ? holes(g, cw, C) : null;
   let t = '';
-  C.forEach(([x, i], k) => { t += (k > 3 && G.length > 5 && !/[ mw@…—]/i.test(x + C[k - 1][0]) && i - C[k - 1][1] >= gap ? ' ' : '') + x; });
+  C.forEach(([x, i], k) => { t += (N?.has(k) || (k > 3 && G.length > 5 && !/[ mw@…—]/i.test(x + C[k - 1][0]) && i - C[k - 1][1] >= gap) ? ' ' : '') + x; });
   return [t.trim(), c ? s / c : 0];
 }
 
