@@ -25,7 +25,7 @@ test('one guide note, whose steps tick themselves and never reach Home', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('#blocks .t-task .cb.on')).toHaveCount(1);
   await side(page, 'all');
-  await expect(page.locator('#lp .li[data-id]')).toHaveCount(1);
+  await expect(page.locator('#vw .bkn')).toHaveCount(1);
   await side(page, 'today');
   await expect(page.locator('#blocks .t-task .cb.on')).toHaveCount(3);
   for (const t of ['today', 'cal', 'tasks', 'ideas']) { await page.click(`[data-vt=${t}]`); await expect(page.locator('#vw .vi')).toHaveCount(0); }
@@ -96,7 +96,7 @@ test('deleting a note from the list leaves you where you were', async ({ page })
   };
   const open = () => page.evaluate(() => __kerno.S().notes[__kerno.cur()]?.blocks[0].text);
   await side(page, 'today');
-  await side(page, 'all');
+  await page.evaluate(() => __kerno.list({ kind: 'all' }));
   await expect(page.locator('#vw .vi')).toHaveCount(1);
   await bin('House');
   await expect(page.locator('#vw .vi')).toHaveCount(0);
@@ -107,7 +107,7 @@ test('deleting a note from the list leaves you where you were', async ({ page })
   await side(page, 'queue');
   await page.click('#rv [data-a=start]');
   await page.keyboard.press('Space');
-  await side(page, 'all');
+  await page.evaluate(() => __kerno.list({ kind: 'all' }));
   await expect(page.locator('#rv .grades button')).toHaveCount(4);
   await bin('Biology');
   await expect(page.locator('#rv .card')).toHaveCount(0);

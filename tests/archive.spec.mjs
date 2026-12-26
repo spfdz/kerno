@@ -93,7 +93,7 @@ test('on a computer, from its menu, with its own place in the sidebar', async ({
   const page = await open(browser, { viewport: { width: 1280, height: 800 } });
   await page.keyboard.press('Control+Period');
   await expect(page.locator('#sb [data-nav=arch]')).toHaveCount(0);
-  await page.click('#sb [data-nav=all]');
+  await page.evaluate(() => __kerno.list({ kind: 'all' }));
   await li(page, 'Trip').click({ button: 'right' });
   await page.locator('#pop button', { hasText: 'Archive' }).click();
   await expect(li(page, 'Trip')).toHaveCount(0);

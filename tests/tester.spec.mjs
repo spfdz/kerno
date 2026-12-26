@@ -17,7 +17,7 @@ test('with the app in English, what is written in Spanish stays as it is', async
   const all = async () => (await page.locator('body').innerText()).split('\n').map((x) => x.trim());
   await page.locator('#sb .nm', { hasText: 'All notes' }).click();
   await page.locator('#sb [data-folder=Trabajo]').click();
-  await expect(page.locator('#lp .lph')).toContainText('Trabajo');
+  await expect(page.locator('#vw h1')).toHaveText('Trabajo');
   await page.evaluate(() => __kerno.openView('tasks'));
   await expect(page.locator('#vw .vtx', { hasText: 'Restaurar' })).toHaveCount(1);
   await expect(page.locator('#vw')).toContainText('Tabla');

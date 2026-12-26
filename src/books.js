@@ -1,7 +1,7 @@
 /* ---------- las carpetas ----------
    Son S.folders y n.folder; el icono y el color van en S.fic[f] = { i: icono, c: color }.
-   En el móvil y la tableta se ven en Notas, encima de las notas sueltas; en el ordenador tienen su página (VW.tab = 'books') y
-   su sitio en la barra. VW.f es la carpeta que está abierta en esa página. */
+   En el móvil y la tableta se ven en Notas, encima de las notas sueltas; en el ordenador están en la página Todas las notas
+   (VW.tab = 'books') y, en la barra, dentro de ella. VW.f es la carpeta que está abierta en esa página. */
 /* De momento todas son de este color. Con null, cada una lleva el suyo, que sigue guardado, y se puede elegir al crearla. */
 const BKHUE = 'blue';
 const NBC = { blue: '#2f6fd6', green: '#2b7a5c', orange: '#b85c22', violet: '#6b57c8', pink: '#b5416f', teal: '#23707f', sand: '#87693f', ink: '#434855' };
@@ -34,6 +34,13 @@ const bkWay = f => f.replaceAll('/', ' › ');
 const bkO = f => S.fic?.[f]?.o ?? 1e9;
 const bkAt = up => S.folders.filter(f => bkUp(f) === up).sort((a, b) => bkO(a) - bkO(b) || a.localeCompare(b));
 const bkTops = () => bkAt(''), bkKids = bkAt, bkIn = f => S.folders.filter(k => k.startsWith(f + '/'));
+/* las fijadas, por el orden en que se fijaron */
+const bkPins = () => S.folders.filter(f => S.fic?.[f]?.p).sort((a, b) => S.fic[a].p - S.fic[b].p || a.localeCompare(b));
+function bkPin(f, on = !S.fic?.[f]?.p) {
+  const set = v => { (S.fic ||= {})[f] = { i: '', ...S.fic[f], t: Date.now() }; v ? (S.fic[f].p = Date.now()) : delete S.fic[f].p; save(); renderSidebar(); bkFlip(bkSee); };
+  set(on);
+  toast(on ? LX('Carpeta fijada', 'Folder pinned') : LX('Carpeta desfijada', 'Folder unpinned'), { label: 'Deshacer', fn: () => S.folders.includes(f) && set(!on) });
+}
 const bkTree = (up = '') => bkAt(up).flatMap(f => [f, ...bkTree(f)]);
 /* las notas de una carpeta, con las de las que tiene dentro; own: solo las suyas */
 const bkNotes = (f, own) => notesList().filter(n => n.folder === f || (!own && n.folder.startsWith(f + '/')));
@@ -72,13 +79,32 @@ const bkSubs = f => { const K = bkKids(f); return K.length ? `<section class="bk
 const bkEmpty = f => `<div class="ph-none bk-0"><b>${LX('Esta carpeta está vacía', 'This folder is empty')}</b><p>${LX('Escribe una nota nueva o mete aquí las que ya tienes.', 'Write a new note or add the ones you already have.')}</p></div>`;
 
 /* ---------- la página del ordenador ---------- */
-const bkRow = n => `<button class="bkn" data-id="${n.id}"><i>${isIco(n.icon) ? icoHTML(n.icon, 20) : sv(PI.notes, 19)}</i><span><b>${esc(titleOf(n))}${n.pinned ? sv(PI.pin, 13) : ''}</b><small>${lkTag(n, 14)}${esc(sumUp(n) || tr('Sin contenido'))}</small></span><time>${esc(phWhen(S.settings.sort === 'created' ? n.created : edOf(n)))}</time></button>`;
-const bkRows = L => { const so = S.settings.sort, R = L.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || (so === 'name' ? titleOf(a).localeCompare(titleOf(b)) : so === 'created' ? b.created - a.created : edOf(b) - edOf(a))); return `<div class="bkns">${R.slice(0, VW.cap).map(bkRow).join('')}</div>${R.length > VW.cap ? restBtn(R.length - VW.cap) : ''}`; };
+const bkRow = (n, all) => `<button class="bkn${SEL.on && SEL.ids.has(n.id) ? ' pk' : ''}" data-id="${n.id}"><i data-pick title="${LX('Seleccionar', 'Select')}"><em class="lck${SEL.on && SEL.ids.has(n.id) ? ' on' : ''}" aria-hidden="true">${sv(SLI.check, 14)}</em>${isIco(n.icon) ? icoHTML(n.icon, 20) : sv(PI.notes, 19)}</i><span><b>${esc(titleOf(n))}${n.pinned && !all ? sv(PI.pin, 13) : ''}</b><small>${lkTag(n, 14)}${esc(sumUp(n) || tr('Sin contenido'))}</small></span>${all && n.folder ? `<span class="bkn-f" translate="no">${bkMini(n.folder, 15)}<span>${esc(folderName(n.folder))}</span></span>` : ''}<time>${esc(phWhen(S.settings.sort === 'created' ? n.created : edOf(n)))}</time></button>`;
+/* como se ordena la lista de notas; de lo que se ve, en su orden, sale lo que se elige de una vez (BKV) */
+let BKV = [];
+function bkSortN(L) {
+  const so = S.settings.sort, O = so === 'manual' ? new Map((S.order || []).map((id, i) => [id, i])) : null, at = n => O.get(n.id) ?? -1;
+  return L.slice().sort((a, b) => (so === 'name' ? titleOf(a).localeCompare(titleOf(b)) : so === 'created' ? b.created - a.created : (O && at(a) - at(b)) || edOf(b) - edOf(a)));
+}
+/* las notas, por fechas si se ordenan por fecha */
+function bkRows(L, all) {
+  const R = bkSortN(L), V = all ? R : R.sort((a, b) => !!b.pinned - !!a.pinned), cut = V.slice(0, VW.cap), G = all ? simGroups(cut) : [['', cut]];
+  BKV.push(...cut);
+  return G.map(([t, N]) => `${t ? `<h3 class="bk-d">${esc(t)}</h3>` : ''}<div class="bkns">${N.map(n => bkRow(n, all)).join('')}</div>`).join('') + (V.length > cut.length ? restBtn(V.length - cut.length) : '');
+}
+const bkSelBar = () => `<div class="bk-sl"><button class="lnk2" id="selA"></button><button class="ib" id="selX" aria-label="${LX('Dejar de seleccionar', 'Stop selecting')}" title="${LX('Dejar de seleccionar', 'Stop selecting')}">${IC.x}</button></div>`;
+const bkTools = f => (SEL.on ? bkSelBar() : `<button class="ib" data-bksort aria-haspopup="menu" aria-label="${tr('Ordenar')}" title="${tr('Ordenar')}">${IC.sort}</button><button class="ib" data-bksel aria-label="${LX('Seleccionar notas', 'Select notes')}" title="${LX('Seleccionar notas', 'Select notes')}">${sv(PI.sel, 19)}</button>${f ? `<button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button>` : ''}`);
+/* Todas las notas: lo fijado, las carpetas y, debajo, cada nota esté donde esté */
 function bkPage() {
-  const f = VW.f;
-  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${bkUp(f) ? ' translate="no"' : ''}>${bkUp(f) ? esc(folderName(bkUp(f))) : LX('Carpetas', 'Folders')}</span></button><span></span><button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button></div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
-  const L = bkTops(), S0 = bkLoose();
-  return `<h1>${LX('Carpetas', 'Folders')}</h1>${L.length ? '' : `<p class="bk-p">${LX('Junta en una carpeta las notas de lo mismo: una asignatura, un viaje, el trabajo.', 'Keep notes about the same thing in a folder: a subject, a trip, work.')}</p>`}${bkGrid(L)}${S0.length ? `<div class="bk-s"><h2>${LX('Notas sueltas', 'Loose notes')}<span>${S0.length}</span></h2>${L.length ? `<p>${LX('Arrastra una hasta una carpeta para meterla.', 'Drag one onto a folder to put it in.')}</p>` : ''}</div>${bkRows(S0)}` : ''}`;
+  const f = VW.f, h2 = (t, k, x = '') => `<div class="bk-s"><h2>${t}<span>${k}</span></h2>${x}</div>`;
+  BKV = [];
+  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${bkUp(f) ? ' translate="no"' : ''}>${bkUp(f) ? esc(folderName(bkUp(f))) : tr('Todas las notas')}</span></button><span></span>${bkTools(f)}</div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
+  const N = notesList(), P = bkPins(), L = bkTops().filter(x => !P.includes(x)), pn = bkSortN(N.filter(n => n.pinned)), rest = N.filter(n => !n.pinned), any = P.length + pn.length, cut = !BKALL && L.length > 11; // con muchas, las notas no se quedan al final de todo
+  BKV.push(...pn);
+  return `<div class="bk-hh"><h1>${tr('Todas las notas')}</h1><span></span>${bkTools()}</div>
+  ${any ? `${h2(tr('Fijadas'), any)}${P.length ? `<section class="bks pins" aria-label="${LX('Carpetas fijadas', 'Pinned folders')}">${P.map(bkTile).join('')}</section>` : ''}${pn.length ? `<div class="bkns">${pn.map(n => bkRow(n, 1)).join('')}</div>` : ''}` : ''}
+  ${h2(LX('Carpetas', 'Folders'), L.length || '', S.folders.length ? `<button class="bk-nw" data-bknew="">${sv(PI.plus, 16)}${LX('Nueva', 'New')}</button>` : `<p>${LX('Junta en una carpeta las notas de lo mismo: una asignatura, un viaje, el trabajo.', 'Keep notes about the same thing in a folder: a subject, a trip, work.')}</p>`)}${L.length || !S.folders.length ? bkGrid(cut ? L.slice(0, 10) : L, '', S.folders.length ? 0 : 1) : ''}${cut || (BKALL && L.length > 11) ? `<button class="bk-all" data-bkall>${cut ? LX(`Ver las ${L.length} carpetas`, `See all ${L.length} folders`) : LX('Ver menos', 'See fewer')}</button>` : ''}
+  ${rest.length ? `${h2(tr('Notas'), rest.length)}${bkRows(rest, 1)}` : ''}`;
 }
 
 /* ---------- abrirla: las hojas salen ----------
@@ -274,6 +300,7 @@ function folderMenu(btn) {
     { label: LX('Nueva nota aquí', 'New note here'), ic: PI.pen, fn: () => newNoteOpen(f) },
     { label: LX('Meter notas…', 'Add notes…'), ic: BKIN, fn: () => bkPick(f) },
     { label: LX('Nueva carpeta dentro…', 'New folder inside…'), ic: BKADD, fn: () => folderDialog(f, to => { bkSee(); toast(LX('Carpeta creada', 'Folder created')); }) },
+    { label: S.fic?.[f]?.p ? tr('Desfijar') : tr('Fijar'), ic: PI.pin, fn: () => bkPin(f) },
     { label: LX('Nombre e icono…', 'Name and icon…'), ic: '<path d="M5.500 7.500v-2h13v2M12 5.500v13M9.500 18.500h5"/>', fn: () => bkDialog(f) },
     ...(S.folders.length > 1 ? [{ label: LX('Mover la carpeta…', 'Move the folder…'), ic: BKOUT, fn: () => bkMoveDialog(f) }] : []),
     ...(bkAt(bkUp(f)).some(x => bkO(x) < 1e9) ? [{ label: LX('Ordenar de la A a la Z', 'Sort from A to Z'), ic: PI.sort, fn: () => bkAZ(bkUp(f)) }] : []),
@@ -320,6 +347,7 @@ function bkPick(f) {
 }
 
 /* ---------- los toques ---------- */
+vwEl.addEventListener('click', e => { if (selPage()) SEL.pick(e); }, true);
 document.addEventListener('click', e => {
   const t = e.target, q = s => t.closest?.(s);
   if (!S || ndJustDropped || FD?.on) return;
@@ -330,8 +358,10 @@ document.addEventListener('click', e => {
   else if ((b = q('[data-bkin]'))) bkPick(b.dataset.bkin);
   else if ((b = q('[data-bkedit]'))) bkDialog(b.dataset.bkedit);
   else if ((b = q('[data-bkmenu]'))) folderMenu({ dataset: { fmenu: b.dataset.bkmenu }, getBoundingClientRect: () => b.getBoundingClientRect() });
-  else if ((b = q('[data-bkall]'))) { BKALL = BKALL ? 0 : 1; renderList(); }
+  else if ((b = q('[data-bkall]'))) { BKALL = BKALL ? 0 : 1; onPhone() ? renderList() : renderView(); }
   else if (q('[data-bkback]')) onPhone() ? (onTab() ? bkShut(() => showList(filt.kind === 'folder' && bkUp(filt.val) ? { kind: 'folder', val: bkUp(filt.val) } : { kind: 'all' })) : phBack()) : bkShut(() => openView('books', { f: bkUp(VW.f) }));
+  else if ((b = q('[data-bksort]'))) popMenu(b, [['updated', 'Última edición'], ['created', 'Fecha de creación'], ['name', 'Nombre (A–Z)']].map(([v, l]) => ({ label: tr(l), ck: S.settings.sort === v, fn: () => { setSetting('sort', v); renderView(); } })));
+  else if (q('[data-bksel]')) selStart();
   else if ((b = q('.bkn[data-id]'))) openNote(b.dataset.id);
 });
 document.addEventListener('contextmenu', e => {

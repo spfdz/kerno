@@ -449,7 +449,7 @@ function mergeFic(o) {
   for (const [f, x] of Object.entries(o || {})) {
     if (!x || typeof x !== 'object' || (x.i && !isIco(x.i))) continue;
     const a = S.fic?.[f];
-    if (!a || (+x.t || 0) > (a.t || 0)) { (S.fic || (S.fic = {}))[f] = { i: x.i || '', t: +x.t || 0, ...(x.s ? { s: 1 } : {}), ...(NBC[x.c] ? { c: x.c } : {}), ...(Number.isFinite(x.o) ? { o: x.o } : {}), ...(x.g ? { g: 1 } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(x.x) ? { x: x.x } : {}) }; ch = true; }
+    if (!a || (+x.t || 0) > (a.t || 0)) { (S.fic || (S.fic = {}))[f] = { i: x.i || '', t: +x.t || 0, ...(x.s ? { s: 1 } : {}), ...(NBC[x.c] ? { c: x.c } : {}), ...(Number.isFinite(x.o) ? { o: x.o } : {}), ...(x.g ? { g: 1 } : {}), ...(x.p ? { p: +x.p || 1 } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(x.x) ? { x: x.x } : {}) }; ch = true; }
   }
   return bkTidy() || ch;
 }

@@ -60,6 +60,14 @@ for (const dark of [false, true]) {
     await check('note');
     await page.keyboard.press('Control+.');
     await page.click('#sb [data-nav=all]');
+    await page.waitForTimeout(600);
+    await check('all notes');
+    await page.click('[data-bksel]');
+    await page.locator('#vw .bkn').first().click();
+    await page.waitForTimeout(500);
+    await check('choosing notes');
+    await page.keyboard.press('Escape');
+    await page.click('#trashB');
     await page.waitForTimeout(1200);
     await page.locator('#tipB button').click({ timeout: 1500 }).catch(() => {});
     await page.waitForTimeout(300);

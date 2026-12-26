@@ -1946,6 +1946,24 @@ body.ph .bkf{grid-template-columns:104px minmax(0,1fr);gap:0 16px}body.ph .bkf-s
 .bko-b{position:fixed;inset:0;z-index:5;pointer-events:none}.bko-c{position:fixed!important;margin:0!important;box-sizing:border-box!important}
 /* la que se abre, y la hoja que es cada nota mientras sale */
 .bko{position:fixed;z-index:var(--z-float);pointer-events:none}.bko-s{position:absolute;inset:0;border-radius:var(--r2);background:light-dark(#fff,#ececef);box-shadow:0 0 0 .5px rgba(0,0,0,.2);pointer-events:none}body.ph #lp .li:has(>.bko-s){position:relative}
+/* ---------- Todas las notas ---------- */
+.bk-hh{display:flex;align-items:center;gap:4px;margin:0 0 6px}.bk-hh>h1{margin:0;font:600 26px/1.15 var(--disp);letter-spacing:-.025em;color:var(--ink-h)}.bk-hh>span{flex:1}.v-books .bk-hh+.bk-s,.v-books .bk-hh~.bk-s:first-of-type{margin-top:22px}
+.v-books .bk-hh~.bks{margin:16px 0 0}.v-books .bk-hh~.bks.pins+.bkns{margin-top:18px}.bk-d{margin:18px 0 2px;font:500 12px/1.4 var(--sans);color:var(--ink2)}.bk-s+.bk-d{margin-top:8px}
+.bkn-f{display:inline-flex;align-items:center;gap:7px;flex:none!important;width:138px;color:var(--ink2);font:500 12px var(--sans)}.bkn-f>.bkm{flex:none!important}.bkn-f>span:last-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* la casilla sale al acercarse al dibujo de la nota */
+.bkn>i{position:relative;height:24px}.bkn .lck{position:absolute;inset:0;margin:auto;width:20px;height:20px;opacity:0;pointer-events:none}.bkn>i>:not(.lck){transition:opacity var(--t1)}
+@media (hover:hover){.bkn>i:hover .lck{opacity:1}.bkn>i:hover>:not(.lck){opacity:0}}body.sel .bkn .lck{opacity:1}body.sel .bkn>i>:not(.lck){opacity:0}.bkn.pk,.bkn.pk:hover{background:color-mix(in srgb,var(--acc) 11%,transparent)}.bkn.lifted{opacity:.3}
+.bk-sl{display:flex;align-items:center;gap:6px;height:36px}.bk-sl>span{font:600 14px var(--sans);color:var(--ink-h)}
+body.vw-open.sel:not(.ph) #selb{display:flex;left:calc(50% + var(--ml,0px)/2);right:auto;bottom:22px;width:auto;translate:-50% 0;padding:6px;gap:2px;border:0;border-radius:var(--r4);background:var(--bg3);box-shadow:var(--shadow),0 0 0 1px var(--line)}body.vw-open.sel:not(.ph) #selb[hidden]{display:none}body.vw-open.sel.sb-open:not(.ph) #selb{left:calc(50% + var(--sbw)/2)}
+body.vw-open:not(.ph) #selb button{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px;font:500 13px var(--sans)}body.vw-open:not(.ph) #selb span{display:inline}body.vw-open:not(.ph) #selb svg{width:18px;height:18px}body.vw-open:not(.ph) #selb.out{transform:translateY(160%)}
+/* en la barra */
+.pnm{margin-left:auto;color:var(--ink3);line-height:0;font-style:normal}#sb .row.pn{gap:10px}#sb .row.pn>svg{flex:none}.nt-h{height:1px;margin:7px 10px 7px 34px;border:0;background:var(--line2)}
+.bk-hd .row>.chev{margin-right:-2px}.bk-hd .row{padding-right:38px}
+#sb .row:hover>.pnm:has(+.mini){display:none}#selb>b{display:none}body.vw-open:not(.ph) #selb>b{display:flex;align-items:center;padding:0 12px 0 10px;font:600 13px var(--sans);color:var(--ink-h);white-space:nowrap}body.vw-open:not(.ph) #selb .sx{flex:none;padding:0 9px;color:var(--ink2)}
+body.vw-open.sel:not(.ph) #toast{bottom:86px}.v-books:has(.bk-sl){padding-bottom:130px}
+.bk-s:has(.bk-nw){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bk-s:has(.bk-nw) h2{flex:1}.bk-nw{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 8px;margin:-6px -8px -6px 0;border:0;border-radius:var(--r2);background:none;color:var(--ink2);font:500 13px var(--sans);cursor:pointer}.bk-nw:hover{background:var(--hov);color:var(--ink-h)}
+#sb .pmo{color:var(--ink2)}#sb .pmo .nm{padding-left:28px;font-size:13px}
+@media (max-width:760px){body.vw-open:not(.ph) #selb span{display:none}body.vw-open:not(.ph) #selb button{padding:0 14px}}
 /* ---------- arrastrar carpetas ---------- */
 #fdg{position:fixed;left:0;top:0;z-index:calc(var(--z-top) + 4);pointer-events:none;transform-origin:0 0;will-change:transform}#fdg>b{display:block;margin:9px 0 0 2px;overflow:hidden;font:500 14px/1.3 var(--sans);color:var(--ink-h);text-overflow:ellipsis;white-space:nowrap;transition:opacity var(--t1)}
 #fdg .nbc{transition:filter var(--t2),scale var(--t2) var(--e)}#fdg.up .nbc{scale:1.04;filter:drop-shadow(0 10px 18px light-dark(rgba(20,40,90,.26),rgba(0,0,0,.6)))}
@@ -4466,7 +4484,7 @@ function mergeFic(o) {
   for (const [f, x] of Object.entries(o || {})) {
     if (!x || typeof x !== 'object' || (x.i && !isIco(x.i))) continue;
     const a = S.fic?.[f];
-    if (!a || (+x.t || 0) > (a.t || 0)) { (S.fic || (S.fic = {}))[f] = { i: x.i || '', t: +x.t || 0, ...(x.s ? { s: 1 } : {}), ...(NBC[x.c] ? { c: x.c } : {}), ...(Number.isFinite(x.o) ? { o: x.o } : {}), ...(x.g ? { g: 1 } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(x.x) ? { x: x.x } : {}) }; ch = true; }
+    if (!a || (+x.t || 0) > (a.t || 0)) { (S.fic || (S.fic = {}))[f] = { i: x.i || '', t: +x.t || 0, ...(x.s ? { s: 1 } : {}), ...(NBC[x.c] ? { c: x.c } : {}), ...(Number.isFinite(x.o) ? { o: x.o } : {}), ...(x.g ? { g: 1 } : {}), ...(x.p ? { p: +x.p || 1 } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(x.x) ? { x: x.x } : {}) }; ch = true; }
   }
   return bkTidy() || ch;
 }
@@ -4937,7 +4955,7 @@ function togglePin(){const n=S.notes[cur];if(isEmpty(n))return toast('Escribe al
 let filt={kind:'all'};
 let SBA=null,SBN=innerWidth<760;const SB0=272,SBMIN=220,SBMAX=360,sbClamp=w=>Math.round(Math.max(SBMIN,Math.min(SBMAX,w)));
 // al abrir la app se ve antes la nota; la barra, que mira todas las notas, se prepara justo después
-let SBW=0;function renderSidebar(){if(!S)return;EXT.bar?.();if(SBW)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
+let SBW=0,PNA=0;function renderSidebar(){if(!S)return;EXT.bar?.();if(SBW)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
 function renderSidebar0(){
  const due=dueCards();
  $('#mRn').textContent=due.length?due.length:'';moveInd();
@@ -4947,19 +4965,18 @@ function renderSidebar0(){
  const tops=bkTops();
  const fRow=(f,d=0)=>{const kids=bkKids(f),open=S.settings.open[f]!==false,nm=folderName(f);
   return `<div class="row f${d?' sub':''}${on('folder',f)}"${d?` style="--d:${Math.min(d,5)}"`:''} role="button" tabindex="0" data-folder="${esc(f)}"${kids.length?` aria-expanded="${open}"`:''}>${folIco(f)}<span class="nm" title="${esc(bkWay(f))}">${esc(nm)}</span><button class="mini" data-fmenu="${esc(f)}" aria-label="Opciones de ${esc(nm)}" title="Opciones">${IC.dots}</button>${kids.length?chev(f,open):''}</div>`+(open?kids.map(k=>fRow(k,d+1)).join(''):'')};
- const fh=tops.map(f=>fRow(f)).join('');
+ // dentro de Todas las notas: lo fijado, con su nombre, las carpetas y, si hay, lo archivado
+ const nOpen=S.settings.open['/']!==false,pf=bkPins(),pn=notesList().filter(n=>n.pinned),PK=8,pRow=n=>`<div class="row sub pn${cur===n.id&&!lpOn&&!cx&&!inV&&mode==='write'?' on':''}" role="button" tabindex="0" data-pn="${n.id}">${isIco(n.icon)?`<span class="folic">${icoHTML(n.icon,18)}</span>`:sv(PI.notes)}<span class="nm" translate="no" title="${esc(titleOf(n))}">${esc(titleOf(n))}</span><i class="pnm">${sv(PI.pin,13)}</i></div>`,
+  pfRow=f=>fRow(f,1).replace('</span><button class="mini"',`</span><i class="pnm">${sv(PI.pin,13)}</i><button class="mini"`),kids=nOpen?`${pf.map(pfRow).join('')}${bkSortN(pn).slice(0,PNA||pn.length<=PK+1?1e9:PK).map(pRow).join('')}${pn.length>PK+1?`<div class="row sub pmo" role="button" tabindex="0" data-pmore><span class="nm">${PNA?LX('Ver menos','See fewer'):LX(`Ver las ${pn.length} fijadas`,`See all ${pn.length} pinned`)}</span></div>`:''}${pf.length+pn.length&&tops.some(f=>!pf.includes(f))?'<hr class="nt-h">':''}${tops.filter(f=>!pf.includes(f)).map(f=>fRow(f,1)).join('')}${Object.values(S.notes).some(n=>n.arch)?`<div class="row sub${on('arch')}" role="button" tabindex="0" data-nav="arch">${sv(ARCI)}<span class="nm">Archivadas</span></div>`:''}`:'';
  const tags=allTags(),tOpen=S.settings.tagsOpen;
  $('#sb').innerHTML=`<div class="brand"></div>
  <div class="sbt"><button class="row" id="sbNew">${IC.plus}<span class="nm">Nueva nota</span><kbd>${ALT}N</kbd></button><button class="row" id="sbSearch">${IC.search}<span class="nm">Buscar</span><kbd>${MOD}K</kbd></button></div>
  <div class="sbm">
  ${hasHome()?`<div class="row${VW.open&&!cx&&VW.tab!=='books'?' on':''}" role="button" tabindex="0" data-nav="today">${sv('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>')}<span class="nm">${sbOn()?LX('Estudio','Study'):'Inicio'}</span>${(()=>{const t0=+startOf(Date.now());const c=FOUND?allItems().filter(x=>!x.done&&x.d&&(x.k==='task'?x.d<=t0:x.k==='event'&&x.d===t0)).length:0;return c?`<span class="badge">${c}</span>`:''})()}</div>`:''}
- <div class="row${on('all')}" role="button" tabindex="0" data-nav="all">${IC.all}<span class="nm">${sbHas()?LX('Apuntes','Class notes'):'Todas las notas'}</span></div>
- <div class="row${on('pinned')}" role="button" tabindex="0" data-nav="pinned">${IC.pin}<span class="nm">Fijadas</span></div>
- ${Object.values(S.notes).some(n=>n.arch)?`<div class="row${on('arch')}" role="button" tabindex="0" data-nav="arch">${sv(ARCI)}<span class="nm">Archivadas</span></div>`:''}
  ${uses('rev')?`<div class="row${mode==='review'&&!cx?' on':''}" role="button" tabindex="0" data-nav="queue">${IC.cards}<span class="nm">Repaso</span>${due.length?`<span class="badge">${due.length}</span>`:''}</div>`:''}
  ${EXT.chat?`<div class="row${$('#cx')?' on':''}" role="button" tabindex="0" data-nav="chat">${sv(AIC.agent)}<span class="nm">${LX('Preguntar a KernoAI','Ask KernoAI')}</span></div>`:''}
  ${uses('tpl')?`<div class="row" role="button" tabindex="0" data-nav="tpl">${sv('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')}<span class="nm">Plantillas</span></div>`:''}
- ${sbOn()?sbSide(on,fRow):`<div class="sec bk-sec"><div class="bk-hd"><div class="row${inV&&VW.tab==='books'&&!VW.f?' on':''}" role="button" tabindex="0" data-nav="books">${sv(BKI)}<span class="nm">${LX('Carpetas','Folders')}</span></div><button class="mini" id="addF" aria-label="${LX('Nueva carpeta','New folder')}" title="${LX('Nueva carpeta','New folder')}">${IC.plus}</button></div>${fh}</div>`}
+ ${sbOn()?sbSide(on,fRow):`<div class="sec bk-sec"><div class="bk-hd"><div class="row${(inV&&VW.tab==='books'&&!VW.f)||on('all')?' on':''}" role="button" tabindex="0" data-nav="all" aria-expanded="${nOpen}">${IC.all}<span class="nm">Todas las notas</span><span class="chev${nOpen?' open':''}" data-fold="/">${IC.chev}</span></div><button class="mini" id="addF" aria-label="${LX('Nueva carpeta','New folder')}" title="${LX('Nueva carpeta','New folder')}">${IC.plus}</button></div>${kids}</div>`}
  ${tags.length&&uses('tags')?`<div class="sec"><button class="sech" id="tagT" aria-expanded="${tOpen}"><span class="sp">Etiquetas</span><span class="chev${tOpen?' open':''}">${IC.chev}</span></button>${tOpen?`<div class="chips">${tags.map(([t])=>`<button class="chip${on('tag',t)}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
  </div>
  <div class="sbf"><button class="ib" id="setB" aria-label="Ajustes" title="Ajustes">${IC.gear}</button><button class="ib${on('trash')}" id="trashB" aria-label="Papelera" title="Papelera">${IC.trash}</button>${vaultKey?`<button class="ib" id="lockNow" aria-label="Bloquear ahora" title="Bloquear ahora">${IC.lock}</button>`:''}</div>`}
@@ -4973,8 +4990,10 @@ $('#sb').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#lockNow'))return lockNow();
  const fm=t.closest('[data-fmenu]');if(fm)return folderMenu(fm);
  const fo=t.closest('[data-fold]');if(fo){const f=fo.dataset.fold;S.settings.open[f]=S.settings.open[f]===false;save();return renderSidebar()}
- const nav=t.closest('[data-nav]');if(nav&&nav.dataset.nav==='tpl'){return templateDialog()}if(nav&&nav.dataset.nav==='chat')return EXT.chat();if(nav&&nav.dataset.nav==='books'){if(document.body.classList.contains('lp-open'))closeList();return openView('books')}if(nav&&nav.dataset.nav==='today'){if(document.body.classList.contains('lp-open'))closeList();return openView()}if(nav&&nav.dataset.nav==='queue'){if(document.body.classList.contains('lp-open'))closeList();if(VW.open)closeView(true);if($('#cx'))EXT.chatClose();return setMode('review')}if(nav)return showList({kind:nav.dataset.nav},true);
- const f=t.closest('[data-folder]');if(f)return VW.open&&VW.tab==='books'&&!onPhone()&&!$('#cx')?(document.body.classList.contains('lp-open')&&closeList(),openView('books',{f:f.dataset.folder})):showList({kind:'folder',val:f.dataset.folder},true);
+ const nav=t.closest('[data-nav]');if(nav&&nav.dataset.nav==='tpl'){return templateDialog()}if(nav&&nav.dataset.nav==='chat')return EXT.chat();if(nav&&nav.dataset.nav==='all'&&!simOn()){if(document.body.classList.contains('lp-open'))closeList();return openView('books')}if(nav&&nav.dataset.nav==='today'){if(document.body.classList.contains('lp-open'))closeList();return openView()}if(nav&&nav.dataset.nav==='queue'){if(document.body.classList.contains('lp-open'))closeList();if(VW.open)closeView(true);if($('#cx'))EXT.chatClose();return setMode('review')}if(nav)return showList({kind:nav.dataset.nav},true);
+ const f=t.closest('[data-folder]');if(f){if(document.body.classList.contains('lp-open'))closeList();return openView('books',{f:f.dataset.folder})}
+ if(t.closest('[data-pmore]')){PNA=!PNA;return renderSidebar()}
+ const pn=t.closest('[data-pn]');if(pn){if(document.body.classList.contains('lp-open'))closeList();return openNote(pn.dataset.pn)}
  const tg=t.closest('[data-tag]');if(tg)return showList({kind:'tag',val:tg.dataset.tag},true)});
 $('#sb').addEventListener('dragover',e=>{const r=e.target.closest?.('[data-folder],[data-nav=all]');if(!r)return;e.preventDefault();document.querySelectorAll('#sb .drop').forEach(x=>x.classList.remove('drop'));r.classList.add('drop')});
 $('#sb').addEventListener('dragleave',e=>{const r=e.target.closest?.('.drop');if(r&&!r.contains(e.relatedTarget))r.classList.remove('drop')});
@@ -9226,7 +9245,7 @@ function noteMenu(at,id){const n=S.notes[id];if(!n||SEL.on)return;if(lkShut(n)){
  {label:'Duplicar',fn:()=>{dupNote(n);save();renderList();refreshView();toast('Nota duplicada')}},
  {label:n.per?LX('Dejar de repetir','Stop repeating'):LX('Repetir cada semana o mes…','Repeat every week or month…'),fn:()=>repeatDialog(id)},
  ...(hasTicks(n)?[{label:tr('Desmarcar todo'),fn:()=>untickAll(id)}]:[]),
- ...(document.body.classList.contains('lp-open')?[{label:LX('Seleccionar notas','Select notes'),fn:()=>selStart(id)}]:[]),
+ ...(document.body.classList.contains('lp-open')||selPage()?[{label:LX('Seleccionar notas','Select notes'),fn:()=>selStart(id)}]:[]),
  {label:'Copiar enlace',fn:()=>{navigator.clipboard?.writeText('[['+titleOf(n)+']]').then(()=>toast('Enlace copiado'),()=>toast('No se pudo copiar'))}},
  {label:'Exportar a Markdown',fn:()=>{const md=mdOut(n);saveFile(safeName(titleOf(n))+'.md',md,md)}},
  {label:'Exportar a PDF',fn:async()=>saveFile(safeName(titleOf(n))+'.pdf',await pdfBlob(n))},
@@ -9234,7 +9253,7 @@ function noteMenu(at,id){const n=S.notes[id];if(!n||SEL.on)return;if(lkShut(n)){
  {label:n.arch?tr('Sacar del archivo'):tr('Archivar'),fn:()=>archNote(id,!n.arch)},
  {label:'Mover a la papelera',danger:1,fn:()=>trashNote(id)}];popMenu(at,onPhone()?phNoteItems(id,L):L);if(onPhone())phPeek(id)}
 $('#lp').addEventListener('contextmenu',e=>{const li=e.target.closest('.li[data-id]');if(li){e.preventDefault();noteMenu({x:e.clientX,y:e.clientY},li.dataset.id);return}const tr=e.target.closest('.li.tr');if(tr){e.preventDefault();const id=tr.querySelector('[data-res]').dataset.res;popMenu({x:e.clientX,y:e.clientY},[{label:'Restaurar',fn:()=>animRestore(id,tr)},{label:'Eliminar para siempre',danger:1,fn:()=>tr.querySelector('[data-kill]').click()}])}});
-$('#sb').addEventListener('contextmenu',e=>{const f=e.target.closest('[data-folder]');if(f){e.preventDefault();folderMenu({dataset:{fmenu:f.dataset.folder},x:e.clientX,y:e.clientY});return}});
+$('#sb').addEventListener('contextmenu',e=>{const f=e.target.closest('[data-folder]');if(f){e.preventDefault();folderMenu({dataset:{fmenu:f.dataset.folder},x:e.clientX,y:e.clientY});return}const pn=e.target.closest('[data-pn]');if(pn){e.preventDefault();noteMenu({x:e.clientX,y:e.clientY},pn.dataset.pn)}});
 $('#lp').addEventListener('dragstart',e=>{if(e.target.closest?.('.li[data-id]'))document.body.classList.add('dragnote')});
 addEventListener('dragend',()=>{document.body.classList.remove('dragnote');document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
 $('#sb').addEventListener('dragover',e=>{const t=e.target.closest?.('#trashB');if(!t||!document.body.classList.contains('dragnote'))return;e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('drop')});
@@ -9317,18 +9336,18 @@ async function pdfBlob(n){MIMG=new Map();for(const b of n.blocks)if(b.text.start
 /* ---------- arrastrar notas: a la papelera o a una carpeta ---------- */
 let ND=null,ndJustDropped=false;
 document.addEventListener('pointerdown',e=>{const li=e.target.closest?.('#lp .li[data-id],.bkn[data-id]');if(!li||e.button!==0||e.pointerType==='touch')return;ND={id:li.dataset.id,li,x:e.clientX,y:e.clientY,on:false}});
-addEventListener('pointermove',e=>{if(!ND)return;if(!ND.on){if(Math.hypot(e.clientX-ND.x,e.clientY-ND.y)<6)return;ND.on=true;const r=ND.li.getBoundingClientRect();const g=document.createElement('div');g.id='ghost';const pg=ND.li.matches('.bkn');g.className=pg?'li bkg':'li';g.innerHTML=ND.li.innerHTML;ND.w=pg?Math.min(r.width,280):r.width;g.style.width=ND.w+'px';ND.h=r.height;ND.ox=Math.min(e.clientX-r.left,ND.w-40);ND.oy=e.clientY-r.top;document.body.append(g);ND.g=g;ND.li.classList.add('lifted');document.body.classList.add('dragnote');getSelection()?.removeAllRanges();requestAnimationFrame(()=>g.classList.add('up'))}
+addEventListener('pointermove',e=>{if(!ND)return;if(!ND.on){if(Math.hypot(e.clientX-ND.x,e.clientY-ND.y)<6)return;ND.on=true;const r=ND.li.getBoundingClientRect();const g=document.createElement('div');g.id='ghost';const pg=ND.li.matches('.bkn');g.className=pg?'li bkg':'li';g.innerHTML=ND.li.innerHTML;ND.w=pg?Math.min(r.width,280):r.width;g.style.width=ND.w+'px';ND.h=r.height;ND.ox=Math.min(e.clientX-r.left,ND.w-40);ND.oy=e.clientY-r.top;document.body.append(g);ND.g=g;ND.many=SEL.on&&SEL.ids.has(ND.id)&&SEL.ids.size>1;if(ND.many){const k=SEL.ids.size;g.className='li bkg';g.innerHTML=`<i>${sv(PI.notes,19)}</i><span><b>${notesN(k)}</b></span>`;ND.w=170;g.style.width='170px';ND.ox=Math.min(ND.ox,40)}(ND.many?[...document.querySelectorAll('.li.pk,.bkn.pk')]:[ND.li]).forEach(x=>x.classList.add('lifted'));document.body.classList.add('dragnote');getSelection()?.removeAllRanges();requestAnimationFrame(()=>g.classList.add('up'))}
  const d=ND;const tb=$('#trashB');if(!tb)return;const tr=tb.getBoundingClientRect();const dist=Math.hypot(e.clientX-(tr.left+tr.width/2),e.clientY-(tr.top+tr.height/2));const over=dist<46,near=dist<190;const k=Math.min(1,Math.max(0,(190-dist)/(190-46)));const ek=k*k*(3-2*k);const sc=1-.62*ek;
  const fx=e.clientX-d.ox,fy=e.clientY-d.oy,mx=tr.left+tr.width/2-d.w*sc/2,my=tr.top-d.h*sc-10;
  const x=fx+(mx-fx)*ek*.85,y=fy+(my-fy)*ek*.85;d.g.style.transform=`translate(${over?mx:x}px,${over?my:y}px) rotate(${over?-7:-1.5-3*ek}deg) scale(${sc})`;tb.classList.toggle('near',near);tb.classList.toggle('drop',over);d.g.classList.toggle('totrash',over);
  document.querySelectorAll('.drop:not(#trashB)').forEach(x=>x.classList.remove('drop'));const el=document.elementFromPoint(e.clientX,e.clientY);const f=!over&&el&&el.closest&&el.closest('#sb [data-folder],#sb [data-nav=all],#vw [data-bk]');if(f)f.classList.add('drop');d.target=over?'trash':f?(f.dataset.nav==='all'?'':f.dataset.folder??f.dataset.bk):null;
  const dl=$('#dropLine');const li2=!over&&!f&&el&&el.closest&&el.closest('#lp .li[data-id]');
  if(li2&&li2!==d.li&&filt.kind!=='trash'){const r=li2.getBoundingClientRect();const before=e.clientY<r.top+r.height/2;d.target='reorder';d.ref=li2.dataset.id;d.before=before;dl.hidden=false;dl.style.left=(r.left+8)+'px';dl.style.width=(r.width-16)+'px';dl.style.top=((before?r.top:r.bottom)-1)+'px'}else{dl.hidden=true}});
-addEventListener('pointerup',()=>{if(!ND)return;const d=ND;ND=null;if(!d.on)return;ndJustDropped=true;setTimeout(()=>ndJustDropped=false,0);const g=d.g,tb=$('#trashB');document.body.classList.remove('dragnote');document.querySelectorAll('.was').forEach(x=>x.classList.remove('was'));document.querySelectorAll('.drop:not(#trashB)').forEach(x=>x.classList.replace('drop','was'));
+addEventListener('pointerup',()=>{if(!ND)return;const d=ND;ND=null;if(!d.on)return;ndJustDropped=true;setTimeout(()=>ndJustDropped=false,0);const g=d.g,tb=$('#trashB');document.body.classList.remove('dragnote');if(d.many){document.querySelectorAll('.lifted').forEach(x=>x.classList.remove('lifted'));if(d.target==='trash'||d.target==='reorder'||d.target==null){g.remove();tb?.classList.remove('near','drop');$('#dropLine').hidden=true;document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(d.target==='trash')selDo('bin');return}}document.querySelectorAll('.was').forEach(x=>x.classList.remove('was'));document.querySelectorAll('.drop:not(#trashB)').forEach(x=>x.classList.replace('drop','was'));
  if(d.target==='trash'&&tb){const tr=tb.getBoundingClientRect();g.classList.add('fall');g.style.transform=`translate(${tr.left+tr.width/2-d.w*.03}px,${tr.top+tr.height/2}px) rotate(-14deg) scale(.06)`;setTimeout(()=>{g.remove();tb.classList.remove('near');tb.classList.add('gulp');setTimeout(()=>tb.classList.remove('gulp'),600);trashNote(d.id)},360);return}
  tb&&tb.classList.remove('near');$('#dropLine').hidden=true;
  if(d.target==='reorder'&&S.notes[d.id]&&S.notes[d.ref]){reorderNote(d.id,d.ref,d.before,g);d.li.classList.remove('lifted');return}
- if(d.target!=null&&S.notes[d.id]){{const c=[...document.querySelectorAll('#vw [data-bk]')].find(e=>e.dataset.bk===d.target&&e.classList.contains('was'))?.querySelector('.nbc')?.getBoundingClientRect();if(c&&!RM())g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${c.left+c.width/2-d.w*.11}px,${c.top+c.height*.42}px) scale(.22)`,opacity:.1}],{duration:220,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});else g.classList.add('fade')}setTimeout(()=>g.remove(),220);d.li.classList.remove('lifted');bkPut([S.notes[d.id]],d.target);return}
+ if(d.target!=null&&S.notes[d.id]){{const c=[...document.querySelectorAll('#vw [data-bk]')].find(e=>e.dataset.bk===d.target&&e.classList.contains('was'))?.querySelector('.nbc')?.getBoundingClientRect();if(c&&!RM())g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${c.left+c.width/2-d.w*.11}px,${c.top+c.height*.42}px) scale(.22)`,opacity:.1}],{duration:220,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});else g.classList.add('fade')}setTimeout(()=>g.remove(),220);d.li.classList.remove('lifted');const N=d.many?selNotes():[S.notes[d.id]];if(d.many)selEnd(true);bkPut(N,d.target);return}
  const r=d.li.getBoundingClientRect();g.classList.add('back');g.style.transform=`translate(${r.left}px,${r.top}px)`;setTimeout(()=>{g.remove();d.li.classList.remove('lifted')},320)});
 // si el sistema corta el arrastre, no se queda nada flotando
 addEventListener('pointercancel',()=>{if(!ND)return;ND.g?.remove();ND.li.classList.remove('lifted');ND=null;$('#dropLine').hidden=true;document.body.classList.remove('dragnote')});
@@ -9346,17 +9365,21 @@ $('#lp').after(selEl);
 const selNotes = () => [...SEL.ids].map(id => S.notes[id]).filter(n => n && !isEmpty(n));
 const selBox = id => (SEL.on ? `<em class="lck${SEL.ids.has(id) ? ' on' : ''}" aria-hidden="true">${sv(SLI.check, 15)}</em>` : '');
 const selTitle = k => (k ? LX(k === 1 ? '1 elegida' : `${k} elegidas`, `${k} selected`) : LX('Elige notas', 'Select notes'));
-const selAll = () => LR.length > 0 && LR.every(n => SEL.ids.has(n.id));
+/* se elige en la columna o en la página de Todas las notas */
+const selPage = () => VW.open && VW.tab === 'books' && !onPhone();
+const selBox0 = () => (selPage() ? vwEl : $('#lp')), selL = () => (selPage() ? BKV : LR), SELQ = '.li[data-id],.bkn[data-id]';
+const selAll = () => selL().length > 0 && selL().every(n => SEL.ids.has(n.id));
 function selStart(id) {
-  if (filt.kind === 'trash') return;
+  if (filt.kind === 'trash' && !selPage()) return;
   if (editing) commitEdit();
   SEL.on = true;
   SEL.ids = new Set(id ? [id] : []);
   SEL.at = id || null;
+  $('#toast').classList.remove('on');
   document.body.classList.add('sel', 'sel-in');
   setTimeout(() => document.body.classList.remove('sel-in'), 320);
   selEl.hidden = false;
-  renderList();
+  selPage() ? renderView() : renderList();
   selPaint();
   if (onPhone()) phSync();
 }
@@ -9368,6 +9391,7 @@ function selEnd(quiet) {
   selEl.classList.add('out');
   setTimeout(() => { selEl.classList.remove('out'); if (!SEL.on) selEl.hidden = true; }, RM() ? 0 : 220);
   if (!quiet && document.body.classList.contains('lp-open')) renderList();
+  if (!quiet && selPage()) renderView();
   if (onPhone()) phSync();
 }
 /* las casillas, el título y los botones, sin volver a dibujar la lista */
@@ -9375,19 +9399,19 @@ function selPaint() {
   if (!SEL.on) return;
   for (const id of SEL.ids) if (!S.notes[id]) SEL.ids.delete(id);
   const N = selNotes(), k = N.length, pin = k > 0 && N.every(n => n.pinned), arch = k > 0 && N.every(n => n.arch);
-  $('#lp').querySelectorAll('.li[data-id]').forEach(li => { const on = SEL.ids.has(li.dataset.id); li.classList.toggle('pk', on); li.setAttribute('aria-pressed', on); li.querySelector('.lck')?.classList.toggle('on', on); });
+  selBox0().querySelectorAll(SELQ).forEach(li => { const on = SEL.ids.has(li.dataset.id); li.classList.toggle('pk', on); li.setAttribute('aria-pressed', on); li.querySelector('.lck')?.classList.toggle('on', on); });
   const t = $('#selT'), a = $('#selA');
   if (t) t.textContent = selTitle(k);
   if (a) a.textContent = selAll() ? LX('Ninguna', 'None') : LX('Todas', 'All');
   const b = (key, ic, l, c = '') => `<button data-sel="${key}" title="${l}"${k ? '' : ' disabled'}${c}>${sv(ic, 22)}<span>${l}</span></button>`;
   selEl.setAttribute('aria-label', selTitle(k));
-  selEl.innerHTML = b('pin', pin ? SLI.unpin : SLI.pin, pin ? tr('Desfijar') : tr('Fijar')) + b('move', SLI.move, LX('Mover', 'Move')) + b('arch', arch ? ARCO : ARCI, arch ? LX('Sacar', 'Take out') : tr('Archivar')) + (EXT.chat ? b('chat', AIC.chat, 'Chat') : '') + b('bin', SLI.bin, LX('Papelera', 'Trash'), ' class="dng"');
+  selEl.innerHTML = (selPage() ? `<b>${selTitle(k)}</b>` : '') + b('pin', pin ? SLI.unpin : SLI.pin, pin ? tr('Desfijar') : tr('Fijar')) + b('move', SLI.move, LX('Mover', 'Move')) + b('arch', arch ? ARCO : ARCI, arch ? LX('Sacar', 'Take out') : tr('Archivar')) + (EXT.chat ? b('chat', AIC.chat, 'Chat') : '') + b('bin', SLI.bin, LX('Papelera', 'Trash'), ' class="dng"') + (selPage() ? `<button data-selx class="sx" aria-label="${LX('Dejar de seleccionar', 'Stop selecting')}" title="${LX('Dejar de seleccionar', 'Stop selecting')}">${sv(PI.x, 18)}</button>` : '');
 }
 function selSet(ids, on) { for (const id of ids) on ? SEL.ids.add(id) : SEL.ids.delete(id); selPaint(); }
 /* de la última tocada a esta, con todas las de en medio */
 function selRange(a, b) {
-  const i = LR.findIndex(n => n.id === a), j = LR.findIndex(n => n.id === b);
-  return i < 0 || j < 0 ? [b] : LR.slice(Math.min(i, j), Math.max(i, j) + 1).map(n => n.id);
+  const L = selL(), i = L.findIndex(n => n.id === a), j = L.findIndex(n => n.id === b);
+  return i < 0 || j < 0 ? [b] : L.slice(Math.min(i, j), Math.max(i, j) + 1).map(n => n.id);
 }
 /* cambia todas a la vez y dice cómo volver atrás */
 function selDo(k) {
@@ -9413,7 +9437,7 @@ function selDo(k) {
 }
 /* las que se van salen por la izquierda, una detrás de otra */
 function selLeave(fn) {
-  const L = [...$('#lp').querySelectorAll('.li.pk')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  const L = [...selBox0().querySelectorAll('.li.pk,.bkn.pk')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   if (RM() || !L.length || SEL.busy) return SEL.busy ? 0 : fn();
   SEL.busy = 1;
   L.forEach((e, i) => { e.style.transition = `transform .2s cubic-bezier(.4,0,.2,1) ${i * 24}ms,opacity .2s ${i * 24}ms`; e.style.transform = 'translateX(-60%)'; e.style.opacity = '0'; });
@@ -9425,22 +9449,24 @@ function selDone(say, back) {
   show();
   toast(say, { label: 'Deshacer', fn: () => { back(); show(); } });
 }
-selEl.addEventListener('click', e => { const b = e.target.closest('[data-sel]'); if (b && !b.disabled) selDo(b.dataset.sel); });
+selEl.addEventListener('click', e => { if (e.target.closest('[data-selx]')) return selEnd(); const b = e.target.closest('[data-sel]'); if (b && !b.disabled) selDo(b.dataset.sel); });
 {
   const lp = $('#lp');
-  lp.addEventListener('click', e => {
+  const pick = e => {
     if (e.target.closest('#selX')) { e.stopImmediatePropagation(); return selEnd(); }
-    if (e.target.closest('#selA')) { e.stopImmediatePropagation(); return selSet(LR.map(n => n.id), !selAll()); }
-    const li = e.target.closest('.li[data-id]'), key = e.ctrlKey || e.metaKey;
-    if (!li || !(SEL.on || key || e.shiftKey)) return;
+    if (e.target.closest('#selA')) { e.stopImmediatePropagation(); return selSet(selL().map(n => n.id), !selAll()); }
+    const li = e.target.closest(SELQ), key = e.ctrlKey || e.metaKey;
+    if (!li || !(SEL.on || key || e.shiftKey || (selPage() && e.target.closest('[data-pick]')))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (ndJustDropped || SEL.drag) return;
     const id = li.dataset.id;
-    if (!SEL.on) { const from = e.shiftKey && LR.some(n => n.id === cur) ? cur : null; selStart(from || id); if (from) selSet(selRange(from, id), true); SEL.at = id; return; }
+    if (!SEL.on) { const from = e.shiftKey && !selPage() && selL().some(n => n.id === cur) ? cur : null; selStart(from || id); if (from) selSet(selRange(from, id), true); SEL.at = id; return; }
     if (e.shiftKey && SEL.at) selSet(selRange(SEL.at, id), true); else selSet([id], !SEL.ids.has(id));
     SEL.at = id;
-  }, true);
+  };
+  lp.addEventListener('click', pick, true);
+  SEL.pick = pick; // la página la apunta books.js, que va después
   // arrastrar por las casillas: marca o desmarca todas las que se van pasando, y la lista se mueve sola en los bordes
   let g = null;
   const at = y => { const r = lp.getBoundingClientRect(), e = document.elementFromPoint(r.left + 40, Math.max(r.top + 4, Math.min(y, innerHeight - (selEl.offsetHeight || 0) - 6))); return e?.closest?.('#lp .li[data-id]')?.dataset.id; };
@@ -9467,7 +9493,7 @@ addEventListener('keydown', e => {
   if (k !== 'Escape' && k !== 'Delete' && k !== 'Backspace' && !((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'a')) return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (k === 'Escape') selEnd(); else if (k.toLowerCase() === 'a') selSet(LR.map(n => n.id), true); else selDo('bin');
+  if (k === 'Escape') selEnd(); else if (k.toLowerCase() === 'a') selSet(selL().map(n => n.id), true); else selDo('bin');
 }, true);
 
 /* ---------- teclado global ---------- */
@@ -9588,7 +9614,7 @@ document.addEventListener('click',e=>{if(e.target===document.body&&document.body
  B.addEventListener('touchmove',e=>{const t=e.touches[0];if(lt&&Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(lt);lt=null}if(DR&&DR.touch){e.preventDefault();fire('pointermove',t.clientX,t.clientY)}},{passive:false});
  const end=e=>{clearTimeout(lt);lt=null;if(DR&&DR.touch){e.preventDefault();const t=e.changedTouches[0];fire('pointerup',t.clientX,t.clientY)}};B.addEventListener('touchend',end,{passive:false});B.addEventListener('touchcancel',end,{passive:false})}
 /* ---------- control total con el teclado ---------- */
-function fKey(el){for(const a of ['id','data-nav','data-folder','data-tag','data-id','data-fmenu','data-act'])if(el.getAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;return null}
+function fKey(el){for(const a of ['id','data-nav','data-folder','data-pn','data-tag','data-id','data-fmenu','data-act'])if(el.getAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;return null}
 function keepFocus(root,fn){const ae=document.activeElement,k=ae&&ae!==root&&root.contains(ae)?fKey(ae):null;fn();if(k){const n=root.querySelector(k);if(n&&document.activeElement!==n)n.focus({preventScroll:true})}}
 /* hidden panels must not be reachable with Tab */
 function syncInert(){const c=document.body.classList,ob=$('#onb'),sp=$('#setp'),setOpen=!!sp&&!sp.hidden,block=(!ob.hidden&&!ob.classList.contains('out'))||!$('#lock').hidden||setOpen;
@@ -9613,6 +9639,7 @@ $('#sb').addEventListener('keydown',e=>{const it=sbItems(),el=document.activeEle
  if(e.key==='Home'||e.key==='End'){e.preventDefault();(e.key==='Home'?it[0]:it.at(-1))?.focus();return}
  if(e.key==='Enter'||e.key===' '){e.preventDefault();const nav=el.matches('[data-nav]:not([data-nav=today]):not([data-nav=tpl]),[data-folder],[data-tag],#trashB');el.click();if(nav){let n=0;const tryF=()=>{if(!document.body.classList.contains('lp-open')){sbFocus();return}const li=document.querySelector('#lp .li[data-id],#lp .li.tr button');if(li){li.focus();if(document.activeElement===li)return}if(++n<16)setTimeout(tryF,40)};setTimeout(tryF,40)}return}
  if(el.matches('[data-folder]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const f=el.dataset.folder,fo=el.querySelector('[data-fold]');const open=S.settings.open[f]!==false;if(fo&&((e.key==='ArrowRight'&&!open)||(e.key==='ArrowLeft'&&open))){e.preventDefault();fo.click();setTimeout(()=>sbFocus(`#sb [data-folder="${CSS.escape(f)}"]`),20);return}}
+ if(el.matches('[data-nav=all]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&(S.settings.open['/']!==false)===(e.key==='ArrowLeft')){e.preventDefault();el.querySelector('[data-fold]').click();setTimeout(()=>sbFocus('#sb [data-nav=all]'),20);return}
  if(e.key==='ArrowRight'&&document.body.classList.contains('lp-open')){e.preventDefault();document.querySelector('#lp .li[data-id],#lp .li.tr button')?.focus();return}
  // fija a un lado, Escape vuelve a lo que hay abierto; solo se cierra si está encima de la nota
  if(e.key==='Escape'){if(innerWidth>1000){el?.blur?.();if(mode!=='write'||VW.open)return;e.preventDefault();e.stopPropagation();focusEditor();return}e.preventDefault();e.stopPropagation();kbSidebar(false)}});
@@ -11669,7 +11696,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-phm]')) 
 /* ---------- Notas: las carpetas y, debajo, las notas sueltas ---------- */
 function phTabs() {
   const L = [{ kind: 'all', t: LX('Carpetas', 'Folders') }, { kind: 'every', t: tr('Todas') }];
-  if (filt.kind === 'pinned' || notesList().some(n => n.pinned)) L.push({ kind: 'pinned', t: tr('Fijadas') });
+  if (filt.kind === 'pinned' || bkPins().length || notesList().some(n => n.pinned)) L.push({ kind: 'pinned', t: tr('Fijadas') });
   if (filt.kind === 'arch' || allNotes().some(n => n.arch)) L.push({ kind: 'arch', t: tr('Archivadas') });
   return L;
 }
@@ -11688,10 +11715,10 @@ function phListHTML(r) {
     ? `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('Aquí estarán tus notas', 'Your notes will be here')}</b><p>${LX('Pulsa + para escribir la primera, o empieza con una plantilla.', 'Tap + to write the first one, or start from a template.')}</p>${uses('tpl') ? `<button class="btn" data-ptpl>${LX('Ver plantillas', 'See templates')}</button>` : ''}</div>`
     : k === 'arch' ? `<div class="ph-none">${sv(ARCI, 34)}<b>${LX('No hay notas archivadas', 'No archived notes')}</b><p>${LX('Desliza una nota a la izquierda para guardarla aquí.', 'Swipe a note to the left to keep it here.')}</p></div>`
     : `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('No hay notas aquí', 'No notes here')}</b></div>`;
-  const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : '';
+  const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : k === 'pinned' && !SEL.on && bkPins().length ? bkGrid(bkPins(), '', 0) : '';
   return `${sel || `<div class="ph-h"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
   <div class="pcw"><div class="pcs"><div role="tablist" style="display:contents">${tag}${phTabs().map((x, i) => chip(x, i, x.kind === k)).join('')}</div></div></div>
-  <div class="lpl">${shelf}${r.length ? rows(r) : notesList().some(n => !isEmpty(n)) && k === 'all' ? '' : none}</div>`;
+  <div class="lpl">${shelf}${r.length ? rows(r) : (notesList().some(n => !isEmpty(n)) && k === 'all') || shelf ? '' : none}</div>`;
 }
 function phLi(n) {
   const body = sumUp(n), where = n.folder && filt.kind !== 'folder' ? folderName(n.folder) : '';
@@ -13431,8 +13458,8 @@ const setModo = () => `${modeCards(modeOf())}<h3>${LX('Qué quieres ver', 'What 
 EXT.act.pcreset = (a, redraw) => { delete S.settings.pc; pcRun(); redraw(); };
 /* ---------- las carpetas ----------
    Son S.folders y n.folder; el icono y el color van en S.fic[f] = { i: icono, c: color }.
-   En el móvil y la tableta se ven en Notas, encima de las notas sueltas; en el ordenador tienen su página (VW.tab = 'books') y
-   su sitio en la barra. VW.f es la carpeta que está abierta en esa página. */
+   En el móvil y la tableta se ven en Notas, encima de las notas sueltas; en el ordenador están en la página Todas las notas
+   (VW.tab = 'books') y, en la barra, dentro de ella. VW.f es la carpeta que está abierta en esa página. */
 /* De momento todas son de este color. Con null, cada una lleva el suyo, que sigue guardado, y se puede elegir al crearla. */
 const BKHUE = 'blue';
 const NBC = { blue: '#2f6fd6', green: '#2b7a5c', orange: '#b85c22', violet: '#6b57c8', pink: '#b5416f', teal: '#23707f', sand: '#87693f', ink: '#434855' };
@@ -13465,6 +13492,13 @@ const bkWay = f => f.replaceAll('/', ' › ');
 const bkO = f => S.fic?.[f]?.o ?? 1e9;
 const bkAt = up => S.folders.filter(f => bkUp(f) === up).sort((a, b) => bkO(a) - bkO(b) || a.localeCompare(b));
 const bkTops = () => bkAt(''), bkKids = bkAt, bkIn = f => S.folders.filter(k => k.startsWith(f + '/'));
+/* las fijadas, por el orden en que se fijaron */
+const bkPins = () => S.folders.filter(f => S.fic?.[f]?.p).sort((a, b) => S.fic[a].p - S.fic[b].p || a.localeCompare(b));
+function bkPin(f, on = !S.fic?.[f]?.p) {
+  const set = v => { (S.fic ||= {})[f] = { i: '', ...S.fic[f], t: Date.now() }; v ? (S.fic[f].p = Date.now()) : delete S.fic[f].p; save(); renderSidebar(); bkFlip(bkSee); };
+  set(on);
+  toast(on ? LX('Carpeta fijada', 'Folder pinned') : LX('Carpeta desfijada', 'Folder unpinned'), { label: 'Deshacer', fn: () => S.folders.includes(f) && set(!on) });
+}
 const bkTree = (up = '') => bkAt(up).flatMap(f => [f, ...bkTree(f)]);
 /* las notas de una carpeta, con las de las que tiene dentro; own: solo las suyas */
 const bkNotes = (f, own) => notesList().filter(n => n.folder === f || (!own && n.folder.startsWith(f + '/')));
@@ -13503,13 +13537,32 @@ const bkSubs = f => { const K = bkKids(f); return K.length ? `<section class="bk
 const bkEmpty = f => `<div class="ph-none bk-0"><b>${LX('Esta carpeta está vacía', 'This folder is empty')}</b><p>${LX('Escribe una nota nueva o mete aquí las que ya tienes.', 'Write a new note or add the ones you already have.')}</p></div>`;
 
 /* ---------- la página del ordenador ---------- */
-const bkRow = n => `<button class="bkn" data-id="${n.id}"><i>${isIco(n.icon) ? icoHTML(n.icon, 20) : sv(PI.notes, 19)}</i><span><b>${esc(titleOf(n))}${n.pinned ? sv(PI.pin, 13) : ''}</b><small>${lkTag(n, 14)}${esc(sumUp(n) || tr('Sin contenido'))}</small></span><time>${esc(phWhen(S.settings.sort === 'created' ? n.created : edOf(n)))}</time></button>`;
-const bkRows = L => { const so = S.settings.sort, R = L.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || (so === 'name' ? titleOf(a).localeCompare(titleOf(b)) : so === 'created' ? b.created - a.created : edOf(b) - edOf(a))); return `<div class="bkns">${R.slice(0, VW.cap).map(bkRow).join('')}</div>${R.length > VW.cap ? restBtn(R.length - VW.cap) : ''}`; };
+const bkRow = (n, all) => `<button class="bkn${SEL.on && SEL.ids.has(n.id) ? ' pk' : ''}" data-id="${n.id}"><i data-pick title="${LX('Seleccionar', 'Select')}"><em class="lck${SEL.on && SEL.ids.has(n.id) ? ' on' : ''}" aria-hidden="true">${sv(SLI.check, 14)}</em>${isIco(n.icon) ? icoHTML(n.icon, 20) : sv(PI.notes, 19)}</i><span><b>${esc(titleOf(n))}${n.pinned && !all ? sv(PI.pin, 13) : ''}</b><small>${lkTag(n, 14)}${esc(sumUp(n) || tr('Sin contenido'))}</small></span>${all && n.folder ? `<span class="bkn-f" translate="no">${bkMini(n.folder, 15)}<span>${esc(folderName(n.folder))}</span></span>` : ''}<time>${esc(phWhen(S.settings.sort === 'created' ? n.created : edOf(n)))}</time></button>`;
+/* como se ordena la lista de notas; de lo que se ve, en su orden, sale lo que se elige de una vez (BKV) */
+let BKV = [];
+function bkSortN(L) {
+  const so = S.settings.sort, O = so === 'manual' ? new Map((S.order || []).map((id, i) => [id, i])) : null, at = n => O.get(n.id) ?? -1;
+  return L.slice().sort((a, b) => (so === 'name' ? titleOf(a).localeCompare(titleOf(b)) : so === 'created' ? b.created - a.created : (O && at(a) - at(b)) || edOf(b) - edOf(a)));
+}
+/* las notas, por fechas si se ordenan por fecha */
+function bkRows(L, all) {
+  const R = bkSortN(L), V = all ? R : R.sort((a, b) => !!b.pinned - !!a.pinned), cut = V.slice(0, VW.cap), G = all ? simGroups(cut) : [['', cut]];
+  BKV.push(...cut);
+  return G.map(([t, N]) => `${t ? `<h3 class="bk-d">${esc(t)}</h3>` : ''}<div class="bkns">${N.map(n => bkRow(n, all)).join('')}</div>`).join('') + (V.length > cut.length ? restBtn(V.length - cut.length) : '');
+}
+const bkSelBar = () => `<div class="bk-sl"><button class="lnk2" id="selA"></button><button class="ib" id="selX" aria-label="${LX('Dejar de seleccionar', 'Stop selecting')}" title="${LX('Dejar de seleccionar', 'Stop selecting')}">${IC.x}</button></div>`;
+const bkTools = f => (SEL.on ? bkSelBar() : `<button class="ib" data-bksort aria-haspopup="menu" aria-label="${tr('Ordenar')}" title="${tr('Ordenar')}">${IC.sort}</button><button class="ib" data-bksel aria-label="${LX('Seleccionar notas', 'Select notes')}" title="${LX('Seleccionar notas', 'Select notes')}">${sv(PI.sel, 19)}</button>${f ? `<button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button>` : ''}`);
+/* Todas las notas: lo fijado, las carpetas y, debajo, cada nota esté donde esté */
 function bkPage() {
-  const f = VW.f;
-  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${bkUp(f) ? ' translate="no"' : ''}>${bkUp(f) ? esc(folderName(bkUp(f))) : LX('Carpetas', 'Folders')}</span></button><span></span><button class="ib" data-bkmenu="${esc(f)}" aria-label="${LX('Opciones de la carpeta', 'Folder options')}" title="${tr('Opciones')}">${IC.dots}</button></div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
-  const L = bkTops(), S0 = bkLoose();
-  return `<h1>${LX('Carpetas', 'Folders')}</h1>${L.length ? '' : `<p class="bk-p">${LX('Junta en una carpeta las notas de lo mismo: una asignatura, un viaje, el trabajo.', 'Keep notes about the same thing in a folder: a subject, a trip, work.')}</p>`}${bkGrid(L)}${S0.length ? `<div class="bk-s"><h2>${LX('Notas sueltas', 'Loose notes')}<span>${S0.length}</span></h2>${L.length ? `<p>${LX('Arrastra una hasta una carpeta para meterla.', 'Drag one onto a folder to put it in.')}</p>` : ''}</div>${bkRows(S0)}` : ''}`;
+  const f = VW.f, h2 = (t, k, x = '') => `<div class="bk-s"><h2>${t}<span>${k}</span></h2>${x}</div>`;
+  BKV = [];
+  if (f) { const own = bkNotes(f, 1), K = bkSubs(f); return `<div class="bk-top"><button class="bk-b" data-bkback>${sv('<path d="M15 6l-6 6 6 6"/>', 16)}<span${bkUp(f) ? ' translate="no"' : ''}>${bkUp(f) ? esc(folderName(bkUp(f))) : tr('Todas las notas')}</span></button><span></span>${bkTools(f)}</div>${bkHead(f)}${K}${own.length ? bkRows(own) : K ? '' : bkEmpty(f)}`; }
+  const N = notesList(), P = bkPins(), L = bkTops().filter(x => !P.includes(x)), pn = bkSortN(N.filter(n => n.pinned)), rest = N.filter(n => !n.pinned), any = P.length + pn.length, cut = !BKALL && L.length > 11; // con muchas, las notas no se quedan al final de todo
+  BKV.push(...pn);
+  return `<div class="bk-hh"><h1>${tr('Todas las notas')}</h1><span></span>${bkTools()}</div>
+  ${any ? `${h2(tr('Fijadas'), any)}${P.length ? `<section class="bks pins" aria-label="${LX('Carpetas fijadas', 'Pinned folders')}">${P.map(bkTile).join('')}</section>` : ''}${pn.length ? `<div class="bkns">${pn.map(n => bkRow(n, 1)).join('')}</div>` : ''}` : ''}
+  ${h2(LX('Carpetas', 'Folders'), L.length || '', S.folders.length ? `<button class="bk-nw" data-bknew="">${sv(PI.plus, 16)}${LX('Nueva', 'New')}</button>` : `<p>${LX('Junta en una carpeta las notas de lo mismo: una asignatura, un viaje, el trabajo.', 'Keep notes about the same thing in a folder: a subject, a trip, work.')}</p>`)}${L.length || !S.folders.length ? bkGrid(cut ? L.slice(0, 10) : L, '', S.folders.length ? 0 : 1) : ''}${cut || (BKALL && L.length > 11) ? `<button class="bk-all" data-bkall>${cut ? LX(`Ver las ${L.length} carpetas`, `See all ${L.length} folders`) : LX('Ver menos', 'See fewer')}</button>` : ''}
+  ${rest.length ? `${h2(tr('Notas'), rest.length)}${bkRows(rest, 1)}` : ''}`;
 }
 
 /* ---------- abrirla: las hojas salen ----------
@@ -13705,6 +13758,7 @@ function folderMenu(btn) {
     { label: LX('Nueva nota aquí', 'New note here'), ic: PI.pen, fn: () => newNoteOpen(f) },
     { label: LX('Meter notas…', 'Add notes…'), ic: BKIN, fn: () => bkPick(f) },
     { label: LX('Nueva carpeta dentro…', 'New folder inside…'), ic: BKADD, fn: () => folderDialog(f, to => { bkSee(); toast(LX('Carpeta creada', 'Folder created')); }) },
+    { label: S.fic?.[f]?.p ? tr('Desfijar') : tr('Fijar'), ic: PI.pin, fn: () => bkPin(f) },
     { label: LX('Nombre e icono…', 'Name and icon…'), ic: '<path d="M5.500 7.500v-2h13v2M12 5.500v13M9.500 18.500h5"/>', fn: () => bkDialog(f) },
     ...(S.folders.length > 1 ? [{ label: LX('Mover la carpeta…', 'Move the folder…'), ic: BKOUT, fn: () => bkMoveDialog(f) }] : []),
     ...(bkAt(bkUp(f)).some(x => bkO(x) < 1e9) ? [{ label: LX('Ordenar de la A a la Z', 'Sort from A to Z'), ic: PI.sort, fn: () => bkAZ(bkUp(f)) }] : []),
@@ -13751,6 +13805,7 @@ function bkPick(f) {
 }
 
 /* ---------- los toques ---------- */
+vwEl.addEventListener('click', e => { if (selPage()) SEL.pick(e); }, true);
 document.addEventListener('click', e => {
   const t = e.target, q = s => t.closest?.(s);
   if (!S || ndJustDropped || FD?.on) return;
@@ -13761,8 +13816,10 @@ document.addEventListener('click', e => {
   else if ((b = q('[data-bkin]'))) bkPick(b.dataset.bkin);
   else if ((b = q('[data-bkedit]'))) bkDialog(b.dataset.bkedit);
   else if ((b = q('[data-bkmenu]'))) folderMenu({ dataset: { fmenu: b.dataset.bkmenu }, getBoundingClientRect: () => b.getBoundingClientRect() });
-  else if ((b = q('[data-bkall]'))) { BKALL = BKALL ? 0 : 1; renderList(); }
+  else if ((b = q('[data-bkall]'))) { BKALL = BKALL ? 0 : 1; onPhone() ? renderList() : renderView(); }
   else if (q('[data-bkback]')) onPhone() ? (onTab() ? bkShut(() => showList(filt.kind === 'folder' && bkUp(filt.val) ? { kind: 'folder', val: bkUp(filt.val) } : { kind: 'all' })) : phBack()) : bkShut(() => openView('books', { f: bkUp(VW.f) }));
+  else if ((b = q('[data-bksort]'))) popMenu(b, [['updated', 'Última edición'], ['created', 'Fecha de creación'], ['name', 'Nombre (A–Z)']].map(([v, l]) => ({ label: tr(l), ck: S.settings.sort === v, fn: () => { setSetting('sort', v); renderView(); } })));
+  else if (q('[data-bksel]')) selStart();
   else if ((b = q('.bkn[data-id]'))) openNote(b.dataset.id);
 });
 document.addEventListener('contextmenu', e => {
@@ -13882,12 +13939,12 @@ function fdAim(x, y) {
     if (open && !kid) return into(f, row, 'row');
     return { k: 'line', up: open ? f : bkUp(f), ref: kid || f, before: open || p < .5, el: row, r, in: open ? 1 : 0 };
   }
-  if (el.closest('#sb [data-nav=books]')) return into('', el.closest('.row'), 'row');
+  if (el.closest('#sb [data-nav=all]')) return into('', el.closest('.row'), 'row');
   const back = el.closest('[data-bkback]');
   if (back) return into(bkUp(onPhone() ? filt.val : VW.f), back, 'row');
   const box = el.closest('#vw .bks,#lp .bks');
   if (!box) return null;
-  const mine = d.tile && d.el.parentNode === box, L = [...box.querySelectorAll('[data-bk]')].filter(e => e !== d.el);
+  const mine = d.tile && d.el.parentNode === box && !box.matches('.pins'), L = [...box.querySelectorAll('[data-bk]')].filter(e => e !== d.el);
   if (mine) { const s = d.el.getBoundingClientRect(); if (x >= s.left && x <= s.right && y >= s.top && y <= s.bottom) return d.aim?.k === 'grid' ? d.aim : { k: 'grid', box, ref: null }; }
   const t = el.closest('[data-bk]');
   if (t) {

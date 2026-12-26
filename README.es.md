@@ -139,7 +139,7 @@ La mayoría de las apps de notas te obligan a elegir: un sitio rápido y limpio 
 | Buscar en todo | `Ctrl+K` |
 | Nueva nota | `Alt+N` |
 | Barra lateral | `Ctrl+.` |
-| Escritura / repaso | `Alt+R` |
+| Modo lectura, repaso | `Alt+L`, `Alt+R` |
 | Buscar y reemplazar | `Ctrl+F` |
 | Negrita, cursiva, código | `Ctrl+B`, `Ctrl+I`, `Ctrl+E` |
 | Tachado, resaltado | `Ctrl+Shift+S`, `Ctrl+Shift+H` |

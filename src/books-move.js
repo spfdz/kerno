@@ -107,12 +107,12 @@ function fdAim(x, y) {
     if (open && !kid) return into(f, row, 'row');
     return { k: 'line', up: open ? f : bkUp(f), ref: kid || f, before: open || p < .5, el: row, r, in: open ? 1 : 0 };
   }
-  if (el.closest('#sb [data-nav=books]')) return into('', el.closest('.row'), 'row');
+  if (el.closest('#sb [data-nav=all]')) return into('', el.closest('.row'), 'row');
   const back = el.closest('[data-bkback]');
   if (back) return into(bkUp(onPhone() ? filt.val : VW.f), back, 'row');
   const box = el.closest('#vw .bks,#lp .bks');
   if (!box) return null;
-  const mine = d.tile && d.el.parentNode === box, L = [...box.querySelectorAll('[data-bk]')].filter(e => e !== d.el);
+  const mine = d.tile && d.el.parentNode === box && !box.matches('.pins'), L = [...box.querySelectorAll('[data-bk]')].filter(e => e !== d.el);
   if (mine) { const s = d.el.getBoundingClientRect(); if (x >= s.left && x <= s.right && y >= s.top && y <= s.bottom) return d.aim?.k === 'grid' ? d.aim : { k: 'grid', box, ref: null }; }
   const t = el.closest('[data-bk]');
   if (t) {

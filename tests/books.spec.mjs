@@ -18,7 +18,7 @@ test('on the computer: the page of folders, going in and coming back', async ({ 
   await start(page);
   await seed(page);
   await page.evaluate(() => __kerno.openView('books'));
-  await expect(page.locator('#vw h1')).toHaveText('Folders');
+  await expect(page.locator('#vw h1')).toHaveText('All notes');
   await expect(page.locator('#vw [data-bk] > b')).toHaveText(['Biology', 'Work']);
   await expect(page.locator('#vw .bkn b')).toHaveText(['Ideas', 'Shopping', 'Quick guide'], { useInnerText: true }).catch(async () => { expect(await page.locator('#vw .bkn b').allInnerTexts()).toEqual(expect.arrayContaining(['Ideas', 'Shopping'])); });
   await page.click('#vw [data-bk=Work]');
@@ -30,7 +30,7 @@ test('on the computer: the page of folders, going in and coming back', async ({ 
   await page.click('[data-bkback]');
   await expect(page.locator('#vw h1')).toHaveText('Work');
   await page.click('[data-bkback]');
-  await expect(page.locator('#vw h1')).toHaveText('Folders');
+  await expect(page.locator('#vw h1')).toHaveText('All notes');
   await page.click('#vw [data-bk=Biology]');
   await page.locator('.bkn', { hasText: 'Mitosis' }).click();
   await expect(page.locator('#vw')).toBeHidden();
@@ -92,7 +92,7 @@ test('dragging a loose note onto a folder puts it in', async ({ page }) => {
   const a = await n.boundingBox(), b = await page.locator('#vw [data-bk=Work]').boundingBox();
   await drag(page, [a.x + 60, a.y + 20], [b.x + 40, b.y + b.height - 20]);
   expect(await where(page, 'Shopping')).toBe('Work');
-  await expect(page.locator('#vw h1')).toHaveText('Folders'); // letting go is not a click on the folder
+  await expect(page.locator('#vw h1')).toHaveText('All notes'); // letting go is not a click on the folder
 });
 
 test('renaming keeps its notes, its colour and what is inside; deleting leaves the notes loose, with undo', async ({ page }) => {
@@ -241,12 +241,12 @@ for (const [name, o] of [['phone', { viewport: { width: 384, height: 740 }, hasT
     }, box);
     expect(R.seen).toBeGreaterThan(3);
     expect(R.icon).toHaveLength(1);
-    expect([R.at, R.left, R.shown]).toEqual([o ? 'Notes' : 'Folders', 0, 'visible']);
+    expect([R.at, R.left, R.shown]).toEqual([o ? 'Notes' : 'All notes', 0, 'visible']);
     // from the one inside, back and back without waiting
     await p.evaluate(() => __kerno.openView('books', { f: 'Work/Clients' }));
     await expect(h1).toHaveText('Clients');
     await p.evaluate(() => { document.querySelector('[data-bkback]').click(); document.querySelector('[data-bkback]').click(); });
-    await expect(h1).toHaveText(o ? 'Notes' : 'Folders');
+    await expect(h1).toHaveText(o ? 'Notes' : 'All notes');
     await expect(p.locator('.bko-b')).toHaveCount(0);
   });
 }

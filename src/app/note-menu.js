@@ -15,7 +15,7 @@ function noteMenu(at,id){const n=S.notes[id];if(!n||SEL.on)return;if(lkShut(n)){
  {label:'Duplicar',fn:()=>{dupNote(n);save();renderList();refreshView();toast('Nota duplicada')}},
  {label:n.per?LX('Dejar de repetir','Stop repeating'):LX('Repetir cada semana o mes…','Repeat every week or month…'),fn:()=>repeatDialog(id)},
  ...(hasTicks(n)?[{label:tr('Desmarcar todo'),fn:()=>untickAll(id)}]:[]),
- ...(document.body.classList.contains('lp-open')?[{label:LX('Seleccionar notas','Select notes'),fn:()=>selStart(id)}]:[]),
+ ...(document.body.classList.contains('lp-open')||selPage()?[{label:LX('Seleccionar notas','Select notes'),fn:()=>selStart(id)}]:[]),
  {label:'Copiar enlace',fn:()=>{navigator.clipboard?.writeText('[['+titleOf(n)+']]').then(()=>toast('Enlace copiado'),()=>toast('No se pudo copiar'))}},
  {label:'Exportar a Markdown',fn:()=>{const md=mdOut(n);saveFile(safeName(titleOf(n))+'.md',md,md)}},
  {label:'Exportar a PDF',fn:async()=>saveFile(safeName(titleOf(n))+'.pdf',await pdfBlob(n))},
@@ -23,7 +23,7 @@ function noteMenu(at,id){const n=S.notes[id];if(!n||SEL.on)return;if(lkShut(n)){
  {label:n.arch?tr('Sacar del archivo'):tr('Archivar'),fn:()=>archNote(id,!n.arch)},
  {label:'Mover a la papelera',danger:1,fn:()=>trashNote(id)}];popMenu(at,onPhone()?phNoteItems(id,L):L);if(onPhone())phPeek(id)}
 $('#lp').addEventListener('contextmenu',e=>{const li=e.target.closest('.li[data-id]');if(li){e.preventDefault();noteMenu({x:e.clientX,y:e.clientY},li.dataset.id);return}const tr=e.target.closest('.li.tr');if(tr){e.preventDefault();const id=tr.querySelector('[data-res]').dataset.res;popMenu({x:e.clientX,y:e.clientY},[{label:'Restaurar',fn:()=>animRestore(id,tr)},{label:'Eliminar para siempre',danger:1,fn:()=>tr.querySelector('[data-kill]').click()}])}});
-$('#sb').addEventListener('contextmenu',e=>{const f=e.target.closest('[data-folder]');if(f){e.preventDefault();folderMenu({dataset:{fmenu:f.dataset.folder},x:e.clientX,y:e.clientY});return}});
+$('#sb').addEventListener('contextmenu',e=>{const f=e.target.closest('[data-folder]');if(f){e.preventDefault();folderMenu({dataset:{fmenu:f.dataset.folder},x:e.clientX,y:e.clientY});return}const pn=e.target.closest('[data-pn]');if(pn){e.preventDefault();noteMenu({x:e.clientX,y:e.clientY},pn.dataset.pn)}});
 $('#lp').addEventListener('dragstart',e=>{if(e.target.closest?.('.li[data-id]'))document.body.classList.add('dragnote')});
 addEventListener('dragend',()=>{document.body.classList.remove('dragnote');document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
 $('#sb').addEventListener('dragover',e=>{const t=e.target.closest?.('#trashB');if(!t||!document.body.classList.contains('dragnote'))return;e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('drop')});

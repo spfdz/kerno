@@ -45,7 +45,7 @@ test('dropping a folder on another puts it inside with everything it has, and it
   await expect(page.locator('#vw h1')).toHaveText('Work');
   await page.click('[data-bkback]');
   await page.click('[data-bkback]');
-  await expect(page.locator('#vw h1')).toHaveText('Folders');
+  await expect(page.locator('#vw h1')).toHaveText('All notes');
   await page.locator('#toast button').click();
   expect(await all(page)).toEqual(['Biology', 'Home', 'Trips', 'Work', 'Work/Clients']);
   expect(await where(page, 'Acme')).toBe('Work/Clients');
@@ -58,7 +58,7 @@ test('at the sides of another it stays next to it, the order is kept, and it can
   expect(await names(page)).toEqual(['Work', 'Biology', 'Home', 'Trips']);
   await carry(page, tile('Biology'), tile('Trips'), 0.95);
   expect(await names(page)).toEqual(['Work', 'Home', 'Trips', 'Biology']);
-  await expect(page.locator('#sb .row.f:not(.sub) .nm')).toHaveText(['Work', 'Home', 'Trips', 'Biology']);
+  await expect(page.locator('#sb .row.f[style*="--d:1"] .nm')).toHaveText(['Work', 'Home', 'Trips', 'Biology']);
   expect(await all(page)).toHaveLength(5);
   // a new one goes last
   await page.click('#vw [data-bknew=""]');
@@ -74,7 +74,7 @@ test('at the sides of another it stays next to it, the order is kept, and it can
   expect(await names(page)).toEqual(['Art', 'Biology', 'Home', 'Trips', 'Work']);
   expect(await page.evaluate(() => JSON.stringify(__kerno.S().fic))).toBe(was);
   await expect(page.locator('#fdg')).toHaveCount(0);
-  await expect(page.locator('#vw h1')).toHaveText('Folders');
+  await expect(page.locator('#vw h1')).toHaveText('All notes');
 });
 
 test('in the sidebar: between two, inside one, and out of all of them', async ({ page }) => {
@@ -85,11 +85,11 @@ test('in the sidebar: between two, inside one, and out of all of them', async ({
   await carry(page, row('Trips'), row('Work'), 0.5, 0.5);
   expect(await where(page, 'Rome')).toBe('Work/Trips');
   await carry(page, row('Work/Trips'), row('Work/Clients'), 0.5, 0.08);
-  await expect(page.locator('#sb .row.sub .nm')).toHaveText(['Trips', 'Clients']);
+  await expect(page.locator('#sb .row.f[style*="--d:2"] .nm')).toHaveText(['Trips', 'Clients']);
   await carry(page, row('Work/Clients'), row('Biology'), 0.5, 0.92);
   expect(await where(page, 'Acme')).toBe('Clients');
-  await expect(page.locator('#sb .row.f:not(.sub) .nm')).toHaveText(['Biology', 'Clients', 'Home', 'Work']);
-  await carry(page, row('Work/Trips'), '#sb [data-nav=books]');
+  await expect(page.locator('#sb .row.f[style*="--d:1"] .nm')).toHaveText(['Biology', 'Clients', 'Home', 'Work']);
+  await carry(page, row('Work/Trips'), '#sb [data-nav=all]');
   expect(await where(page, 'Rome')).toBe('Trips');
   // never inside itself
   await carry(page, row('Home'), row('Work'), 0.5, 0.5);

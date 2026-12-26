@@ -155,7 +155,7 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 | Search everything | `Ctrl+K` |
 | New note | `Alt+N` |
 | Sidebar | `Ctrl+.` |
-| Writing / review | `Alt+R` |
+| Reading mode, review | `Alt+L`, `Alt+R` |
 | Find and replace | `Ctrl+F` |
 | Bold, italic, code | `Ctrl+B`, `Ctrl+I`, `Ctrl+E` |
 | Strikethrough, highlight | `Ctrl+Shift+S`, `Ctrl+Shift+H` |

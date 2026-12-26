@@ -2,7 +2,7 @@
 let filt={kind:'all'};
 let SBA=null,SBN=innerWidth<760;const SB0=272,SBMIN=220,SBMAX=360,sbClamp=w=>Math.round(Math.max(SBMIN,Math.min(SBMAX,w)));
 // al abrir la app se ve antes la nota; la barra, que mira todas las notas, se prepara justo después
-let SBW=0;function renderSidebar(){if(!S)return;EXT.bar?.();if(SBW)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
+let SBW=0,PNA=0;function renderSidebar(){if(!S)return;EXT.bar?.();if(SBW)return;if(onPhone()){const k=dueCards().length;$('#mRn').textContent=k||'';return}keepFocus($('#sb'),renderSidebar0)}
 function renderSidebar0(){
  const due=dueCards();
  $('#mRn').textContent=due.length?due.length:'';moveInd();
@@ -12,19 +12,18 @@ function renderSidebar0(){
  const tops=bkTops();
  const fRow=(f,d=0)=>{const kids=bkKids(f),open=S.settings.open[f]!==false,nm=folderName(f);
   return `<div class="row f${d?' sub':''}${on('folder',f)}"${d?` style="--d:${Math.min(d,5)}"`:''} role="button" tabindex="0" data-folder="${esc(f)}"${kids.length?` aria-expanded="${open}"`:''}>${folIco(f)}<span class="nm" title="${esc(bkWay(f))}">${esc(nm)}</span><button class="mini" data-fmenu="${esc(f)}" aria-label="Opciones de ${esc(nm)}" title="Opciones">${IC.dots}</button>${kids.length?chev(f,open):''}</div>`+(open?kids.map(k=>fRow(k,d+1)).join(''):'')};
- const fh=tops.map(f=>fRow(f)).join('');
+ // dentro de Todas las notas: lo fijado, con su nombre, las carpetas y, si hay, lo archivado
+ const nOpen=S.settings.open['/']!==false,pf=bkPins(),pn=notesList().filter(n=>n.pinned),PK=8,pRow=n=>`<div class="row sub pn${cur===n.id&&!lpOn&&!cx&&!inV&&mode==='write'?' on':''}" role="button" tabindex="0" data-pn="${n.id}">${isIco(n.icon)?`<span class="folic">${icoHTML(n.icon,18)}</span>`:sv(PI.notes)}<span class="nm" translate="no" title="${esc(titleOf(n))}">${esc(titleOf(n))}</span><i class="pnm">${sv(PI.pin,13)}</i></div>`,
+  pfRow=f=>fRow(f,1).replace('</span><button class="mini"',`</span><i class="pnm">${sv(PI.pin,13)}</i><button class="mini"`),kids=nOpen?`${pf.map(pfRow).join('')}${bkSortN(pn).slice(0,PNA||pn.length<=PK+1?1e9:PK).map(pRow).join('')}${pn.length>PK+1?`<div class="row sub pmo" role="button" tabindex="0" data-pmore><span class="nm">${PNA?LX('Ver menos','See fewer'):LX(`Ver las ${pn.length} fijadas`,`See all ${pn.length} pinned`)}</span></div>`:''}${pf.length+pn.length&&tops.some(f=>!pf.includes(f))?'<hr class="nt-h">':''}${tops.filter(f=>!pf.includes(f)).map(f=>fRow(f,1)).join('')}${Object.values(S.notes).some(n=>n.arch)?`<div class="row sub${on('arch')}" role="button" tabindex="0" data-nav="arch">${sv(ARCI)}<span class="nm">Archivadas</span></div>`:''}`:'';
  const tags=allTags(),tOpen=S.settings.tagsOpen;
  $('#sb').innerHTML=`<div class="brand"></div>
  <div class="sbt"><button class="row" id="sbNew">${IC.plus}<span class="nm">Nueva nota</span><kbd>${ALT}N</kbd></button><button class="row" id="sbSearch">${IC.search}<span class="nm">Buscar</span><kbd>${MOD}K</kbd></button></div>
  <div class="sbm">
  ${hasHome()?`<div class="row${VW.open&&!cx&&VW.tab!=='books'?' on':''}" role="button" tabindex="0" data-nav="today">${sv('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>')}<span class="nm">${sbOn()?LX('Estudio','Study'):'Inicio'}</span>${(()=>{const t0=+startOf(Date.now());const c=FOUND?allItems().filter(x=>!x.done&&x.d&&(x.k==='task'?x.d<=t0:x.k==='event'&&x.d===t0)).length:0;return c?`<span class="badge">${c}</span>`:''})()}</div>`:''}
- <div class="row${on('all')}" role="button" tabindex="0" data-nav="all">${IC.all}<span class="nm">${sbHas()?LX('Apuntes','Class notes'):'Todas las notas'}</span></div>
- <div class="row${on('pinned')}" role="button" tabindex="0" data-nav="pinned">${IC.pin}<span class="nm">Fijadas</span></div>
- ${Object.values(S.notes).some(n=>n.arch)?`<div class="row${on('arch')}" role="button" tabindex="0" data-nav="arch">${sv(ARCI)}<span class="nm">Archivadas</span></div>`:''}
  ${uses('rev')?`<div class="row${mode==='review'&&!cx?' on':''}" role="button" tabindex="0" data-nav="queue">${IC.cards}<span class="nm">Repaso</span>${due.length?`<span class="badge">${due.length}</span>`:''}</div>`:''}
  ${EXT.chat?`<div class="row${$('#cx')?' on':''}" role="button" tabindex="0" data-nav="chat">${sv(AIC.agent)}<span class="nm">${LX('Preguntar a KernoAI','Ask KernoAI')}</span></div>`:''}
  ${uses('tpl')?`<div class="row" role="button" tabindex="0" data-nav="tpl">${sv('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')}<span class="nm">Plantillas</span></div>`:''}
- ${sbOn()?sbSide(on,fRow):`<div class="sec bk-sec"><div class="bk-hd"><div class="row${inV&&VW.tab==='books'&&!VW.f?' on':''}" role="button" tabindex="0" data-nav="books">${sv(BKI)}<span class="nm">${LX('Carpetas','Folders')}</span></div><button class="mini" id="addF" aria-label="${LX('Nueva carpeta','New folder')}" title="${LX('Nueva carpeta','New folder')}">${IC.plus}</button></div>${fh}</div>`}
+ ${sbOn()?sbSide(on,fRow):`<div class="sec bk-sec"><div class="bk-hd"><div class="row${(inV&&VW.tab==='books'&&!VW.f)||on('all')?' on':''}" role="button" tabindex="0" data-nav="all" aria-expanded="${nOpen}">${IC.all}<span class="nm">Todas las notas</span><span class="chev${nOpen?' open':''}" data-fold="/">${IC.chev}</span></div><button class="mini" id="addF" aria-label="${LX('Nueva carpeta','New folder')}" title="${LX('Nueva carpeta','New folder')}">${IC.plus}</button></div>${kids}</div>`}
  ${tags.length&&uses('tags')?`<div class="sec"><button class="sech" id="tagT" aria-expanded="${tOpen}"><span class="sp">Etiquetas</span><span class="chev${tOpen?' open':''}">${IC.chev}</span></button>${tOpen?`<div class="chips">${tags.map(([t])=>`<button class="chip${on('tag',t)}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}</div>`:''}
  </div>
  <div class="sbf"><button class="ib" id="setB" aria-label="Ajustes" title="Ajustes">${IC.gear}</button><button class="ib${on('trash')}" id="trashB" aria-label="Papelera" title="Papelera">${IC.trash}</button>${vaultKey?`<button class="ib" id="lockNow" aria-label="Bloquear ahora" title="Bloquear ahora">${IC.lock}</button>`:''}</div>`}
@@ -38,8 +37,10 @@ $('#sb').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#lockNow'))return lockNow();
  const fm=t.closest('[data-fmenu]');if(fm)return folderMenu(fm);
  const fo=t.closest('[data-fold]');if(fo){const f=fo.dataset.fold;S.settings.open[f]=S.settings.open[f]===false;save();return renderSidebar()}
- const nav=t.closest('[data-nav]');if(nav&&nav.dataset.nav==='tpl'){return templateDialog()}if(nav&&nav.dataset.nav==='chat')return EXT.chat();if(nav&&nav.dataset.nav==='books'){if(document.body.classList.contains('lp-open'))closeList();return openView('books')}if(nav&&nav.dataset.nav==='today'){if(document.body.classList.contains('lp-open'))closeList();return openView()}if(nav&&nav.dataset.nav==='queue'){if(document.body.classList.contains('lp-open'))closeList();if(VW.open)closeView(true);if($('#cx'))EXT.chatClose();return setMode('review')}if(nav)return showList({kind:nav.dataset.nav},true);
- const f=t.closest('[data-folder]');if(f)return VW.open&&VW.tab==='books'&&!onPhone()&&!$('#cx')?(document.body.classList.contains('lp-open')&&closeList(),openView('books',{f:f.dataset.folder})):showList({kind:'folder',val:f.dataset.folder},true);
+ const nav=t.closest('[data-nav]');if(nav&&nav.dataset.nav==='tpl'){return templateDialog()}if(nav&&nav.dataset.nav==='chat')return EXT.chat();if(nav&&nav.dataset.nav==='all'&&!simOn()){if(document.body.classList.contains('lp-open'))closeList();return openView('books')}if(nav&&nav.dataset.nav==='today'){if(document.body.classList.contains('lp-open'))closeList();return openView()}if(nav&&nav.dataset.nav==='queue'){if(document.body.classList.contains('lp-open'))closeList();if(VW.open)closeView(true);if($('#cx'))EXT.chatClose();return setMode('review')}if(nav)return showList({kind:nav.dataset.nav},true);
+ const f=t.closest('[data-folder]');if(f){if(document.body.classList.contains('lp-open'))closeList();return openView('books',{f:f.dataset.folder})}
+ if(t.closest('[data-pmore]')){PNA=!PNA;return renderSidebar()}
+ const pn=t.closest('[data-pn]');if(pn){if(document.body.classList.contains('lp-open'))closeList();return openNote(pn.dataset.pn)}
  const tg=t.closest('[data-tag]');if(tg)return showList({kind:'tag',val:tg.dataset.tag},true)});
 $('#sb').addEventListener('dragover',e=>{const r=e.target.closest?.('[data-folder],[data-nav=all]');if(!r)return;e.preventDefault();document.querySelectorAll('#sb .drop').forEach(x=>x.classList.remove('drop'));r.classList.add('drop')});
 $('#sb').addEventListener('dragleave',e=>{const r=e.target.closest?.('.drop');if(r&&!r.contains(e.relatedTarget))r.classList.remove('drop')});

@@ -2,6 +2,13 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.5.14] - 2026-12-26
+
+### All notes, with everything inside
+- "All notes" now holds what is pinned, your folders and every note by date, on one page. In the sidebar, what is pinned appears by its name and the folders below it, and it all folds with an arrow.
+- Pin a folder from its menu to keep it at the top.
+- Choose several notes at once on that page, with the circles, Shift or Ctrl, to pin, move, archive or delete them, or drag them together to a folder.
+
 ## [0.5.13] - 2026-12-26
 
 ### Reading mode

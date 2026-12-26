@@ -21,7 +21,7 @@ document.addEventListener('click',e=>{if(e.target===document.body&&document.body
  B.addEventListener('touchmove',e=>{const t=e.touches[0];if(lt&&Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(lt);lt=null}if(DR&&DR.touch){e.preventDefault();fire('pointermove',t.clientX,t.clientY)}},{passive:false});
  const end=e=>{clearTimeout(lt);lt=null;if(DR&&DR.touch){e.preventDefault();const t=e.changedTouches[0];fire('pointerup',t.clientX,t.clientY)}};B.addEventListener('touchend',end,{passive:false});B.addEventListener('touchcancel',end,{passive:false})}
 /* ---------- control total con el teclado ---------- */
-function fKey(el){for(const a of ['id','data-nav','data-folder','data-tag','data-id','data-fmenu','data-act'])if(el.getAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;return null}
+function fKey(el){for(const a of ['id','data-nav','data-folder','data-pn','data-tag','data-id','data-fmenu','data-act'])if(el.getAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;return null}
 function keepFocus(root,fn){const ae=document.activeElement,k=ae&&ae!==root&&root.contains(ae)?fKey(ae):null;fn();if(k){const n=root.querySelector(k);if(n&&document.activeElement!==n)n.focus({preventScroll:true})}}
 /* hidden panels must not be reachable with Tab */
 function syncInert(){const c=document.body.classList,ob=$('#onb'),sp=$('#setp'),setOpen=!!sp&&!sp.hidden,block=(!ob.hidden&&!ob.classList.contains('out'))||!$('#lock').hidden||setOpen;
@@ -46,6 +46,7 @@ $('#sb').addEventListener('keydown',e=>{const it=sbItems(),el=document.activeEle
  if(e.key==='Home'||e.key==='End'){e.preventDefault();(e.key==='Home'?it[0]:it.at(-1))?.focus();return}
  if(e.key==='Enter'||e.key===' '){e.preventDefault();const nav=el.matches('[data-nav]:not([data-nav=today]):not([data-nav=tpl]),[data-folder],[data-tag],#trashB');el.click();if(nav){let n=0;const tryF=()=>{if(!document.body.classList.contains('lp-open')){sbFocus();return}const li=document.querySelector('#lp .li[data-id],#lp .li.tr button');if(li){li.focus();if(document.activeElement===li)return}if(++n<16)setTimeout(tryF,40)};setTimeout(tryF,40)}return}
  if(el.matches('[data-folder]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const f=el.dataset.folder,fo=el.querySelector('[data-fold]');const open=S.settings.open[f]!==false;if(fo&&((e.key==='ArrowRight'&&!open)||(e.key==='ArrowLeft'&&open))){e.preventDefault();fo.click();setTimeout(()=>sbFocus(`#sb [data-folder="${CSS.escape(f)}"]`),20);return}}
+ if(el.matches('[data-nav=all]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&(S.settings.open['/']!==false)===(e.key==='ArrowLeft')){e.preventDefault();el.querySelector('[data-fold]').click();setTimeout(()=>sbFocus('#sb [data-nav=all]'),20);return}
  if(e.key==='ArrowRight'&&document.body.classList.contains('lp-open')){e.preventDefault();document.querySelector('#lp .li[data-id],#lp .li.tr button')?.focus();return}
  // fija a un lado, Escape vuelve a lo que hay abierto; solo se cierra si está encima de la nota
  if(e.key==='Escape'){if(innerWidth>1000){el?.blur?.();if(mode!=='write'||VW.open)return;e.preventDefault();e.stopPropagation();focusEditor();return}e.preventDefault();e.stopPropagation();kbSidebar(false)}});

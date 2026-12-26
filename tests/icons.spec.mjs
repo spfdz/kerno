@@ -88,7 +88,7 @@ test('the list, the search and the sidebar show the icons', async ({ page }) => 
   await note(page, ['Lentil soup', 'For four people.']);
   await page.evaluate(() => { const S = __kerno.S(); S.notes[__kerno.cur()].icon = 'i:soup'; __kerno.save(); __kerno.openNote(__kerno.cur()); });
   await sidebar(page);
-  await page.locator('#sb').getByText('All notes').click();
+  await page.evaluate(() => __kerno.list({ kind: 'all' }));
   const li = page.locator('#lp .li', { hasText: 'Lentil soup' });
   await expect(li.locator('.folic svg')).toBeVisible();
   // beside the title, on the same line and flush with the text under it

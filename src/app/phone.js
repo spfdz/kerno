@@ -703,7 +703,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-phm]')) 
 /* ---------- Notas: las carpetas y, debajo, las notas sueltas ---------- */
 function phTabs() {
   const L = [{ kind: 'all', t: LX('Carpetas', 'Folders') }, { kind: 'every', t: tr('Todas') }];
-  if (filt.kind === 'pinned' || notesList().some(n => n.pinned)) L.push({ kind: 'pinned', t: tr('Fijadas') });
+  if (filt.kind === 'pinned' || bkPins().length || notesList().some(n => n.pinned)) L.push({ kind: 'pinned', t: tr('Fijadas') });
   if (filt.kind === 'arch' || allNotes().some(n => n.arch)) L.push({ kind: 'arch', t: tr('Archivadas') });
   return L;
 }
@@ -722,10 +722,10 @@ function phListHTML(r) {
     ? `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('Aquí estarán tus notas', 'Your notes will be here')}</b><p>${LX('Pulsa + para escribir la primera, o empieza con una plantilla.', 'Tap + to write the first one, or start from a template.')}</p>${uses('tpl') ? `<button class="btn" data-ptpl>${LX('Ver plantillas', 'See templates')}</button>` : ''}</div>`
     : k === 'arch' ? `<div class="ph-none">${sv(ARCI, 34)}<b>${LX('No hay notas archivadas', 'No archived notes')}</b><p>${LX('Desliza una nota a la izquierda para guardarla aquí.', 'Swipe a note to the left to keep it here.')}</p></div>`
     : `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('No hay notas aquí', 'No notes here')}</b></div>`;
-  const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : '';
+  const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : k === 'pinned' && !SEL.on && bkPins().length ? bkGrid(bkPins(), '', 0) : '';
   return `${sel || `<div class="ph-h"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
   <div class="pcw"><div class="pcs"><div role="tablist" style="display:contents">${tag}${phTabs().map((x, i) => chip(x, i, x.kind === k)).join('')}</div></div></div>
-  <div class="lpl">${shelf}${r.length ? rows(r) : notesList().some(n => !isEmpty(n)) && k === 'all' ? '' : none}</div>`;
+  <div class="lpl">${shelf}${r.length ? rows(r) : (notesList().some(n => !isEmpty(n)) && k === 'all') || shelf ? '' : none}</div>`;
 }
 function phLi(n) {
   const body = sumUp(n), where = n.folder && filt.kind !== 'folder' ? folderName(n.folder) : '';

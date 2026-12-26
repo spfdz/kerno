@@ -83,7 +83,7 @@ test('from a note, all of them, and going back only stops selecting', async ({ b
 test('with the mouse: Ctrl, Shift, Escape and Delete; and a chat about them', async ({ browser }) => {
   const page = await open(browser, { viewport: { width: 1280, height: 800 } });
   await page.keyboard.press('Control+Period');
-  await page.click('#sb [data-nav=all]');
+  await page.evaluate(() => __kerno.list({ kind: 'all' }));
   await li(page, 'Seven').click({ modifiers: ['Control'] });
   await li(page, 'Four').click({ modifiers: ['Shift'] });
   expect(await picked(page)).toEqual(['Seven', 'Six', 'Five', 'Four']);

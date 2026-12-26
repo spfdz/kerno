@@ -12,17 +12,21 @@ $('#lp').after(selEl);
 const selNotes = () => [...SEL.ids].map(id => S.notes[id]).filter(n => n && !isEmpty(n));
 const selBox = id => (SEL.on ? `<em class="lck${SEL.ids.has(id) ? ' on' : ''}" aria-hidden="true">${sv(SLI.check, 15)}</em>` : '');
 const selTitle = k => (k ? LX(k === 1 ? '1 elegida' : `${k} elegidas`, `${k} selected`) : LX('Elige notas', 'Select notes'));
-const selAll = () => LR.length > 0 && LR.every(n => SEL.ids.has(n.id));
+/* se elige en la columna o en la página de Todas las notas */
+const selPage = () => VW.open && VW.tab === 'books' && !onPhone();
+const selBox0 = () => (selPage() ? vwEl : $('#lp')), selL = () => (selPage() ? BKV : LR), SELQ = '.li[data-id],.bkn[data-id]';
+const selAll = () => selL().length > 0 && selL().every(n => SEL.ids.has(n.id));
 function selStart(id) {
-  if (filt.kind === 'trash') return;
+  if (filt.kind === 'trash' && !selPage()) return;
   if (editing) commitEdit();
   SEL.on = true;
   SEL.ids = new Set(id ? [id] : []);
   SEL.at = id || null;
+  $('#toast').classList.remove('on');
   document.body.classList.add('sel', 'sel-in');
   setTimeout(() => document.body.classList.remove('sel-in'), 320);
   selEl.hidden = false;
-  renderList();
+  selPage() ? renderView() : renderList();
   selPaint();
   if (onPhone()) phSync();
 }
@@ -34,6 +38,7 @@ function selEnd(quiet) {
   selEl.classList.add('out');
   setTimeout(() => { selEl.classList.remove('out'); if (!SEL.on) selEl.hidden = true; }, RM() ? 0 : 220);
   if (!quiet && document.body.classList.contains('lp-open')) renderList();
+  if (!quiet && selPage()) renderView();
   if (onPhone()) phSync();
 }
 /* las casillas, el título y los botones, sin volver a dibujar la lista */
@@ -41,19 +46,19 @@ function selPaint() {
   if (!SEL.on) return;
   for (const id of SEL.ids) if (!S.notes[id]) SEL.ids.delete(id);
   const N = selNotes(), k = N.length, pin = k > 0 && N.every(n => n.pinned), arch = k > 0 && N.every(n => n.arch);
-  $('#lp').querySelectorAll('.li[data-id]').forEach(li => { const on = SEL.ids.has(li.dataset.id); li.classList.toggle('pk', on); li.setAttribute('aria-pressed', on); li.querySelector('.lck')?.classList.toggle('on', on); });
+  selBox0().querySelectorAll(SELQ).forEach(li => { const on = SEL.ids.has(li.dataset.id); li.classList.toggle('pk', on); li.setAttribute('aria-pressed', on); li.querySelector('.lck')?.classList.toggle('on', on); });
   const t = $('#selT'), a = $('#selA');
   if (t) t.textContent = selTitle(k);
   if (a) a.textContent = selAll() ? LX('Ninguna', 'None') : LX('Todas', 'All');
   const b = (key, ic, l, c = '') => `<button data-sel="${key}" title="${l}"${k ? '' : ' disabled'}${c}>${sv(ic, 22)}<span>${l}</span></button>`;
   selEl.setAttribute('aria-label', selTitle(k));
-  selEl.innerHTML = b('pin', pin ? SLI.unpin : SLI.pin, pin ? tr('Desfijar') : tr('Fijar')) + b('move', SLI.move, LX('Mover', 'Move')) + b('arch', arch ? ARCO : ARCI, arch ? LX('Sacar', 'Take out') : tr('Archivar')) + (EXT.chat ? b('chat', AIC.chat, 'Chat') : '') + b('bin', SLI.bin, LX('Papelera', 'Trash'), ' class="dng"');
+  selEl.innerHTML = (selPage() ? `<b>${selTitle(k)}</b>` : '') + b('pin', pin ? SLI.unpin : SLI.pin, pin ? tr('Desfijar') : tr('Fijar')) + b('move', SLI.move, LX('Mover', 'Move')) + b('arch', arch ? ARCO : ARCI, arch ? LX('Sacar', 'Take out') : tr('Archivar')) + (EXT.chat ? b('chat', AIC.chat, 'Chat') : '') + b('bin', SLI.bin, LX('Papelera', 'Trash'), ' class="dng"') + (selPage() ? `<button data-selx class="sx" aria-label="${LX('Dejar de seleccionar', 'Stop selecting')}" title="${LX('Dejar de seleccionar', 'Stop selecting')}">${sv(PI.x, 18)}</button>` : '');
 }
 function selSet(ids, on) { for (const id of ids) on ? SEL.ids.add(id) : SEL.ids.delete(id); selPaint(); }
 /* de la última tocada a esta, con todas las de en medio */
 function selRange(a, b) {
-  const i = LR.findIndex(n => n.id === a), j = LR.findIndex(n => n.id === b);
-  return i < 0 || j < 0 ? [b] : LR.slice(Math.min(i, j), Math.max(i, j) + 1).map(n => n.id);
+  const L = selL(), i = L.findIndex(n => n.id === a), j = L.findIndex(n => n.id === b);
+  return i < 0 || j < 0 ? [b] : L.slice(Math.min(i, j), Math.max(i, j) + 1).map(n => n.id);
 }
 /* cambia todas a la vez y dice cómo volver atrás */
 function selDo(k) {
@@ -79,7 +84,7 @@ function selDo(k) {
 }
 /* las que se van salen por la izquierda, una detrás de otra */
 function selLeave(fn) {
-  const L = [...$('#lp').querySelectorAll('.li.pk')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  const L = [...selBox0().querySelectorAll('.li.pk,.bkn.pk')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   if (RM() || !L.length || SEL.busy) return SEL.busy ? 0 : fn();
   SEL.busy = 1;
   L.forEach((e, i) => { e.style.transition = `transform .2s cubic-bezier(.4,0,.2,1) ${i * 24}ms,opacity .2s ${i * 24}ms`; e.style.transform = 'translateX(-60%)'; e.style.opacity = '0'; });
@@ -91,22 +96,24 @@ function selDone(say, back) {
   show();
   toast(say, { label: 'Deshacer', fn: () => { back(); show(); } });
 }
-selEl.addEventListener('click', e => { const b = e.target.closest('[data-sel]'); if (b && !b.disabled) selDo(b.dataset.sel); });
+selEl.addEventListener('click', e => { if (e.target.closest('[data-selx]')) return selEnd(); const b = e.target.closest('[data-sel]'); if (b && !b.disabled) selDo(b.dataset.sel); });
 {
   const lp = $('#lp');
-  lp.addEventListener('click', e => {
+  const pick = e => {
     if (e.target.closest('#selX')) { e.stopImmediatePropagation(); return selEnd(); }
-    if (e.target.closest('#selA')) { e.stopImmediatePropagation(); return selSet(LR.map(n => n.id), !selAll()); }
-    const li = e.target.closest('.li[data-id]'), key = e.ctrlKey || e.metaKey;
-    if (!li || !(SEL.on || key || e.shiftKey)) return;
+    if (e.target.closest('#selA')) { e.stopImmediatePropagation(); return selSet(selL().map(n => n.id), !selAll()); }
+    const li = e.target.closest(SELQ), key = e.ctrlKey || e.metaKey;
+    if (!li || !(SEL.on || key || e.shiftKey || (selPage() && e.target.closest('[data-pick]')))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (ndJustDropped || SEL.drag) return;
     const id = li.dataset.id;
-    if (!SEL.on) { const from = e.shiftKey && LR.some(n => n.id === cur) ? cur : null; selStart(from || id); if (from) selSet(selRange(from, id), true); SEL.at = id; return; }
+    if (!SEL.on) { const from = e.shiftKey && !selPage() && selL().some(n => n.id === cur) ? cur : null; selStart(from || id); if (from) selSet(selRange(from, id), true); SEL.at = id; return; }
     if (e.shiftKey && SEL.at) selSet(selRange(SEL.at, id), true); else selSet([id], !SEL.ids.has(id));
     SEL.at = id;
-  }, true);
+  };
+  lp.addEventListener('click', pick, true);
+  SEL.pick = pick; // la página la apunta books.js, que va después
   // arrastrar por las casillas: marca o desmarca todas las que se van pasando, y la lista se mueve sola en los bordes
   let g = null;
   const at = y => { const r = lp.getBoundingClientRect(), e = document.elementFromPoint(r.left + 40, Math.max(r.top + 4, Math.min(y, innerHeight - (selEl.offsetHeight || 0) - 6))); return e?.closest?.('#lp .li[data-id]')?.dataset.id; };
@@ -133,5 +140,5 @@ addEventListener('keydown', e => {
   if (k !== 'Escape' && k !== 'Delete' && k !== 'Backspace' && !((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'a')) return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (k === 'Escape') selEnd(); else if (k.toLowerCase() === 'a') selSet(LR.map(n => n.id), true); else selDo('bin');
+  if (k === 'Escape') selEnd(); else if (k.toLowerCase() === 'a') selSet(selL().map(n => n.id), true); else selDo('bin');
 }, true);
