@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+GenericName=Notes
+GenericName[es]=Notas
+Comment={{comment}}
+Comment[es]=Notas que se ordenan solas
+Exec={{exec}}
+Icon={{icon}}
+Categories={{categories}}
+Keywords=notes;markdown;tasks;flashcards;notas;tareas;apuntes;
+StartupWMClass=kerno
+StartupNotify=true
+Terminal=false

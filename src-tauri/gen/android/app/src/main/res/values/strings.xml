@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Kerno</string>
+    <string name="main_activity_title">Kerno</string>
+    <string name="share_to">Save in Kerno</string>
+    <string name="reminders">Task reminders</string>
+    <string name="updated">Kerno has been updated</string>
+    <string name="updated_open">Tap to open it</string>
+</resources>

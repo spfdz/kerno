@@ -1,0 +1,6 @@
+/* versiones nuevas: el botón de la barra y su ventana */
+#tbUp{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;margin-right:8px;padding:0 11px 0 9px;border:0;border-radius:var(--rf);background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc-t);font:500 12px/1 var(--sans);cursor:pointer;transition:background var(--t1)}#tbUp:hover{background:color-mix(in srgb,var(--acc) 21%,transparent)}#tbUp[hidden]{display:none}
+@media (max-width:980px){#tbUp span{display:none}#tbUp{padding:0 7px}}
+.up{display:grid;justify-items:center;text-align:center}.up>svg{margin:4px 0 14px}.up h2{margin:0!important}.up-n{display:grid;gap:9px;width:100%;margin:18px 0 0;padding:0;list-style:none;text-align:left;font:14px/1.5 var(--sans);color:var(--ink)}.up-n li{position:relative;padding-left:18px}.up-n li::before{content:"";position:absolute;left:4px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.up #upS{width:100%;margin-top:18px}.up #upS p{margin:0;text-align:center}.up .up-e{font:14px/1.5 var(--sans);color:var(--dng,#d13438)}.up .act{justify-content:center;width:100%;margin-top:22px}
+.up-b{height:6px;margin:4px 0 12px;border-radius:var(--rf);background:var(--bg2);overflow:hidden}.up-b i{display:block;width:0;height:100%;border-radius:inherit;background:var(--acc);transition:width var(--t2) linear}

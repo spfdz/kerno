@@ -93,7 +93,7 @@ const micError=e=>e.name==='NotFoundError'||e.name==='OverconstrainedError'?LX('
 DIC.mic=async give=>{const id=S.settings.dicMic,want={channelCount:1,noiseSuppression:true,autoGainControl:true,echoCancellation:false};let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({audio:id?{...want,deviceId:{exact:id}}:want})}catch(e){if(!id||e.name!=='OverconstrainedError'&&e.name!=='NotFoundError')throw e;stream=await navigator.mediaDevices.getUserMedia({audio:want})}
  // the audio is also kept in memory: if the engine fails, nothing said is lost
- let rec=null,parts=[];try{const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(m=>!m||MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:40000}:{});rec.ondataavailable=e=>e.data.size&&parts.push(e.data);rec.start(1000)}catch(e){}
+ let rec=null,parts=[];try{rec=recorder(stream,40000);rec.ondataavailable=e=>e.data.size&&parts.push(e.data);rec.start(1000)}catch(e){}
  const ac=new AudioContext({sampleRate:16000});await ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(stream);
  try{await ac.audioWorklet.addModule('mic.js');const w=new AudioWorkletNode(ac,'mic',{numberOfOutputs:0});w.port.onmessage=e=>give(e.data.pcm,e.data.level);src.connect(w)}
  catch(e){const p=ac.createScriptProcessor(2048,1,1);p.onaudioprocess=ev=>{const x=ev.inputBuffer.getChannelData(0),o=new Int16Array(x.length);let s=0;for(let i=0;i<x.length;i++){o[i]=Math.max(-1,Math.min(1,x[i]))*32767;s+=x[i]*x[i]}give(o.buffer,Math.sqrt(s/x.length))};src.connect(p);p.connect(ac.destination)}

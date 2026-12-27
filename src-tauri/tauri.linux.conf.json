@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage"
+    ],
+    "linux": {
+      "deb": {
+        "section": "utils",
+        "recommends": [
+          "gstreamer1.0-plugins-good"
+        ],
+        "desktopTemplate": "linux.desktop"
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3"
+        ],
+        "recommends": [
+          "libappindicator-gtk3",
+          "gstreamer1-plugins-good"
+        ],
+        "desktopTemplate": "linux.desktop"
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
+    "shortDescription": "Notes that sort themselves",
+    "longDescription": "Fast, private and minimalist notes that sort your tasks, dates and ideas by themselves. Local AI, no account and no internet."
+  }
+}

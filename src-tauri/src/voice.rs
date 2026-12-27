@@ -11,7 +11,7 @@ use crate::ai::{self, Ai, Emit};
 use crate::vad::{Vad, STEP};
 use serde_json::{json, Value};
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -497,7 +497,7 @@ impl Voice {
         let port = ai::free_port()?;
         let key: String = (0..32).map(|_| format!("{:x}", rand::random::<u8>() % 16)).collect();
         let threads = ai::cores().clamp(1, 12).to_string();
-        let mut cmd = Command::new(bin);
+        let mut cmd = ai::engine(bin);
         cmd.arg("-m")
             .arg(self.ai.path_of(m))
             .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--request-path", &format!("/{key}")])
@@ -511,9 +511,6 @@ impl Voice {
             Err(_) => {
                 cmd.stdout(Stdio::null()).stderr(Stdio::null());
             }
-        }
-        if let Some(d) = bin.parent() {
-            cmd.current_dir(d);
         }
         #[cfg(windows)]
         {

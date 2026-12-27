@@ -25,6 +25,8 @@ const outputs = {
   // the small window for jotting something down from any program
   'desktop-ui/quick.html': readFileSync('src/quick.html', 'utf8').replace('/*__INTER__*/', inter),
   // the microphone runs in its own thread, which can only load a separate file
+  // reads the QR code that links the phone app with a computer
+  'desktop-ui/jsqr.js': readFileSync('src/vendor/jsqr.js', 'utf8'),
   'desktop-ui/mic.js': readFileSync('src/mic.js', 'utf8'),
 };
 for (const [file, out] of Object.entries(outputs)) {

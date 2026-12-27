@@ -4,8 +4,8 @@ const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+Stri
 const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1).replace('.',LANG==='en'?'.':',')+' MB';
 function insertAfter(afterId,text){const n=S.notes[cur];if(!n)return null;let at=afterId?n.blocks.findIndex(b=>b.id===afterId):n.blocks.length-1;if(at<0)at=n.blocks.length-1;const ref=n.blocks[at];
  if(at>0&&!ref.text.trim()){ref.text=text;return ref.id}const nb={id:uid(),text,indent:at>0?(ref.indent||0):0};n.blocks.splice(at+1,0,nb);return nb.id}
-async function recordDialog(afterId){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Este navegador no puede grabar audio');
- let stream,rec,chunks=[],t0=0,tick,ctx,an,raf,drop=false;
+async function recordDialog(afterId){if(!canRecord())return toast('Este navegador no puede grabar audio');
+ let stream,rec,chunks=[],t0=0,tick,ctx,an,raf,drop=false,want=false;
  const d=modal(`<h2>${tr('Nota de voz')}</h2><div class="recw"><button class="recb" aria-label="${tr('Empezar a grabar')}"><i></i></button><div class="recm"><canvas width="240" height="40"></canvas><span class="rect">0:00</span><small class="recs">${tr('Listo para grabar')}</small></div></div><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri" data-save disabled>${tr('Guardar')}</button></div>`);
  const btn=d.querySelector('.recb'),cv=d.querySelector('canvas'),cx=cv.getContext('2d'),lab=d.querySelector('.rect'),st=d.querySelector('.recs'),sv2=d.querySelector('[data-save]');
  const stopAll=()=>{clearInterval(tick);cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close().catch(()=>{})};
@@ -13,14 +13,14 @@ async function recordDialog(afterId){if(!navigator.mediaDevices?.getUserMedia||!
  btn.onclick=async()=>{if(rec&&rec.state==='recording'){rec.stop();return}
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.classList.add('bad');st.textContent=e.name==='NotFoundError'?LX('No encuentro ningún micrófono. Conecta uno y vuelve a intentarlo.','I can’t find a microphone. Connect one and try again.'):e.name==='NotReadableError'?LX('Otra app está usando el micrófono. Ciérrala y vuelve a intentarlo.','Another app is using the microphone. Close it and try again.'):LX('Kerno no tiene permiso para usar el micrófono. Actívalo en la configuración de privacidad de tu sistema.','Kerno is not allowed to use the microphone. Turn it on in your system’s privacy settings.');return}st.classList.remove('bad');
   try{ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);draw()}catch(e){}
-  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(m=>!m||MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:48000}:{});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{stopAll();btn.classList.remove('on');btn.setAttribute('aria-label',tr('Empezar a grabar'));st.textContent=tr('Nota de voz')+' · '+fmtDur((Date.now()-t0)/1000);if(!d.isConnected||$('#mdl').classList.contains('closing')){if(!drop&&Date.now()-t0>2500)keep();return}sv2.disabled=false;sv2.focus()};
+  rec=recorder(stream,48000);chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{stopAll();btn.classList.remove('on');btn.setAttribute('aria-label',tr('Empezar a grabar'));st.textContent=tr('Nota de voz')+' · '+fmtDur((Date.now()-t0)/1000);if(!d.isConnected||$('#mdl').classList.contains('closing')){if(!drop&&Date.now()-t0>2500)keep();return}if(want)return keep();sv2.disabled=false;sv2.focus()};
   rec.start(250);t0=Date.now();btn.classList.add('on');btn.setAttribute('aria-label',tr('Detener'));st.textContent=tr('Grabando…');sv2.disabled=false;tick=setInterval(()=>{lab.textContent=fmtDur((Date.now()-t0)/1000);if(Date.now()-t0>10*60e3)rec.stop()},250)};
  const keep=async()=>{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});const dur=(Date.now()-t0)/1000;const id=uid();S.assets[id]={t:'aud',d:await readURL(blob),mime:blob.type,dur,size:blob.size};assetsDirty=true;
   const bid=insertAfter(afterId,`![${tr('Nota de voz')} · ${fmtDur(dur)}](aud:${id})`);touch();renderNote();closeModal();if(EXT.afterVoice)EXT.afterVoice(id);else toast('Nota de voz añadida');if(bid)setTimeout(()=>selectBlocks(bid),200)};
  // Escape o un clic fuera no pierden lo grabado: solo lo tira el botón Cancelar
  d.querySelector('[data-close]').addEventListener('click',()=>{drop=true},true);
- sv2.onclick=()=>{if(rec&&rec.state==='recording')rec.stop();else keep()};btn.click();
+ sv2.onclick=()=>{if(rec&&rec.state==='recording'){want=true;rec.stop()}else keep()};btn.click();
  const mo=new MutationObserver(()=>{if(!document.body.contains(d)){stopAll();if(rec&&rec.state==='recording')try{rec.stop()}catch(e){}mo.disconnect()}});mo.observe($('#mdl'),{childList:true})}
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.multiple=true;fileIn.hidden=true;document.body.append(fileIn);let fileAfter=null;
 fileIn.addEventListener('change',()=>{const fs=[...fileIn.files];fileIn.value='';if(fs.length)attachFiles(fs,fileAfter)});

@@ -28,6 +28,8 @@
 --t1:.12s;--t2:.2s;--t3:.32s;--e:cubic-bezier(.2,.8,.2,1);--e2:cubic-bezier(.4,0,.2,1);
 /* Capas, de abajo arriba */
 --z-view:20;--z-bar:30;--z-side:35;--z-float:45;--z-panel:60;--z-set:90;--z-dlg:92;--z-top:95;
+/* Lo que tapan las barras del sistema arriba y abajo: en la app de Android lo dice ella (--nsat, --nsab) */
+--sat:var(--nsat,env(safe-area-inset-top,0px));--sab:var(--nsab,env(safe-area-inset-bottom,0px));
 /* Medidas que comparten varias zonas */
 --sbw:272px;--lpw:308px;--col:660px;
 --sans:"Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;--disp:var(--sans);--mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace}
@@ -105,7 +107,7 @@ body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){li
 @media (pointer:coarse) and (max-width:760px){html #setp .setn button[data-tab=atajos]{display:none}}
 @media (max-width:760px){
  html #setp .set{grid-template-columns:minmax(0,1fr);height:100%}
- html #setp .setn{border-right:0;background:var(--bg2);padding:max(14px,env(safe-area-inset-top)) 16px 30px}
+ html #setp .setn{border-right:0;background:var(--bg2);padding:max(14px,var(--sat)) 16px 30px}
  html #setp .setb{background:var(--bg2)}
  html #setp:not(.m-detail) .setb,html #setp.m-detail .setn{display:none}
  html #setp .sethd{padding:4px 0 12px}
@@ -121,7 +123,7 @@ body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){li
  html #setp .setn button[data-tab]:active{background:var(--sel)}html #setp .setn button[data-tab]:focus-visible{outline-offset:-2px;border-radius:var(--r3)}
  html #setp .setn button[data-tab=general]{--tc:#8e8e93}html #setp .setn button[data-tab=editor]{--tc:#ff9f0a}html #setp .setn button[data-tab=repaso]{--tc:#30b0c7}html #setp .setn button[data-tab=ia]{--tc:#7c5cff}html #setp .setn button[data-tab=dispositivos]{--tc:#0a84ff}html #setp .setn button[data-tab=privacidad]{--tc:#34c759}html #setp .setn button[data-tab=copias]{--tc:#5e5ce6}html #setp .setn button[data-tab=atajos]{--tc:#636366}html #setp .setn button[data-tab=acerca]{--tc:#8e8e93}
  html #setp .setn button[data-tab].on svg{color:#fff}
- html .setbar{display:flex;position:sticky;top:0;z-index:2;margin:0 -16px 6px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ html .setbar{display:flex;position:sticky;top:0;z-index:2;margin:0 -16px 6px;padding:max(8px,var(--sat)) 8px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
  html .setback{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--acc-t);font:400 17px var(--sans);padding:6px 4px;cursor:pointer}
  html .setin{padding:0 16px 60px}
  html .sethead{margin:6px 0 16px}
@@ -183,21 +185,21 @@ body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){li
 @keyframes tgIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:700px){html #mdl .mdl.tgm{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
  .tg-wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
- .tg-side{border-right:0;border-bottom:1px solid var(--line2);padding:max(14px,env(safe-area-inset-top)) 16px 12px;gap:10px;overflow:visible}
+ .tg-side{border-right:0;border-bottom:1px solid var(--line2);padding:max(14px,var(--sat)) 16px 12px;gap:10px;overflow:visible}
  .tg-brand{padding:0}.tg-brand h2{font-size:20px}
  .tg-side .setq{height:38px;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));box-shadow:none;border-radius:var(--r2);margin:0}
  .tg-cats{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.tg-cats::-webkit-scrollbar{display:none}
  .tg-cats button{flex:none;white-space:nowrap;border-radius:var(--rf);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--line2);padding:8px 12px;font-size:14px}.tg-cats button svg,.tg-cats button em{display:none}.tg-cats button.on{background:var(--ink-h);color:var(--bg);box-shadow:none}
  .tg-foot{display:none}
  .tgm.det-open .tg-side{display:none}.tgm.det-open .tg-wrap{grid-template-rows:minmax(0,1fr)}
- .tg-scroll{padding:16px 16px max(30px,env(safe-area-inset-bottom))}
+ .tg-scroll{padding:16px 16px max(30px,var(--sab))}
  .tg-sec1{margin-right:0}
  .tg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .tg-grid .tp-th{height:126px;padding:10px 10px 0}.tg-grid .tg-bd{padding:10px 10px 12px;column-gap:8px}.tg-grid .tg-em{width:20px;height:20px}.tg-grid .tg-em svg{width:18px;height:18px}.tg-grid .tg-bd>span:last-child{grid-column:1/-1;margin-top:3px;-webkit-line-clamp:4}
- .tg-x{top:max(14px,env(safe-area-inset-top));right:14px}.tgm.det-open .tg-x{display:none}
- .tg-det{padding-top:max(10px,env(safe-area-inset-top))}.tg-back{color:var(--acc-t);font-size:17px;font-weight:400}
+ .tg-x{top:max(14px,var(--sat));right:14px}.tgm.det-open .tg-x{display:none}
+ .tg-det{padding-top:max(10px,var(--sat))}.tg-back{color:var(--acc-t);font-size:17px;font-weight:400}
  .tg-dtx{padding-top:8px;flex-basis:100%}.tg-dhd{padding:0 0 0 12px;margin-top:-30px}.tg-dem{width:60px;height:60px;font-size:26px}.tg-dtx h3{font-size:20px}
- .tg-dact{position:fixed;left:0;right:0;bottom:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line2);z-index:5}.tg-det{padding-bottom:96px!important}.tg-dact .btn.pri{flex:1;height:46px;font-size:17px}
+ .tg-dact{position:fixed;left:0;right:0;bottom:0;padding:12px 16px max(12px,var(--sab));background:var(--bg);box-shadow:0 -1px 0 var(--line2);z-index:5}.tg-det{padding-bottom:96px!important}.tg-dact .btn.pri{flex:1;height:46px;font-size:17px}
  .tg-dgrid{margin-top:18px;gap:18px}.tg-pin{padding:0 16px 24px;zoom:.78}}
 /* ---------- gráficos ---------- */
 :root{--ch0:light-dark(#b9bcc4,#63656c);--ch1:light-dark(#0071e3,#3d95f5);--ch2:light-dark(#f2a600,#cf8e08);--ch3:light-dark(#12a594,#12a594);--ch4:light-dark(#f0694f,#e8694f);--ch5:light-dark(#7a5af0,#8f7cf0);--ch6:light-dark(#3f9c35,#3aa335);--ch7:light-dark(#e2689f,#dc5f97);--ch8:light-dark(#b5651d,#bd7434)}
@@ -499,6 +501,7 @@ body.ph #tbar{display:none}
 #wc{position:fixed;top:0;right:0;z-index:calc(var(--z-top) + 5);display:flex;height:calc(var(--tb) - 1px);color:var(--ink-h)}#wc[hidden],body.ph #wc{display:none}
 #wc button{display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:default;transition:background var(--t1)}#wc button:hover{background:var(--hov)}#wc button:active{background:var(--sel)}#wc [data-w=close]:hover{background:#c42b1c;color:#fff}#wc [data-w=close]:active{background:#b3271a;color:#fff}
 #wc svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+html.lnx:not(.w-max)::after{content:'';position:fixed;inset:0;border:1px solid var(--line);pointer-events:none;z-index:var(--z-top)}
 html.w-off :is(#tbar .ib,#wc button:not(:hover)) svg{opacity:.55}
 .cap{position:relative;display:flex;flex:none;margin-right:6px;padding:3px;border-radius:var(--rf);background:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.055))}
 .cap .ind{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--rf);background:var(--bg3);box-shadow:0 0 0 1px var(--line),var(--sh1);transition:transform var(--t3) var(--e),width var(--t3) var(--e)}
@@ -523,6 +526,22 @@ body:is(.o-setp,#_) #tbar>div{visibility:hidden}
 #tbar>div,#wc{transition:opacity var(--t3)}body.focus #tbar{background:var(--bg);border-color:transparent}body.focus #tbar:not(:hover,:focus-within)>div,body.focus #tbar:not(:hover)~#wc:not(:hover){opacity:0}
 #main:not([hidden]),#rv:not([hidden]){animation:modeIn var(--t3) var(--e)}
 @keyframes modeIn{from{opacity:0;transform:translateY(10px)}}
+/* versiones nuevas: el botón de la barra y su ventana */
+#tbUp{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;margin-right:8px;padding:0 11px 0 9px;border:0;border-radius:var(--rf);background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc-t);font:500 12px/1 var(--sans);cursor:pointer;transition:background var(--t1)}#tbUp:hover{background:color-mix(in srgb,var(--acc) 21%,transparent)}#tbUp[hidden]{display:none}
+@media (max-width:980px){#tbUp span{display:none}#tbUp{padding:0 7px}}
+.up{display:grid;justify-items:center;text-align:center}.up>svg{margin:4px 0 14px}.up h2{margin:0!important}.up-n{display:grid;gap:9px;width:100%;margin:18px 0 0;padding:0;list-style:none;text-align:left;font:14px/1.5 var(--sans);color:var(--ink)}.up-n li{position:relative;padding-left:18px}.up-n li::before{content:"";position:absolute;left:4px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.up #upS{width:100%;margin-top:18px}.up #upS p{margin:0;text-align:center}.up .up-e{font:14px/1.5 var(--sans);color:var(--dng,#d13438)}.up .act{justify-content:center;width:100%;margin-top:22px}
+.up-b{height:6px;margin:4px 0 12px;border-radius:var(--rf);background:var(--bg2);overflow:hidden}.up-b i{display:block;width:0;height:100%;border-radius:inherit;background:var(--acc);transition:width var(--t2) linear}
+/* traer notas de otras apps */
+.mdl.brm{width:min(540px,100%)}.br-d{display:grid;justify-items:center;gap:12px;margin-top:16px;padding:26px 16px 24px;border:1px dashed var(--line);border-radius:var(--r4);color:var(--ink2);text-align:center;transition:background var(--t1),border-color var(--t1)}.br-d.in{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.br-d>b{font:600 16px/1.3 var(--sans);color:var(--ink-h)}.br-d .act{margin:2px 0 0;justify-content:center}
+.br h3{margin:24px 0 10px;font:600 14px/1.3 var(--sans);color:var(--ink-h)}.br .chips{padding:0;gap:6px}.br .chip.on{background:var(--acc);color:var(--on-acc,#fff)}
+.br-h{display:grid;gap:8px;min-height:96px;align-content:start;margin:16px 0 14px;padding:0;list-style:none;counter-reset:h;font:14px/1.5 var(--sans);color:var(--ink)}.br-h li{position:relative;padding-left:30px;counter-increment:h}.br-h li::before{content:counter(h);position:absolute;left:0;top:1px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--bg2);font:600 11px/1 var(--sans);color:var(--ink2)}
+.br-e{margin:14px 0 0;padding:10px 14px;border-radius:var(--r3);background:color-mix(in srgb,var(--dng,#d13438) 10%,transparent);font:14px/1.45 var(--sans);color:var(--ink-h)}
+.br .br-s{margin:6px 0 18px;font:14px/1.5 var(--sans);color:var(--ink2)}.br-s b{color:var(--ink-h);font-weight:600}
+.br-n{display:flex;flex-wrap:wrap;gap:14px 30px}.br-n div{display:grid;gap:3px}.br-n b{font:600 26px/1 var(--disp);letter-spacing:-.02em;color:var(--ink-h);font-variant-numeric:tabular-nums}.br-n span{font:12px/1.3 var(--sans);color:var(--ink2)}
+.br-l{display:grid;margin:20px 0 6px;padding:4px 14px;border-radius:var(--r3);background:var(--bg2)}.br-l div{display:flex;align-items:center;gap:10px;min-width:0;min-height:38px;color:var(--ink2)}.br-l div+div{border-top:1px solid var(--line2)}.br-l svg{flex:none}.br-l b{flex:1;overflow:hidden;font:500 14px/1.4 var(--sans);color:var(--ink-h);text-overflow:ellipsis;white-space:nowrap}.br-l small{flex:none;max-width:40%;overflow:hidden;font:12px var(--sans);text-overflow:ellipsis;white-space:nowrap}.br-l .mo{font:13px var(--sans)}
+.br .br-t{padding:12px 0 10px;border:0}.br .br-t::before,.br .br-t::after{display:none}.br .act{margin-top:18px}.br .br-d .act{margin-top:2px}.br .small{margin-top:10px}.br #brN{width:100%;margin-bottom:10px}.br-w{padding:26px 0 0;text-align:center}.br-w .act{justify-content:center}
+.up-b.go i{width:34%;animation:brGo 1.1s linear infinite}@keyframes brGo{from{transform:translateX(-110%)}to{transform:translateX(310%)}}
 #sb{position:fixed;top:0;left:0;bottom:0;width:var(--sbw);z-index:var(--z-side);background:var(--bg2);border-right:1px solid var(--line2);display:flex;flex-direction:column;transform:translateX(-101%);transition:transform var(--t2) var(--e);font-size:14px}
 body.sb-open #sb{transform:none}
 /* borde de la barra: se arrastra para cambiar el ancho */
@@ -1025,7 +1044,7 @@ body.reveal .cz{color:inherit;background:var(--hov)}body.reveal .cz *{color:inhe
 #zoomb.on{opacity:1;pointer-events:auto;transform:none}#zoomb b{min-width:50px;text-align:center;font-weight:600;color:var(--ink-h);font-variant-numeric:tabular-nums}
 #zoomb button,.zst button{display:grid;place-items:center;min-width:28px;height:28px;padding:0;border:0;border-radius:var(--r2);background:none;color:var(--ink2)}#zoomb button:hover:not(:disabled),.zst button:hover{background:var(--hov);color:var(--ink-h)}#zoomb button:disabled{opacity:.35;cursor:default}#zoomb [data-z="0"]{padding:0 9px;color:var(--acc-t)}#zoomb button[hidden]{display:none}
 .zst{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:var(--r2);background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line2)}.zst b{min-width:52px;text-align:center;font:600 13px var(--sans);color:var(--ink-h);font-variant-numeric:tabular-nums}
-@media (hover:none){#main{touch-action:pan-x pan-y}#zoomb{right:50%;transform:translate(50%,6px);bottom:max(20px,env(safe-area-inset-bottom))}#zoomb.on{transform:translate(50%,0)}}
+@media (hover:none){#main{touch-action:pan-x pan-y}#zoomb{right:50%;transform:translate(50%,6px);bottom:max(20px,var(--sab))}#zoomb.on{transform:translate(50%,0)}}
 #ed{max-width:calc(var(--col) + 112px);font-size:var(--fs,17px);zoom:var(--z,1)}
 .t-title .c,.t-title .ed{font-size:calc(var(--fs,17px)*2.35)}
 .t-h1 .c,.t-h1 .ed{font-size:calc(var(--fs,17px)*1.65)}
@@ -1418,7 +1437,7 @@ body.scrolled #topfade{opacity:1}
 .soonp{margin-top:10px;color:var(--ink3)}
 /* ---------- la app en el móvil (body.ph): barra de abajo, cabecera de la nota, hojas y botones sobre el teclado ---------- */
 #pb,#pt,#tb,#psc{display:none}
-body.ph{--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--pbh:calc(64px + var(--sab));-webkit-tap-highlight-color:transparent}
+body.ph{--pbh:calc(64px + var(--sab));-webkit-tap-highlight-color:transparent}
 /* lo del ordenador que aquí no pinta nada */
 body.ph :is(#tbar,#sb,#sbR,#topfade,#toc,#selbar,.mfoot,#bsbar kbd,.pin kbd,.mi kbd,#rv .hint){display:none!important}
 body.ph :is(button,.li,.vi,.pi,.mi){touch-action:manipulation;-webkit-touch-callout:none}
@@ -1428,7 +1447,7 @@ body.ph::before{display:none}
 /* la barra de abajo: un hueco curvo con el botón de nota nueva dentro */
 body.ph{--bar:light-dark(#fff,#29292c)}
 body.ph:not(.tab) #pb{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-panel) + 1);display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);height:var(--pbh);padding:0 8px var(--sab);box-sizing:border-box;transition:transform .34s var(--e),visibility 0s;pointer-events:none}
-body.ph:not(.tab):is([data-ph=note],[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
+body.ph:not(.tab):is([data-ph=note]:is(.tb-on:not(.nk),.chs-on,.bs-on),[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
 body.ph:is(.kb,.onb-open,:is(.o-lock,#_._),:is(.o-setp,#_._)) #pb{display:none}
 .pb-s{position:absolute;left:0;top:-2px;overflow:visible;filter:drop-shadow(0 -4px 14px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.28)))}.pb-s path{fill:var(--bar);stroke:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.07));stroke-width:1}
 #pb button{position:relative;pointer-events:auto;border:0;padding:0;background:none;outline-offset:-4px}
@@ -1586,7 +1605,7 @@ body.ph .pi>svg,body.ph .pi>.folic{margin-top:3px}
 
 /* avisos */
 body.ph #toast{bottom:calc(var(--pbh) + 38px);padding:11px 18px;font-size:14px;line-height:1.35;border-radius:24px}
-body.ph[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.tb-on #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
+body.ph.tab[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.nk #tb{display:none!important}body.ph.tb-on:not(.nk) #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
 body.ph:not(.tab) #find{top:calc(52px + var(--sat));left:8px;right:8px;width:auto;transform:none}
 body.ph #dkpill{bottom:calc(var(--pbh) + 12px)}
 @media (prefers-reduced-motion:reduce){body.ph #main.phin{animation:none}}
@@ -2463,7 +2482,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const MOD=isMac?'⌘':'Ctrl+',ALT=isMac?'⌥':'Alt+';
 const DAY=864e5;
 const READ={on:false};// el modo lectura, en reading.js
-const DESK=!!window.__TAURI_INTERNALS__;const EXT={tab:{},act:{},after:null,saveFile:null,onSave:null};
+const DESK=!!window.__TAURI_INTERNALS__,DROID=DESK&&/Android/.test(navigator.userAgent),LNX=DESK&&!DROID&&/Linux/.test(navigator.userAgent);const EXT={tab:{},act:{},after:null,saveFile:null,onSave:null};
 // minúsculas y sin acentos, siempre con la misma longitud que el original (la búsqueda usa las posiciones)
 const NRC=new Map();const nrm=s=>{if(/^[\x00-\x7f]*$/.test(s))return s.toLowerCase();let o='';for(let i=0;i<s.length;i++){const c=s[i];let v=NRC.get(c);if(v===undefined){v=(c.normalize('NFD')[0]||c).toLowerCase()[0];NRC.set(c,v)}o+=v}return o};
 
@@ -2512,7 +2531,7 @@ const CLI = '<path d="M6.500 15.500 12 3.500l5.500 12M8.500 11.500h7M5 20.500h14
 
 /* ---------- idiomas: la interfaz se escribe en español y se traduce al vuelo; tus notas nunca se tocan ---------- */
 let LANG='es';
-const I18N={'carpeta':'folder','carpetas':'folders','Resultados':'Results','Dibujar a mano':'Draw by hand','Pizarra':'Whiteboard','Dibujar sin límites dentro de la nota':'Draw without limits inside the note','Con el dedo, el lápiz o el ratón':'With your finger, a pen or the mouse','De la letra o del fondo':'Of the text or the background','Tablero':'Board','Tarjetas en columnas: por hacer, en curso y hecho':'Cards in columns: to do, in progress and done','Ayuda':'Help','Rehacer':'Redo','Archivadas':'Archived','Archivada':'Archived','Archivar':'Archive','Archivar nota':'Archive note','Sacar del archivo':'Take out of the archive','Guárdala aparte: sale de las listas y de Inicio':'Put it away: it leaves the lists and Home','Lo que archives se guarda aquí.':'What you archive is kept here.','Tarea que se repite':'Repeating task','Cada día, cada semana o cada mes':'Every day, every week or every month','Tamaño de la nota':'Note size','Reducir la nota':'Make the note smaller','Ampliar la nota':'Make the note bigger','Texto, tablas y gráficos más grandes':'Bigger text, tables and charts','Para que quepa más en la pantalla':'To fit more on the screen','Desmarcar todo':'Untick everything','Quita las marcas para volver a usar la lista':'Clears the ticks so you can use the list again','No hay nada marcado':'Nothing is ticked','Todo sin marcar':'Everything unticked','Semana, menú, finanzas, viaje…':'Week, menu, finances, trip…',"Añadir icono":"Add icon","Icono de la nota…":"Note icon…","Elige entre 360 dibujos":"Choose from 360 drawings","Tus cambios no se están guardando":"Your changes are not being saved","No queda espacio. Libera algo y Kerno lo intentará de nuevo.":"There is no space left. Free some up and Kerno will try again.","Otro programa no deja escribir en la carpeta de Kerno.":"Another program is not letting Kerno write to its folder.","Kerno lo sigue intentando. No cierres la app.":"Kerno keeps trying. Do not close the app.","Reintentar":"Try again","Guardar una copia":"Save a copy","Los cambios ya están guardados":"Your changes are saved now","No se han podido borrar todos los datos":"Some data could not be deleted","No se ha podido guardar. No ha cambiado nada.":"It could not be saved. Nothing has changed.","Copia del":"Backup from","Probar con una copia anterior":"Try an earlier backup","No hay copias anteriores.":"There are no earlier backups.","Copias anteriores":"Earlier backups","Elige una y escribe la contraseña que tenía ese día.":"Choose one and enter the password it had that day.","Volver":"Back","No se ha podido guardar, así que Kerno no se ha bloqueado":"It could not be saved, so Kerno was not locked","Kerno no puede leer tus notas":"Kerno cannot read your notes","Tus notas siguen en tu ordenador y no se han tocado. Suele pasar cuando otro programa, como el antivirus, tiene abiertos los archivos.":"Your notes are still on your computer and have not been touched. This usually happens when another program, such as antivirus software, has the files open.","Abrir la carpeta de datos":"Open the data folder","Ver detalles técnicos":"Show technical details","Faltan algunas imágenes":"Some images are missing","Hemos recuperado tus notas":"We recovered your notes","No hemos podido recuperar tus notas":"We could not recover your notes","Algunas imágenes o grabaciones estaban dañadas y no se pueden abrir. El resto de tus notas está bien.":"Some images or recordings were damaged and cannot be opened. The rest of your notes is fine.","El archivo de tus notas estaba dañado, seguramente por un apagón o un cierre inesperado. Kerno ha abierto la última copia buena:":"Your notes file was damaged, probably by a power cut or an unexpected shutdown. Kerno opened the last good copy:","Revisa lo último que escribiste.":"Check the last things you wrote.","El archivo de tus notas estaba dañado y no había ninguna copia. Lo hemos guardado aparte por si se puede arreglar.":"Your notes file was damaged and there was no backup. We kept it aside in case it can be repaired.","Ver todas las copias":"See all backups","Resumen":"Summary","Aciertos":"Accuracy","Todavía no hay tarjetas programadas. Aparecerán aquí en cuanto empieces a repasar.":"No cards scheduled yet. They will show up here once you start reviewing.","¿Cómo funciona el repaso?":"How does review work?","Crea tarjetas mientras escribes.":"Create cards while you write.","En cualquier nota escribe una pregunta y su respuesta separadas por dos puntos dobles:":"In any note, write a question and its answer separated by a double colon:","Capital de Francia :: París":"Capital of France :: Paris","O pon entre llaves dobles el dato a recordar:":"Or wrap the fact to remember in double braces:","El agua hierve a {{100 °C}}":"Water boils at {{100 °C}}","Kerno te las pregunta en el momento justo.":"Kerno asks you at the right time.","Cada tarjeta vuelve justo antes de que la olvides: las que te cuestan, pronto; las que dominas, cada vez más tarde.":"Each card comes back just before you would forget it: hard ones soon, mastered ones later and later.","Tú solo dices cómo te ha ido.":"You just say how it went.","Piensa la respuesta, muéstrala y elige Otra vez, Difícil, Bien o Fácil. Unos minutos al día bastan.":"Think of the answer, reveal it and pick Again, Hard, Good or Easy. A few minutes a day is enough.","Aún no tienes tarjetas":"You have no cards yet","El repaso te ayuda a recordar lo que estudias con muy poco esfuerzo. Empieza con unas tarjetas de ejemplo o crea las tuyas en cualquier nota.":"Review helps you remember what you study with very little effort. Start with some sample cards or create your own in any note.","Crear tarjetas de ejemplo":"Create sample cards","Tienes":"You have","tarjeta para hoy":"card for today","tarjetas para hoy":"cards for today","Todo al día":"All caught up","Unos":"About","minuto":"minute","minutos":"minutes","Empieza por aquí: Kerno ordena las tarjetas por urgencia.":"Start here: Kerno sorts cards by urgency.","Has repasado todo lo que tocaba hoy. Puedes practicar con todas tus tarjetas si quieres.":"You reviewed everything due today. You can practise all your cards if you like.","Empezar repaso":"Start review","Practicar todas":"Practise all","Repasar esta nota":"Review this note","Para hoy":"Due today","Nuevas":"New","Aprendiendo":"Learning","Dominadas":"Mastered","Racha":"Streak","día":"day","días":"days","Aciertos 30 días":"Accuracy 30 days","Tus mazos":"Your decks","Cada nota con tarjetas es un mazo.":"Each note with cards is a deck.","para hoy":"due today","nueva":"new","nuevas":"new","Repasar":"Review","Próximos 7 días":"Next 7 days","Tarjetas que vuelven cada día.":"Cards coming back each day.","Repetición espaciada":"Spaced repetition","Volver a Repaso":"Back to Review","Hoy":"Today","Mañana":"Tomorrow","tarjeta":"card","tarjetas":"cards","Elegir fecha":"Pick a date","Buscar o crear estado…":"Search or create a status…","Quitar estado":"Clear status","Crear":"Create","Serie 1":"Series 1","Serie 2":"Series 2","Sin objetivo":"No target","Añade una columna con números en los datos.":"Add a column with numbers to the data.","Para comparar hacen falta dos columnas con números, por ejemplo Previsto y Real.":"To compare you need two number columns, for example Planned and Actual.","Tareas":"Tasks","Elige qué tareas cuenta el progreso":"Choose which tasks the progress counts","Sus tareas":"Its own tasks","Un apartado":"A section","Toda la nota":"Whole note","Hecha":"Done","Escribe una tarea":"Type a task","Quitar tarea":"Remove task","Añadir tarea":"Add task","Apartado de la nota":"Note section","Cuenta las tareas que hay debajo de ese título, hasta el siguiente título del mismo nivel.":"Counts the tasks under that heading, up to the next heading of the same level.","Esta nota no tiene títulos todavía. Añade uno (por ejemplo «## Hitos») con tareas debajo.":"This note has no headings yet. Add one (for example \"## Milestones\") with tasks under it.","Cuenta todas las tareas de la nota.":"Counts every task in the note.","Progreso":"Progress","Barra de progreso con sus propias tareas":"Progress bar with its own tasks","Anillo, barras, columnas, comparar, línea o cifras":"Donut, bars, columns, compare, line or KPIs","Comparar":"Compare","Cifras":"KPIs","Cifras clave":"Key figures","Objetivo":"Target","frente a":"vs","más":"more","Haz clic para añadir tareas":"Click to add tasks","No hay tareas en ese apartado":"No tasks in that section","Hecho":"Done","Sin hacer":"Not done","Elegir estado":"Choose status","Clic para cambiar":"Click to change","hoy":"today","mañana":"tomorrow","ayer":"yesterday","Tipo de columna":"Column type","Texto":"Text","Número":"Number","Casilla":"Checkbox","Estado":"Status","Fecha":"Date","Mover a la izquierda":"Move left","Mover a la derecha":"Move right","Eliminar columna":"Delete column","Editar gráfico":"Edit chart","Listo":"Done","Eliminar gráfico":"Delete chart","Qué mostrar":"What to show","Aspecto":"Look","El progreso cuenta las tareas (casillas) de esta nota. No necesita datos.":"Progress counts the tasks (checkboxes) in this note. It needs no data.","Ahora usa la tabla que hay justo encima en la nota.":"It currently uses the table right above it in the note.","Guardar los datos dentro del gráfico":"Keep the data inside the chart","Este gráfico aún no tiene datos.":"This chart has no data yet.","Añadir datos":"Add data","Escribe directamente en las celdas":"Type straight into the cells","Añadir fila":"Add row","Convertir en gráfico":"Turn into chart","Haz clic para añadir los datos del gráfico.":"Click to add the chart data.","Contar":"Count","Contar marcas ✓":"Count ✓","Al contar, las categorías salen de la columna elegida en Valor":"When counting, categories come from the column chosen in Value","Cuenta las tareas de esta nota":"Counts the tasks in this note","Usa la tabla que hay justo encima":"Uses the table right above","Añade una tabla encima para darle datos":"Add a table above to give it data","Ver tabla":"View table","Categorías":"Categories","Valor":"Value","Sumar":"Sum","Contar filas por":"Count rows by","Contar marcas ✓ por fila":"Count ✓ per row","Columna":"Column","Mayor":"Largest","Menor":"Smallest","Personalizar":"Customize","Sin valor":"Empty","fila":"row","filas":"rows","por":"by","Eliminar tabla":"Delete table","Tabla eliminada":"Table deleted","Deshacer":"Undo","Todas son gratis, funcionan sin conexión y quedan solo en tu dispositivo.":"All free, work offline and stay on your device.","Empieza con buen pie":"Start on the right foot","Plantillas pensadas para estudiar, enseñar, trabajar y organizar tu vida. Con tablas, gráficos que se actualizan solos y repaso con tarjetas.":"Templates for studying, teaching, working and organizing your life. With tables, self-updating charts and flashcard review.","Destacadas":"Featured","Ver todas":"See all","Resultados":"Results","Gráficos":"Charts","Tablas":"Tables","Tareas":"Tasks","Tarjetas":"Flashcards","Desplegables":"Toggles","Qué incluye":"What's inside","Detalles":"Details","Categoría":"Category","Bloques":"Blocks","Precio":"Price","Gratis":"Free","Privacidad":"Privacy","100 % local":"100% local","También te puede servir":"You may also like","Vista previa":"Preview","Personalizar gráfico":"Customize chart","Tipo":"Type","Datos":"Data","Título":"Title","Automático":"Automatic","Colores":"Colors","Orden":"Order","Tabla":"Table","Mayor a menor":"Largest first","Menor a mayor":"Smallest first","Como en la tabla":"As in the table","Mostrar valores":"Show values","Editar como texto":"Edit as text","Eliminar":"Delete","Gráfico eliminado":"Chart deleted","Anillo":"Donut","Barras":"Bars","Columnas":"Columns","Línea":"Line","Progreso":"Progress","Marcas":"Checks","Contar marcas (✓)":"Count checks (✓)","Océano":"Ocean","Bosque":"Forest","Atardecer":"Sunset","Acento":"Accent","de":"of","posibles":"possible","elemento":"item","elementos":"items","desde":"since","pendiente":"left","pendientes":"left","¡Completado!":"Done!","Añade tareas a esta nota":"Add tasks to this note","Añade una tabla justo encima y el gráfico se dibujará solo.":"Add a table right above and the chart draws itself.","Anillo, barras, columnas, línea o progreso":"Donut, bars, columns, line or progress","Cambiar icono":"Change icon","Quitar icono":"Remove icon","Cambiar icono…":"Change icon…","Añadir icono…":"Add icon…","Gráfico":"Chart","Anillo, barras, línea o progreso a partir de una tabla":"Donut, bars, line or progress from a table","Añade una tabla encima de este gráfico y se dibujará solo.":"Add a table above this chart and it will draw itself.","tarea":"task","tareas":"tasks","Total":"Total","+ tarea":"+ task","+ tarjeta":"+ card",", llama.cpp y Qwen3 (Apache 2.0) para KernoAI, y whisper.cpp, Whisper y Silero VAD (MIT) para el dictado":", llama.cpp and Qwen3 (Apache 2.0) for KernoAI, and whisper.cpp, Whisper and Silero VAD (MIT) for dictation","KernoAI":"KernoAI","Abre Kerno en tu otro dispositivo":"Open Kerno on your other device","Activa el cifrado en Ajustes → Privacidad para poder bloquear Kerno":"Turn on encryption in Settings → Privacy to be able to lock Kerno","Al abrir Kerno":"When Kerno opens","Almacenamiento":"Storage","Amplio":"Relaxed","Apariencia":"Appearance","App de escritorio":"Desktop app","Archivo no disponible":"File not available","Atajos de teclado":"Keyboard shortcuts","Audio no disponible":"Audio not available","Añadir a mis notas":"Add to my notes","Añadir un bloque debajo":"Add a block below","Aún no hay ideas":"No ideas yet","Bloquear":"Lock","Borrar todo":"Delete everything","Borrar todos los datos":"Delete all data","Borrar…":"Delete…","Buscar ajustes":"Search settings","Buscar plantillas":"Search templates","Cada nota se guarda como un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor.":"Each note is saved as a .md file in the folder you choose, compatible with Obsidian and any editor.","Cerrar ajustes":"Close settings","Cifrado":"Encryption","Clic para añadir un bloque debajo":"Click to add a block below","Color de acento":"Accent colour","Compacto":"Compact","Compartidas":"Shared","Compartir":"Share","Compartir nota":"Share note","Contraseña":"Password","Crear tarjeta de repaso":"Create a flashcard","Crear tarjetas de repaso a partir de tus apuntes":"Create flashcards from your notes","Créditos":"Credits","Código QR de muestra":"Sample QR code","Código fuente":"Source code","Demo web":"Web demo","Descargar archivo":"Download file","Descargar la app de escritorio":"Download the desktop app","Disponible en la app de escritorio y móvil":"Available in the desktop and mobile apps","Dispositivos vinculados":"Linked devices","Domingo":"Sunday","Elige una plantilla para ver cómo queda":"Pick a template to preview it","Empezar a grabar":"Start recording","Empezar en":"Start with","Empieza una línea con «Idea:» y Kerno la guardará aquí.":"Start a line with “Idea:” and Kerno will keep it here.","En Ajustes, entra en Dispositivos.":"In Settings, open Devices.","En este dispositivo":"On this device","En la app de escritorio":"In the desktop app","Escanea este código":"Scan this code","Escribe":"Type","Escribe «Llamar a Marta el viernes» en cualquier nota y aparecerá aquí.":"Type “Call Marta on Friday” in any note and it will show up here.","Español":"Español","Esta función estará disponible en la app de escritorio y en la de móvil. En la versión web es una vista previa.":"This feature will be available in the desktop and mobile apps. In the web version it is a preview.","Esta nota es demasiado larga para un código QR. Comparte el enlace o el archivo.":"This note is too long for a QR code. Share the link or the file.","Examen en":"Exam in","Examen hoy":"Exam today","Examen mañana":"Exam tomorrow","Exportar e importar":"Export and import","Fecha de examen":"Exam date","Fecha de examen guardada":"Exam date saved","Fecha de examen quitada":"Exam date removed","Fuente":"Font","Funciona con 4 GB de RAM; con 8 GB o más usa un modelo mejor.":"Works with 4 GB of RAM; with 8 GB or more it uses a better model.","Funciones":"Features","Grabando…":"Recording…","Hechas":"Done","Ideas":"Ideas","Idioma y región":"Language and region","Interfaz":"Interface","Interlineado":"Line spacing","Introducción":"Introduction","Kerno guarda solo, no hace falta pulsar":"Kerno saves on its own, no need to press","Kerno usa FSRS para el repaso, qrcode-generator para los códigos QR, la letra Inter (SIL OFL)":"Kerno uses FSRS for review, qrcode-generator for QR codes, the Inter font (SIL OFL)","Las imágenes, audios y archivos solo viajan en el archivo .kerno.":"Images, audio and files only travel in the .kerno file.","Licencia":"Licence","Listo para grabar":"Ready to record","Lo que recuerdas de lo estudiado":"How much of what you studied you remember","Los cambios se sincronizan solos mientras ambos estén abiertos.":"Changes sync on their own while both are open.","Los dos dispositivos deben estar en la misma wifi.":"Both devices must be on the same wifi.","Lunes":"Monday","Mes anterior":"Previous month","Mes siguiente":"Next month","Mis plantillas":"My templates","Mono":"Mono","Nada este día":"Nothing this day","Nada para hoy":"Nothing for today","Ninguna plantilla coincide":"No template matches","Ninguna tarea hecha todavía":"No tasks done yet","Ninguno":"None","Ningún ajuste coincide con la búsqueda":"No setting matches your search","Nota de voz":"Voice note","Nueva":"New","Objetivo de memoria":"Memory goal","Ordenar mejor lo que escribes: tareas, fechas, ideas":"Better organize what you write: tasks, dates, ideas","Organización automática":"Auto-organize","Paso completado":"Step done","Pausar":"Pause","Plantilla aplicada":"Template applied","Por hacer":"To do","Preferencias":"Preferences","Preguntar sobre tus notas":"Ask about your notes","Preparado para el examen":"Exam readiness","Primer día de la semana":"First day of the week","Privacidad y seguridad":"Privacy and security","Probabilidad de que la recuerdes ahora":"Chance you remember it now","Prueba: Capital de Francia :: París":"Try: Capital of France :: Paris","Próximamente":"Coming soon","Quien abra el enlace o escanee el código podrá añadir esta nota a su Kerno. No pasa por ningún servidor: la nota viaja dentro del propio enlace.":"Anyone who opens the link or scans the code can add this note to their Kerno. No server involved: the note travels inside the link itself.","Quitar tarjeta":"Remove card","Recuerdo":"Recall","Repasar":"Review","Reproducir":"Play","Resultados":"Results","Resumir una nota larga":"Summarize a long note","Sans":"Sans","Se borrarán todas tus notas, tarjetas, archivos y ajustes de este dispositivo. No se puede deshacer.":"All your notes, cards, files and settings on this device will be deleted. This cannot be undone.","Serif":"Serif","Sin tareas pendientes":"No pending tasks","Sugerencias en las notas":"Hints in notes","Tarjetas listas para repasar":"Cards ready to review","Te han compartido una nota":"Someone shared a note with you","Tipografía":"Typography","Transcribir notas de voz":"Transcribe voice notes","Tu progreso":"Your progress","Tus datos":"Your data","Una IA que funciona dentro de tu ordenador, sin internet y gratis. Ninguna nota sale de tu dispositivo.":"An AI that runs inside your computer, offline and free. No note leaves your device.","Usar plantilla":"Use template","Ver de nuevo":"Show again","Ver en el calendario":"See in calendar","Ver todos los atajos y el formato":"See all shortcuts and formatting","Vista previa":"Preview","Web":"Web","Ya en esta demo, Kerno ordena tus notas al momento con reglas, sin IA.":"Already in this demo, Kerno organizes your notes instantly with rules, no AI.","Zona peligrosa":"Danger zone","días":"days","idea":"idea","para confirmarlo.":"to confirm.","tarjeta":"card","¡Perfecto! Así de fácil es todo en Kerno.":"Perfect! Everything in Kerno is that easy.","Última copia de seguridad":"Last backup","Última nota":"Last note","Todas":"All","Plantillas":"Templates","Estudiar":"Study","Enseñar":"Teach","Trabajo":"Work","Vida personal":"Personal life","Segundo cerebro":"Second brain","Para crear las tuyas, abre una nota y usa el comando «Guardar como plantilla».":"To make your own, open a note and use the “Save as template” command.","Tu plantilla":"Your template","Idioma, aspecto y cómo empieza Kerno.":"Language, look and how Kerno starts.","Cómo se ve y se comporta Kerno mientras escribes.":"How Kerno looks and behaves while you write.","Repetición espaciada con FSRS, el algoritmo de Anki.":"Spaced repetition with FSRS, the Anki algorithm.","Una IA que funciona dentro de tu ordenador.":"An AI that runs inside your computer.","Tus notas en todos tus dispositivos, sin servidores.":"Your notes on all your devices, no servers.","Tus notas son solo tuyas.":"Your notes are yours alone.","Guarda, exporta y recupera tus notas.":"Save, export and restore your notes.","Hazlo todo sin soltar el teclado.":"Do everything without leaving the keyboard.","Versión, licencia y créditos.":"Version, licence and credits.","Acerca de Kerno":"About Kerno","Copias de seguridad":"Backups","Botones, enlaces y selección.":"Buttons, links and selection.","En el calendario.":"In the calendar.","La letra de tus notas.":"The typeface of your notes.","Lo primero que ves al abrir Kerno.":"The first thing you see when Kerno opens.","Notas, tarjetas, archivos y ajustes de este dispositivo.":"Notes, cards, files and settings on this device.","Libre y de código abierto: puedes usarlo, estudiarlo y mejorarlo.":"Free and open source: you can use, study and improve it.","Los tres pasos del principio.":"The three steps from the start.","Nota nueva":"New note","Hoy":"Today","Desactivar cifrado":"Turn off encryption","Cambiar…":"Change…","Azul":"Blue","Violeta":"Violet","Verde":"Green","Naranja":"Orange","Rosa":"Pink","Grafito":"Graphite","Escritura":"Writing","Kerno ordena solo":"Kerno organizes on its own","Versión":"Version","Ajustes":"Settings","Cerrar":"Close","Sin resultados":"No results","ajuste":"setting","ajustes":"settings","Bloques básicos":"Basic blocks","Estudio":"Study","Multimedia":"Media","Insertar":"Insert","IA":"AI","Formato":"Formatting","Bloque":"Block","Nota":"Note","Usados hace poco":"Recently used","nota":"note","notas":"notes","carpeta":"folder","carpetas":"folders","tarjetas":"cards","archivo":"file","archivos":"files","Eliminar":"Delete","Cancelar":"Cancel",
+const I18N={'Traer notas de otra app':'Bring notes from another app','Elegir…':'Choose…','carpeta':'folder','carpetas':'folders','Resultados':'Results','Dibujar a mano':'Draw by hand','Pizarra':'Whiteboard','Dibujar sin límites dentro de la nota':'Draw without limits inside the note','Con el dedo, el lápiz o el ratón':'With your finger, a pen or the mouse','De la letra o del fondo':'Of the text or the background','Tablero':'Board','Tarjetas en columnas: por hacer, en curso y hecho':'Cards in columns: to do, in progress and done','Ayuda':'Help','Rehacer':'Redo','Archivadas':'Archived','Archivada':'Archived','Archivar':'Archive','Archivar nota':'Archive note','Sacar del archivo':'Take out of the archive','Guárdala aparte: sale de las listas y de Inicio':'Put it away: it leaves the lists and Home','Lo que archives se guarda aquí.':'What you archive is kept here.','Tarea que se repite':'Repeating task','Cada día, cada semana o cada mes':'Every day, every week or every month','Tamaño de la nota':'Note size','Reducir la nota':'Make the note smaller','Ampliar la nota':'Make the note bigger','Texto, tablas y gráficos más grandes':'Bigger text, tables and charts','Para que quepa más en la pantalla':'To fit more on the screen','Desmarcar todo':'Untick everything','Quita las marcas para volver a usar la lista':'Clears the ticks so you can use the list again','No hay nada marcado':'Nothing is ticked','Todo sin marcar':'Everything unticked','Semana, menú, finanzas, viaje…':'Week, menu, finances, trip…',"Añadir icono":"Add icon","Icono de la nota…":"Note icon…","Elige entre 360 dibujos":"Choose from 360 drawings","Tus cambios no se están guardando":"Your changes are not being saved","No queda espacio. Libera algo y Kerno lo intentará de nuevo.":"There is no space left. Free some up and Kerno will try again.","Otro programa no deja escribir en la carpeta de Kerno.":"Another program is not letting Kerno write to its folder.","Kerno lo sigue intentando. No cierres la app.":"Kerno keeps trying. Do not close the app.","Reintentar":"Try again","Guardar una copia":"Save a copy","Los cambios ya están guardados":"Your changes are saved now","No se han podido borrar todos los datos":"Some data could not be deleted","No se ha podido guardar. No ha cambiado nada.":"It could not be saved. Nothing has changed.","Copia del":"Backup from","Probar con una copia anterior":"Try an earlier backup","No hay copias anteriores.":"There are no earlier backups.","Copias anteriores":"Earlier backups","Elige una y escribe la contraseña que tenía ese día.":"Choose one and enter the password it had that day.","Volver":"Back","No se ha podido guardar, así que Kerno no se ha bloqueado":"It could not be saved, so Kerno was not locked","Kerno no puede leer tus notas":"Kerno cannot read your notes","Tus notas siguen en tu ordenador y no se han tocado. Suele pasar cuando otro programa, como el antivirus, tiene abiertos los archivos.":"Your notes are still on your computer and have not been touched. This usually happens when another program, such as antivirus software, has the files open.","Abrir la carpeta de datos":"Open the data folder","Ver detalles técnicos":"Show technical details","Faltan algunas imágenes":"Some images are missing","Hemos recuperado tus notas":"We recovered your notes","No hemos podido recuperar tus notas":"We could not recover your notes","Algunas imágenes o grabaciones estaban dañadas y no se pueden abrir. El resto de tus notas está bien.":"Some images or recordings were damaged and cannot be opened. The rest of your notes is fine.","El archivo de tus notas estaba dañado, seguramente por un apagón o un cierre inesperado. Kerno ha abierto la última copia buena:":"Your notes file was damaged, probably by a power cut or an unexpected shutdown. Kerno opened the last good copy:","Revisa lo último que escribiste.":"Check the last things you wrote.","El archivo de tus notas estaba dañado y no había ninguna copia. Lo hemos guardado aparte por si se puede arreglar.":"Your notes file was damaged and there was no backup. We kept it aside in case it can be repaired.","Ver todas las copias":"See all backups","Resumen":"Summary","Aciertos":"Accuracy","Todavía no hay tarjetas programadas. Aparecerán aquí en cuanto empieces a repasar.":"No cards scheduled yet. They will show up here once you start reviewing.","¿Cómo funciona el repaso?":"How does review work?","Crea tarjetas mientras escribes.":"Create cards while you write.","En cualquier nota escribe una pregunta y su respuesta separadas por dos puntos dobles:":"In any note, write a question and its answer separated by a double colon:","Capital de Francia :: París":"Capital of France :: Paris","O pon entre llaves dobles el dato a recordar:":"Or wrap the fact to remember in double braces:","El agua hierve a {{100 °C}}":"Water boils at {{100 °C}}","Kerno te las pregunta en el momento justo.":"Kerno asks you at the right time.","Cada tarjeta vuelve justo antes de que la olvides: las que te cuestan, pronto; las que dominas, cada vez más tarde.":"Each card comes back just before you would forget it: hard ones soon, mastered ones later and later.","Tú solo dices cómo te ha ido.":"You just say how it went.","Piensa la respuesta, muéstrala y elige Otra vez, Difícil, Bien o Fácil. Unos minutos al día bastan.":"Think of the answer, reveal it and pick Again, Hard, Good or Easy. A few minutes a day is enough.","Aún no tienes tarjetas":"You have no cards yet","El repaso te ayuda a recordar lo que estudias con muy poco esfuerzo. Empieza con unas tarjetas de ejemplo o crea las tuyas en cualquier nota.":"Review helps you remember what you study with very little effort. Start with some sample cards or create your own in any note.","Crear tarjetas de ejemplo":"Create sample cards","Tienes":"You have","tarjeta para hoy":"card for today","tarjetas para hoy":"cards for today","Todo al día":"All caught up","Unos":"About","minuto":"minute","minutos":"minutes","Empieza por aquí: Kerno ordena las tarjetas por urgencia.":"Start here: Kerno sorts cards by urgency.","Has repasado todo lo que tocaba hoy. Puedes practicar con todas tus tarjetas si quieres.":"You reviewed everything due today. You can practise all your cards if you like.","Empezar repaso":"Start review","Practicar todas":"Practise all","Repasar esta nota":"Review this note","Para hoy":"Due today","Nuevas":"New","Aprendiendo":"Learning","Dominadas":"Mastered","Racha":"Streak","día":"day","días":"days","Aciertos 30 días":"Accuracy 30 days","Tus mazos":"Your decks","Cada nota con tarjetas es un mazo.":"Each note with cards is a deck.","para hoy":"due today","nueva":"new","nuevas":"new","Repasar":"Review","Próximos 7 días":"Next 7 days","Tarjetas que vuelven cada día.":"Cards coming back each day.","Repetición espaciada":"Spaced repetition","Volver a Repaso":"Back to Review","Hoy":"Today","Mañana":"Tomorrow","tarjeta":"card","tarjetas":"cards","Elegir fecha":"Pick a date","Buscar o crear estado…":"Search or create a status…","Quitar estado":"Clear status","Crear":"Create","Serie 1":"Series 1","Serie 2":"Series 2","Sin objetivo":"No target","Añade una columna con números en los datos.":"Add a column with numbers to the data.","Para comparar hacen falta dos columnas con números, por ejemplo Previsto y Real.":"To compare you need two number columns, for example Planned and Actual.","Tareas":"Tasks","Elige qué tareas cuenta el progreso":"Choose which tasks the progress counts","Sus tareas":"Its own tasks","Un apartado":"A section","Toda la nota":"Whole note","Hecha":"Done","Escribe una tarea":"Type a task","Quitar tarea":"Remove task","Añadir tarea":"Add task","Apartado de la nota":"Note section","Cuenta las tareas que hay debajo de ese título, hasta el siguiente título del mismo nivel.":"Counts the tasks under that heading, up to the next heading of the same level.","Esta nota no tiene títulos todavía. Añade uno (por ejemplo «## Hitos») con tareas debajo.":"This note has no headings yet. Add one (for example \"## Milestones\") with tasks under it.","Cuenta todas las tareas de la nota.":"Counts every task in the note.","Progreso":"Progress","Barra de progreso con sus propias tareas":"Progress bar with its own tasks","Anillo, barras, columnas, comparar, línea o cifras":"Donut, bars, columns, compare, line or KPIs","Comparar":"Compare","Cifras":"KPIs","Cifras clave":"Key figures","Objetivo":"Target","frente a":"vs","más":"more","Haz clic para añadir tareas":"Click to add tasks","No hay tareas en ese apartado":"No tasks in that section","Hecho":"Done","Sin hacer":"Not done","Elegir estado":"Choose status","Clic para cambiar":"Click to change","hoy":"today","mañana":"tomorrow","ayer":"yesterday","Tipo de columna":"Column type","Texto":"Text","Número":"Number","Casilla":"Checkbox","Estado":"Status","Fecha":"Date","Mover a la izquierda":"Move left","Mover a la derecha":"Move right","Eliminar columna":"Delete column","Editar gráfico":"Edit chart","Listo":"Done","Eliminar gráfico":"Delete chart","Qué mostrar":"What to show","Aspecto":"Look","El progreso cuenta las tareas (casillas) de esta nota. No necesita datos.":"Progress counts the tasks (checkboxes) in this note. It needs no data.","Ahora usa la tabla que hay justo encima en la nota.":"It currently uses the table right above it in the note.","Guardar los datos dentro del gráfico":"Keep the data inside the chart","Este gráfico aún no tiene datos.":"This chart has no data yet.","Añadir datos":"Add data","Escribe directamente en las celdas":"Type straight into the cells","Añadir fila":"Add row","Convertir en gráfico":"Turn into chart","Haz clic para añadir los datos del gráfico.":"Click to add the chart data.","Contar":"Count","Contar marcas ✓":"Count ✓","Al contar, las categorías salen de la columna elegida en Valor":"When counting, categories come from the column chosen in Value","Cuenta las tareas de esta nota":"Counts the tasks in this note","Usa la tabla que hay justo encima":"Uses the table right above","Añade una tabla encima para darle datos":"Add a table above to give it data","Ver tabla":"View table","Categorías":"Categories","Valor":"Value","Sumar":"Sum","Contar filas por":"Count rows by","Contar marcas ✓ por fila":"Count ✓ per row","Columna":"Column","Mayor":"Largest","Menor":"Smallest","Personalizar":"Customize","Sin valor":"Empty","fila":"row","filas":"rows","por":"by","Eliminar tabla":"Delete table","Tabla eliminada":"Table deleted","Deshacer":"Undo","Todas son gratis, funcionan sin conexión y quedan solo en tu dispositivo.":"All free, work offline and stay on your device.","Empieza con buen pie":"Start on the right foot","Plantillas pensadas para estudiar, enseñar, trabajar y organizar tu vida. Con tablas, gráficos que se actualizan solos y repaso con tarjetas.":"Templates for studying, teaching, working and organizing your life. With tables, self-updating charts and flashcard review.","Destacadas":"Featured","Ver todas":"See all","Resultados":"Results","Gráficos":"Charts","Tablas":"Tables","Tareas":"Tasks","Tarjetas":"Flashcards","Desplegables":"Toggles","Qué incluye":"What's inside","Detalles":"Details","Categoría":"Category","Bloques":"Blocks","Precio":"Price","Gratis":"Free","Privacidad":"Privacy","100 % local":"100% local","También te puede servir":"You may also like","Vista previa":"Preview","Personalizar gráfico":"Customize chart","Tipo":"Type","Datos":"Data","Título":"Title","Automático":"Automatic","Colores":"Colors","Orden":"Order","Tabla":"Table","Mayor a menor":"Largest first","Menor a mayor":"Smallest first","Como en la tabla":"As in the table","Mostrar valores":"Show values","Editar como texto":"Edit as text","Eliminar":"Delete","Gráfico eliminado":"Chart deleted","Anillo":"Donut","Barras":"Bars","Columnas":"Columns","Línea":"Line","Progreso":"Progress","Marcas":"Checks","Contar marcas (✓)":"Count checks (✓)","Océano":"Ocean","Bosque":"Forest","Atardecer":"Sunset","Acento":"Accent","de":"of","posibles":"possible","elemento":"item","elementos":"items","desde":"since","pendiente":"left","pendientes":"left","¡Completado!":"Done!","Añade tareas a esta nota":"Add tasks to this note","Añade una tabla justo encima y el gráfico se dibujará solo.":"Add a table right above and the chart draws itself.","Anillo, barras, columnas, línea o progreso":"Donut, bars, columns, line or progress","Cambiar icono":"Change icon","Quitar icono":"Remove icon","Cambiar icono…":"Change icon…","Añadir icono…":"Add icon…","Gráfico":"Chart","Anillo, barras, línea o progreso a partir de una tabla":"Donut, bars, line or progress from a table","Añade una tabla encima de este gráfico y se dibujará solo.":"Add a table above this chart and it will draw itself.","tarea":"task","tareas":"tasks","Total":"Total","+ tarea":"+ task","+ tarjeta":"+ card",", jsQR (Apache 2.0) para leerlos, llama.cpp y Qwen3 (Apache 2.0) para KernoAI, y whisper.cpp, Whisper y Silero VAD (MIT) para el dictado":", jsQR (Apache 2.0) to read them, llama.cpp and Qwen3 (Apache 2.0) for KernoAI, and whisper.cpp, Whisper and Silero VAD (MIT) for dictation","KernoAI":"KernoAI","Abre Kerno en tu otro dispositivo":"Open Kerno on your other device","Activa el cifrado en Ajustes → Privacidad para poder bloquear Kerno":"Turn on encryption in Settings → Privacy to be able to lock Kerno","Al abrir Kerno":"When Kerno opens","Almacenamiento":"Storage","Amplio":"Relaxed","Apariencia":"Appearance","App de escritorio":"Desktop app","Archivo no disponible":"File not available","Atajos de teclado":"Keyboard shortcuts","Audio no disponible":"Audio not available","Añadir a mis notas":"Add to my notes","Añadir un bloque debajo":"Add a block below","Aún no hay ideas":"No ideas yet","Bloquear":"Lock","Borrar todo":"Delete everything","Borrar todos los datos":"Delete all data","Borrar…":"Delete…","Buscar ajustes":"Search settings","Buscar plantillas":"Search templates","Cada nota se guarda como un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor.":"Each note is saved as a .md file in the folder you choose, compatible with Obsidian and any editor.","Cerrar ajustes":"Close settings","Cifrado":"Encryption","Clic para añadir un bloque debajo":"Click to add a block below","Color de acento":"Accent colour","Compacto":"Compact","Compartidas":"Shared","Compartir":"Share","Compartir nota":"Share note","Contraseña":"Password","Crear tarjeta de repaso":"Create a flashcard","Crear tarjetas de repaso a partir de tus apuntes":"Create flashcards from your notes","Créditos":"Credits","Código QR de muestra":"Sample QR code","Código fuente":"Source code","Demo web":"Web demo","Descargar archivo":"Download file","Descargar la app de escritorio":"Download the desktop app","Disponible en la app de escritorio y móvil":"Available in the desktop and mobile apps","Dispositivos vinculados":"Linked devices","Domingo":"Sunday","Elige una plantilla para ver cómo queda":"Pick a template to preview it","Empezar a grabar":"Start recording","Empezar en":"Start with","Empieza una línea con «Idea:» y Kerno la guardará aquí.":"Start a line with “Idea:” and Kerno will keep it here.","En Ajustes, entra en Dispositivos.":"In Settings, open Devices.","En este dispositivo":"On this device","En la app de escritorio":"In the desktop app","Escanea este código":"Scan this code","Escribe":"Type","Escribe «Llamar a Marta el viernes» en cualquier nota y aparecerá aquí.":"Type “Call Marta on Friday” in any note and it will show up here.","Español":"Español","Esta función estará disponible en la app de escritorio y en la de móvil. En la versión web es una vista previa.":"This feature will be available in the desktop and mobile apps. In the web version it is a preview.","Esta nota es demasiado larga para un código QR. Comparte el enlace o el archivo.":"This note is too long for a QR code. Share the link or the file.","Examen en":"Exam in","Examen hoy":"Exam today","Examen mañana":"Exam tomorrow","Exportar e importar":"Export and import","Fecha de examen":"Exam date","Fecha de examen guardada":"Exam date saved","Fecha de examen quitada":"Exam date removed","Fuente":"Font","Funciona con 4 GB de RAM; con 8 GB o más usa un modelo mejor.":"Works with 4 GB of RAM; with 8 GB or more it uses a better model.","Funciones":"Features","Grabando…":"Recording…","Hechas":"Done","Ideas":"Ideas","Idioma y región":"Language and region","Interfaz":"Interface","Interlineado":"Line spacing","Introducción":"Introduction","Kerno guarda solo, no hace falta pulsar":"Kerno saves on its own, no need to press","Kerno usa FSRS para el repaso, qrcode-generator para los códigos QR, la letra Inter (SIL OFL)":"Kerno uses FSRS for review, qrcode-generator for QR codes, the Inter font (SIL OFL)","Las imágenes, audios y archivos solo viajan en el archivo .kerno.":"Images, audio and files only travel in the .kerno file.","Licencia":"Licence","Listo para grabar":"Ready to record","Lo que recuerdas de lo estudiado":"How much of what you studied you remember","Los cambios se sincronizan solos mientras ambos estén abiertos.":"Changes sync on their own while both are open.","Los dos dispositivos deben estar en la misma wifi.":"Both devices must be on the same wifi.","Lunes":"Monday","Mes anterior":"Previous month","Mes siguiente":"Next month","Mis plantillas":"My templates","Mono":"Mono","Nada este día":"Nothing this day","Nada para hoy":"Nothing for today","Ninguna plantilla coincide":"No template matches","Ninguna tarea hecha todavía":"No tasks done yet","Ninguno":"None","Ningún ajuste coincide con la búsqueda":"No setting matches your search","Nota de voz":"Voice note","Nueva":"New","Objetivo de memoria":"Memory goal","Ordenar mejor lo que escribes: tareas, fechas, ideas":"Better organize what you write: tasks, dates, ideas","Organización automática":"Auto-organize","Paso completado":"Step done","Pausar":"Pause","Plantilla aplicada":"Template applied","Por hacer":"To do","Preferencias":"Preferences","Preguntar sobre tus notas":"Ask about your notes","Preparado para el examen":"Exam readiness","Primer día de la semana":"First day of the week","Privacidad y seguridad":"Privacy and security","Probabilidad de que la recuerdes ahora":"Chance you remember it now","Prueba: Capital de Francia :: París":"Try: Capital of France :: Paris","Próximamente":"Coming soon","Quien abra el enlace o escanee el código podrá añadir esta nota a su Kerno. No pasa por ningún servidor: la nota viaja dentro del propio enlace.":"Anyone who opens the link or scans the code can add this note to their Kerno. No server involved: the note travels inside the link itself.","Quitar tarjeta":"Remove card","Recuerdo":"Recall","Repasar":"Review","Reproducir":"Play","Resultados":"Results","Resumir una nota larga":"Summarize a long note","Sans":"Sans","Se borrarán todas tus notas, tarjetas, archivos y ajustes de este dispositivo. No se puede deshacer.":"All your notes, cards, files and settings on this device will be deleted. This cannot be undone.","Serif":"Serif","Sin tareas pendientes":"No pending tasks","Sugerencias en las notas":"Hints in notes","Tarjetas listas para repasar":"Cards ready to review","Te han compartido una nota":"Someone shared a note with you","Tipografía":"Typography","Transcribir notas de voz":"Transcribe voice notes","Tu progreso":"Your progress","Tus datos":"Your data","Una IA que funciona dentro de tu ordenador, sin internet y gratis. Ninguna nota sale de tu dispositivo.":"An AI that runs inside your computer, offline and free. No note leaves your device.","Usar plantilla":"Use template","Ver de nuevo":"Show again","Ver en el calendario":"See in calendar","Ver todos los atajos y el formato":"See all shortcuts and formatting","Vista previa":"Preview","Web":"Web","Ya en esta demo, Kerno ordena tus notas al momento con reglas, sin IA.":"Already in this demo, Kerno organizes your notes instantly with rules, no AI.","Zona peligrosa":"Danger zone","días":"days","idea":"idea","para confirmarlo.":"to confirm.","tarjeta":"card","¡Perfecto! Así de fácil es todo en Kerno.":"Perfect! Everything in Kerno is that easy.","Última copia de seguridad":"Last backup","Última nota":"Last note","Todas":"All","Plantillas":"Templates","Estudiar":"Study","Enseñar":"Teach","Trabajo":"Work","Vida personal":"Personal life","Segundo cerebro":"Second brain","Para crear las tuyas, abre una nota y usa el comando «Guardar como plantilla».":"To make your own, open a note and use the “Save as template” command.","Tu plantilla":"Your template","Idioma, aspecto y cómo empieza Kerno.":"Language, look and how Kerno starts.","Cómo se ve y se comporta Kerno mientras escribes.":"How Kerno looks and behaves while you write.","Repetición espaciada con FSRS, el algoritmo de Anki.":"Spaced repetition with FSRS, the Anki algorithm.","Una IA que funciona dentro de tu ordenador.":"An AI that runs inside your computer.","Tus notas en todos tus dispositivos, sin servidores.":"Your notes on all your devices, no servers.","Tus notas son solo tuyas.":"Your notes are yours alone.","Guarda, exporta y recupera tus notas.":"Save, export and restore your notes.","Hazlo todo sin soltar el teclado.":"Do everything without leaving the keyboard.","Versión, novedades, licencia y créditos.":"Version, what is new, licence and credits.","Acerca de Kerno":"About Kerno","Copias de seguridad":"Backups","Botones, enlaces y selección.":"Buttons, links and selection.","En el calendario.":"In the calendar.","La letra de tus notas.":"The typeface of your notes.","Lo primero que ves al abrir Kerno.":"The first thing you see when Kerno opens.","Notas, tarjetas, archivos y ajustes de este dispositivo.":"Notes, cards, files and settings on this device.","Libre y de código abierto: puedes usarlo, estudiarlo y mejorarlo.":"Free and open source: you can use, study and improve it.","Los tres pasos del principio.":"The three steps from the start.","Nota nueva":"New note","Hoy":"Today","Desactivar cifrado":"Turn off encryption","Cambiar…":"Change…","Azul":"Blue","Violeta":"Violet","Verde":"Green","Naranja":"Orange","Rosa":"Pink","Grafito":"Graphite","Escritura":"Writing","Kerno ordena solo":"Kerno organizes on its own","Versión":"Version","Ajustes":"Settings","Cerrar":"Close","Sin resultados":"No results","ajuste":"setting","ajustes":"settings","Bloques básicos":"Basic blocks","Estudio":"Study","Multimedia":"Media","Insertar":"Insert","IA":"AI","Formato":"Formatting","Bloque":"Block","Nota":"Note","Usados hace poco":"Recently used","nota":"note","notas":"notes","carpeta":"folder","carpetas":"folders","tarjetas":"cards","archivo":"file","archivos":"files","Eliminar":"Delete","Cancelar":"Cancel",
 'Tu Kerno':'Your Kerno','Modo Completo':'Full mode','Modo Simple':'Simple mode','Todo lo que sabe hacer Kerno.':'Everything Kerno can do.','Abres y escribes. Una hoja y tus notas, nada más.':'Open it and write. A page and your notes, nothing else.','Tus asignaturas con sus cuadernos y exámenes, y cómo vas en cada una.':'Your subjects with their notebooks and exams, and how you are doing in each.','Asignaturas':'Subjects','Sesión de estudio':'Study session','Kerno la prepara: repaso, lo que flojea y un examen corto':'Kerno prepares it: review, what needs work and a short exam','Nueva asignatura':'New subject','Con su color y la fecha de su examen':'With its colour and the date of its exam','Examen de práctica':'Practice exam','Con tus tarjetas, con nota sobre 10':'With your cards, marked out of 10','Abrir un PDF':'Open a PDF','Para escribir y subrayar encima':'To write and highlight on it','Barras, columnas, anillo, línea, comparar o cifras':'Bars, columns, ring, line, compare or figures','Nueva carpeta':'New folder','Hojas para escribir a mano':'Pages to write by hand','Elige cómo empezar y quédate solo con lo que usas.':'Choose where to start and keep only what you use.','Escritura':'Writing','Repaso':'Review','Mostrar barra lateral':'Show sidebar','Ocultar barra lateral':'Hide sidebar','Barra lateral':'Sidebar','Buscar':'Search','Modo':'Mode','Modo escritura (Alt+R para cambiar)':'Writing mode (Alt+R to switch)','Modo repaso (Alt+R para cambiar)':'Review mode (Alt+R to switch)','Modo repaso':'Review mode',
 'Nueva nota':'New note','Todas las notas':'All notes','Fijadas':'Pinned','Carpetas':'Folders','Nueva carpeta':'New folder','Etiquetas':'Tags','Opciones':'Options','Ajustes':'Settings','Papelera':'Trash','Ayuda y atajos':'Help and shortcuts','Cambiar tema':'Change theme','Bloquear ahora':'Lock now',
 'Lista de notas':'Note list','Ordenar':'Sort','Nueva nota aquí':'New note here','Cerrar lista':'Close list','Cerrar':'Close','Vaciar':'Empty','Restaurar':'Restore','Eliminar':'Delete','Sin contenido':'No content','No hay notas aquí todavía.':'No notes here yet.','Fija una nota con el comando «Fijar nota» para tenerla siempre a mano.':'Pin a note with the “Pin note” command to keep it at hand.','No tienes tarjetas pendientes. Escribe «pregunta :: respuesta» u oculta un dato para crear una.':'No cards due. Write “question :: answer” or hide a detail to create one.','La papelera está vacía. Las notas que borres se guardan aquí 30 días.':'The trash is empty. Notes you delete stay here for 30 days.',
@@ -2574,7 +2593,7 @@ function trStr(s){if(s==null)return null;const k=s.replace(/\s+/g,' ').trim();if
  if(LANG==='en'){if(I18N[k]!=null)out=I18N[k];else if(/[a-záéíóúñ]/i.test(k)){let x=k;for(const [re,f] of RULES)x=x.replace(re,f);if(x!==k)out=x}}
  else if(I18R[k]!=null)out=I18R[k];
  if(out==null||out===k)return null;return s.match(/^\s*/)[0]+out+s.match(/\s*$/)[0]}
-Object.assign(I18N,{'@hoy':'@today','Kerno te las ordena por urgencia.':'Kerno sorts them by urgency.','@hoy  ·  @viernes':'@today  ·  @friday','[] tarea':'[] task','Tus notas':'Your notes','Preguntar a KernoAI':'Ask KernoAI','Preguntar a KernoAI (Ctrl+J)':'Ask KernoAI (Ctrl+J)','Completar tarea':'Complete task','Arrastrar o ver opciones del bloque':'Drag or see block options','Modelo rápido':'Fast model','Modelo preciso':'Precise model','Vincular otro ordenador':'Link another computer','Los dos en la misma wifi':'Both on the same wifi','Muestra el código en uno y escríbelo en el otro.':'Show the code on one and type it on the other.','Empezar':'Get started','Ir a una nota vacía':'Go to an empty note','Kerno te pregunta cada tarjeta justo antes de que la olvides.':'Kerno asks you each card just before you forget it.','Escribe, resume y pregunta sin internet. Nada sale de tu dispositivo.':'Write, summarise and ask without internet. Nothing leaves your device.','Tus notas en varios ordenadores por tu wifi, cifradas y sin cuentas.':'Your notes on several computers over your wifi, encrypted and with no accounts.','Sin cuentas ni servidores. Tus notas solo están en este dispositivo.':'No accounts, no servers. Your notes are only on this device.','Dónde están tus notas y cómo recuperarlas.':'Where your notes are and how to recover them.','Archivos y copias':'Files and backups','Las fechas se calculan con FSRS, el mismo método que usa Anki.':'Dates are worked out with FSRS, the same method Anki uses.','Kerno pedirá la contraseña al abrirse. Si la olvidas, no se puede recuperar.':'Kerno will ask for the password when it opens. If you forget it, it cannot be recovered.','Elegir idioma y tema, como el primer día.':'Choose language and theme, like on the first day.','En este ordenador':'On this computer','Para cuando tengas un rato':'For when you have a moment','Un minuto':'One minute',"Inicio":"Home","tarjeta para repasar":"card to review","tarjetas para repasar":"cards to review","Examen":"Exam","tarea sin fecha":"task without a date","tareas sin fecha":"tasks without a date","Importes anotados":"Amounts noted","Nada con fecha estos días":"Nothing dated these days","Escribe una fecha en cualquier nota y aparecerá aquí el día que toca.":"Write a date in any note and it shows up here on its day.","Llamar a Marta el viernes":"Call Marta on Friday","Nada para hoy.":"Nothing for today.","Nada este día.":"Nothing on this day.","Aún no hay tareas":"No tasks yet","Escribe dos corchetes al empezar una línea y se convierte en una tarea.":"Type two brackets at the start of a line and it becomes a task.","[] Preparar la presentación":"[] Prepare the presentation","Próximas":"Coming up","Sin tareas pendientes.":"No tasks left.","Hechas":"Done","Sin fecha":"No date","Atrasadas":"Overdue","Aún no hay ideas":"No ideas yet","Empieza una línea con «Idea:» en cualquier nota y Kerno la guardará aquí.":"Start a line with “Idea:” in any note and Kerno keeps it here.","Idea: una receta para cada día":"Idea: a recipe for every day","Abrir Inicio":"Open Home","Lo de hoy, el calendario, las tareas y las ideas de todas tus notas":"Today, the calendar, the tasks and the ideas from all your notes","Continuar":"Continue","Tus notas, rápidas y solo tuyas: se quedan en este dispositivo, sin cuentas ni internet.":"Your notes, fast and only yours: they stay on this device, with no accounts and no internet.","Ya conoces lo básico de Kerno":"You know the basics of Kerno","Mover la guía a la papelera":"Move the guide to the trash"});
+Object.assign(I18N,{'@hoy':'@today','Kerno te las ordena por urgencia.':'Kerno sorts them by urgency.','@hoy  ·  @viernes':'@today  ·  @friday','[] tarea':'[] task','Tus notas':'Your notes','Preguntar a KernoAI':'Ask KernoAI','Preguntar a KernoAI (Ctrl+J)':'Ask KernoAI (Ctrl+J)','Completar tarea':'Complete task','Arrastrar o ver opciones del bloque':'Drag or see block options','Modelo rápido':'Fast model','Modelo preciso':'Precise model','Vincular otro dispositivo':'Link another device','Los dos en la misma wifi':'Both on the same wifi','Muestra el código en uno y escríbelo en el otro.':'Show the code on one and type it on the other.','Empezar':'Get started','Ir a una nota vacía':'Go to an empty note','Kerno te pregunta cada tarjeta justo antes de que la olvides.':'Kerno asks you each card just before you forget it.','Escribe, resume y pregunta sin internet. Nada sale de tu dispositivo.':'Write, summarise and ask without internet. Nothing leaves your device.','Tus notas en el móvil y en otros ordenadores por tu wifi, cifradas y sin cuentas.':'Your notes on your phone and other computers over your wifi, encrypted and with no accounts.','Sin cuentas ni servidores. Tus notas solo están en este dispositivo.':'No accounts, no servers. Your notes are only on this device.','Dónde están tus notas y cómo recuperarlas.':'Where your notes are and how to recover them.','Archivos y copias':'Files and backups','Las fechas se calculan con FSRS, el mismo método que usa Anki.':'Dates are worked out with FSRS, the same method Anki uses.','Kerno pedirá la contraseña al abrirse. Si la olvidas, no se puede recuperar.':'Kerno will ask for the password when it opens. If you forget it, it cannot be recovered.','Elegir idioma y tema, como el primer día.':'Choose language and theme, like on the first day.','En este ordenador':'On this computer','Para cuando tengas un rato':'For when you have a moment','Un minuto':'One minute',"Inicio":"Home","tarjeta para repasar":"card to review","tarjetas para repasar":"cards to review","Examen":"Exam","tarea sin fecha":"task without a date","tareas sin fecha":"tasks without a date","Importes anotados":"Amounts noted","Nada con fecha estos días":"Nothing dated these days","Escribe una fecha en cualquier nota y aparecerá aquí el día que toca.":"Write a date in any note and it shows up here on its day.","Llamar a Marta el viernes":"Call Marta on Friday","Nada para hoy.":"Nothing for today.","Nada este día.":"Nothing on this day.","Aún no hay tareas":"No tasks yet","Escribe dos corchetes al empezar una línea y se convierte en una tarea.":"Type two brackets at the start of a line and it becomes a task.","[] Preparar la presentación":"[] Prepare the presentation","Próximas":"Coming up","Sin tareas pendientes.":"No tasks left.","Hechas":"Done","Sin fecha":"No date","Atrasadas":"Overdue","Aún no hay ideas":"No ideas yet","Empieza una línea con «Idea:» en cualquier nota y Kerno la guardará aquí.":"Start a line with “Idea:” in any note and Kerno keeps it here.","Idea: una receta para cada día":"Idea: a recipe for every day","Abrir Inicio":"Open Home","Lo de hoy, el calendario, las tareas y las ideas de todas tus notas":"Today, the calendar, the tasks and the ideas from all your notes","Continuar":"Continue","Tus notas, rápidas y solo tuyas: se quedan en este dispositivo, sin cuentas ni internet.":"Your notes, fast and only yours: they stay on this device, with no accounts and no internet.","Ya conoces lo básico de Kerno":"You know the basics of Kerno","Mover la guía a la papelera":"Move the guide to the trash"});
 const TRA=['placeholder','title','aria-label','data-ph'];
 const TRSKIP='.cx,.cx-pk,.prop,.prop-all,#blocks .c,#blocks .ed,#blocks .tbe,#bl .bli,.vp,#pv .blk,#pv h3,.pvn b,.card .fr,.card .bk,.mans,.li b,.li>span,.pi .t1,.row.f .nm,.chip,.opt,.ti span,.mdl h2.ut,.vtx,.vnote,.vday.lk,.ce,.rvh-dt b,.pch,.li:not(.tr) small,#pt b,.ain,.kai-ag,.kai-fig,.kai-ft,[translate=no],math,textarea,script,style';
 const skipEl=el=>!!(el&&el.closest&&(el.closest(TRSKIP)||(el.closest('code')&&!el.closest('.hk'))));
@@ -4815,7 +4834,7 @@ const CMDS=[
  {id:'newfolder',g:'Nota',note:1,label:'Nueva carpeta',d:'Para juntar notas de lo mismo',kw:'carpeta carpeta folder folder',gl:'⌂',run:()=>folderDialog('')},
  {id:'backup',g:'Nota',note:1,label:'Copia de seguridad cifrada',d:'Exporta todo en un solo archivo',kw:'backup copia exportar',gl:'⛁',run:()=>backupDialog()},
  {id:'zipall',g:'Nota',note:1,label:'Exportar todas las notas',d:'En Markdown, dentro de un .zip',kw:'zip markdown exportar todo',gl:'⇩',run:()=>exportZip()},
- {id:'importmd',g:'Nota',note:1,label:'Importar archivos Markdown',d:'Desde Obsidian u otra app',kw:'importar obsidian md',gl:'⇧',run:()=>$('#mdIn').click()},
+ {id:'importmd',g:'Nota',note:1,label:'Traer notas de otra app',d:'Notion, Keep, Evernote, Obsidian, Joplin, Word…',kw:'importar traer import notion keep evernote obsidian joplin simplenote onenote apple notes word docx markdown md zip enex jex',gl:'⇧',run:()=>bringDialog()},
  {id:'lock',hint:MOD+'⇧L',g:'Nota',note:1,label:'Bloquear Kerno',d:'Pide la contraseña para volver',kw:'bloquear lock cifrado',gl:'⚿',run:()=>{if(!vaultKey){toast('Activa primero el cifrado en Ajustes');settingsDialog('privacidad');return}lockNow()}},
  {id:'savetpl',g:'Nota',note:1,label:'Guardar como plantilla',d:'Reutiliza la estructura de esta nota',kw:'template',gl:'❏',run:()=>saveTplDialog()},
  {id:'versions',g:'Nota',note:1,label:'Historial de versiones',d:'Vuelve a una versión anterior',kw:'historial version restaurar',gl:'◷',run:()=>versionsDialog()},
@@ -5539,9 +5558,9 @@ function showText(name,text){const d=modal(`<h2>${esc(name)}</h2><p>Las descarga
 function pwFields(confirm){return `<label>Contraseña o PIN<input class="inp" type="password" id="p1" autocomplete="new-password" autofocus></label>${confirm?'<label>Repítela<input class="inp" type="password" id="p2" autocomplete="new-password"></label>':''}<div class="err" id="pe"></div>`}
 function readPw(d,confirm){const a=d.querySelector('#p1').value,b=confirm?d.querySelector('#p2').value:a,er=d.querySelector('#pe');if(a.length<4){er.textContent='Usa al menos 4 caracteres.';return null}if(a!==b){er.textContent='Las contraseñas no coinciden.';return null}return a}
 /* turns encryption on or off, or changes the password: everything is written again with the new key, and if that fails the old one stays */
-async function rekey(key,salt){await flushSave();const k0=vaultKey,s0=vaultSalt;vaultKey=key;vaultSalt=salt;assetsDirty=true;FILES.clean=null;if(await persist())return true;vaultKey=k0;vaultSalt=s0;assetsDirty=true;FILES.clean=null;FILES.vers=null;persist();return false}
+async function rekey(key,salt){await flushSave();const k0=vaultKey,s0=vaultSalt;vaultKey=key;vaultSalt=salt;assetsDirty=true;FILES.clean=null;if(await persist()){EXT.rekeyed?.();return true}vaultKey=k0;vaultSalt=s0;assetsDirty=true;FILES.clean=null;FILES.vers=null;persist();return false}
 function enableDialog(){const d=modal(`<h2>Activar cifrado</h2><p>Elige una contraseña o un PIN. Kerno te la pedirá cada vez que abras la app.</p>${EXT.encNote?.()||''}<form id="pf2">${pwFields(true)}<div class="act"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Cifrar mis notas</button></div></form>`);
- d.querySelector('#pf2').addEventListener('submit',async e=>{e.preventDefault();const pw=readPw(d,true);if(!pw)return;const b=e.submitter||d.querySelector('.btn.pri');b.disabled=true;const salt=crypto.getRandomValues(new Uint8Array(16));if(!(await rekey(await deriveKey(pw,salt),salt))){b.disabled=false;d.querySelector('#pe').textContent=tr('No se ha podido guardar. No ha cambiado nada.');return}closeModal();renderSidebar();toast('Notas cifradas en este dispositivo')})}
+ d.querySelector('#pf2').addEventListener('submit',async e=>{e.preventDefault();const pw=readPw(d,true);if(!pw)return;const b=e.submitter||d.querySelector('.btn.pri');b.disabled=true;const salt=crypto.getRandomValues(new Uint8Array(16));if(!(await rekey(await deriveKey(pw,salt),salt))){b.disabled=false;d.querySelector('#pe').textContent=tr('No se ha podido guardar. No ha cambiado nada.');return}closeModal();renderSidebar();toast('Notas cifradas en este dispositivo');EXT.opened?.(pw)})}
 function disableDialog(){const d=modal(`<h2>Desactivar cifrado</h2><p>Tus notas se guardarán sin cifrar en este dispositivo.</p><form id="pf3">${pwFields(false)}<div class="act"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Desactivar</button></div></form>`);
  d.querySelector('#pf3').addEventListener('submit',async e=>{e.preventDefault();const pw=d.querySelector('#p1').value;try{await openSealed(await readVault(),pw)}catch(x){d.querySelector('#pe').textContent='Contraseña incorrecta.';return}if(!(await rekey(null,null))){d.querySelector('#pe').textContent=tr('No se ha podido guardar. No ha cambiado nada.');return}closeModal();renderSidebar();toast('Cifrado desactivado')})}
 function backupDialog(){const d=modal(`<h2>Exportar copia cifrada</h2><p>Protege la copia con una contraseña. Puede ser distinta de la de la app.</p><form id="pf4">${pwFields(true)}<div class="act"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Exportar copia</button></div></form>`);
@@ -5553,9 +5572,9 @@ function importDialog(file){file.text().then(t=>{let v;try{v=JSON.parse(t)}catch
 /* ---------- bloqueo ---------- */
 function showLock(v,copy){const el=$('#lock');let bad=0;el.hidden=false;el.innerHTML=`<form id="lf"><svg width="44" height="44" style="color:var(--ink-h)"><use href="#logoc"/></svg><h1>Kerno está bloqueado</h1>${copy?`<p class="lkc">${tr('Copia del')} ${whenTxt(copy.time)}</p>`:''}<input class="inp" type="password" id="lp1" placeholder="Contraseña o PIN" autocomplete="current-password" aria-label="Contraseña o PIN" autofocus><div class="err" id="le" role="alert"></div><button class="btn pri" style="width:100%">Desbloquear</button><p>Cifrado AES-256-GCM en este dispositivo</p><p id="lkb" hidden><button type="button" class="lnk2">${tr('Probar con una copia anterior')}</button></p></form>`;
  setTimeout(()=>{if(!$('#lock').contains(document.activeElement))$('#lp1')?.focus()},30);
- $('#lkb button').addEventListener('click',()=>lockCopies(v));if(copy)$('#lkb').hidden=false;
+ $('#lkb button').addEventListener('click',()=>lockCopies(v));if(copy)$('#lkb').hidden=false;EXT.onLock?.(el,copy);
  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lf .btn.pri');if(b.disabled)return;const pw=$('#lp1').value;$('#le').textContent='';b.disabled=true;let r;try{r=await openSealed(v,pw)}catch(x){b.disabled=false;$('#le').textContent='Contraseña incorrecta.';$('#lp1').select();if(++bad>=3&&store.desk)$('#lkb').hidden=false;return}
-  vaultKey=r.key;vaultSalt=unb64(v.salt);S=r.data;if(copy){try{await deskInv('backup_now')}catch(x){}}const lost=await loadRest();el.hidden=true;el.innerHTML='';start();if(copy)save();bootNotice(lost)})}
+  vaultKey=r.key;vaultSalt=unb64(v.salt);S=r.data;if(copy){try{await deskInv('backup_now')}catch(x){}}const lost=await loadRest();el.hidden=true;el.innerHTML='';start();if(copy)save();bootNotice(lost);EXT.opened?.(pw)})}
 /* the password is right but the file does not open: maybe it is damaged */
 async function lockCopies(v){let l=[];try{l=(await deskInv('backup_list')).filter(b=>b.encrypted)}catch(e){}if(!l.length){$('#le').textContent=tr('No hay copias anteriores.');return}
  const f=$('#lf');f.innerHTML=`<h1>${tr('Copias anteriores')}</h1><p>${tr('Elige una y escribe la contraseña que tenía ese día.')}</p><div class="lkl">${l.slice(0,30).map((b,i)=>`<button type="button" class="btn" data-i="${i}">${whenTxt(b.time)}</button>`).join('')}</div><p><button type="button" class="lnk2" data-i="-1">${tr('Volver')}</button></p>`;
@@ -7194,17 +7213,19 @@ function mdToBlocks(t){const out=[],open=[{at:0,st:[0]}];let buf=[],fence=false;
 function htmlToBlocks(html){const doc=new DOMParser().parseFromString(html,'text/html');const out=[];
  const inl=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.textContent.replace(/\s+/g,' ');else if(c.nodeType===1){const t=c.tagName,x=inl(c),tx=x.trim();
   if(t==='STRONG'||t==='B')s+=tx?x.replace(tx,`**${tx}**`):x;else if(t==='EM'||t==='I')s+=tx?x.replace(tx,`*${tx}*`):x;else if(t==='CODE')s+='`'+c.textContent+'`';else if(t==='S'||t==='DEL'||t==='STRIKE')s+=tx?`~~${tx}~~`:'';else if(t==='MARK')s+=tx?`==${tx}==`:'';else if(t==='BR')s+='\n';
-  else if(t==='A'){const h=c.getAttribute('href')||'';s+=/^https?:/.test(h)&&h!==tx?`${x} ${h}`:x}else if(t==='STYLE'||t==='SCRIPT'||t==='IMG')s+='';else{const st=c.getAttribute('style')||'';s+=tx&&/font-weight:\s*(bold|[6-9]00)/.test(st)?x.replace(tx,`**${tx}**`):x}}});return s};
+  else if(t==='A'){const h=c.getAttribute('href')||'';s+=/^https?:/.test(h)&&h!==tx?(tx&&!/[\[\]\n]/.test(tx)?x.replace(tx,`[${tx.replace(/[*`]/g,'')}](${h})`):`${x} ${h}`):x}else if(t==='STYLE'||t==='SCRIPT'||t==='IMG')s+='';else{const st=c.getAttribute('style')||'';s+=tx&&/font-weight:\s*(bold|[6-9]00)/.test(st)?x.replace(tx,`**${tx}**`):x}}});return s};
  const BLK=/^(P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|DIV|HR|SECTION|ARTICLE|LI|FIGURE|HEADER|FOOTER|MAIN)$/;
- const walk=(n,ind)=>{for(const c of n.children){const t=c.tagName;
+ // el texto suelto entre dos bloques, con sus negritas y enlaces, es un párrafo
+ const walk=(n,ind)=>{let run=[];const say=()=>{const x=run.length?inl({childNodes:run}).trim():'';run=[];if(x)out.push({text:x,indent:ind})};
+ for(const c of [...(n.childNodes||n.children)]){if(c.nodeType===3){run.push(c);continue}if(c.nodeType!==1)continue;const t=c.tagName;if(/^(STYLE|SCRIPT|META|TITLE|LINK|HEAD)$/.test(t))continue;if(!BLK.test(t)&&![...c.querySelectorAll('*')].some(x=>BLK.test(x.tagName))){run.push(c);continue}say();
   if(/^H[1-6]$/.test(t)){const x=inl(c).trim();if(x)out.push({text:'#'.repeat(Math.min(3,+t[1]))+' '+x.replace(/\*\*/g,''),indent:0})}
-  else if(t==='UL'||t==='OL'){let k=+(c.getAttribute('start')||1);for(const li of c.children){if(li.tagName!=='LI')continue;const clone=li.cloneNode(true);clone.querySelectorAll('ul,ol').forEach(x=>x.remove());const cb=clone.querySelector('input[type=checkbox]');const x=inl(clone).trim();const pre=cb?(cb.checked?'- [x] ':'- [ ] '):t==='OL'?(k++)+'. ':'- ';if(x||cb)out.push({text:pre+x,indent:ind});[...li.children].filter(y=>y.tagName==='UL'||y.tagName==='OL').forEach(y=>walk({children:[y]},ind+1))}}
+  else if(t==='UL'||t==='OL'){let k=+(c.getAttribute('start')||1);for(const li of c.children){if(li.tagName!=='LI')continue;const clone=li.cloneNode(true);clone.querySelectorAll('ul,ol').forEach(x=>x.remove());clone.querySelectorAll('p,div').forEach(x=>x.append(' '));const cb=clone.querySelector('input[type=checkbox]');const x=inl(clone).trim();const pre=cb?(cb.checked?'- [x] ':'- [ ] '):t==='OL'?(k++)+'. ':'- ';if(x||cb)out.push({text:pre+x,indent:ind});[...li.children].filter(y=>y.tagName==='UL'||y.tagName==='OL').forEach(y=>walk({children:[y]},ind+1))}}
   else if(t==='BLOCKQUOTE'){const x=inl(c).trim();if(x)out.push({text:'> '+x.replace(/\n+/g,' '),indent:ind})}
   else if(t==='PRE')out.push({text:'```\n'+c.textContent.replace(/\n$/,'')+'\n```',indent:ind});
   else if(t==='TABLE'){const rows=[...c.querySelectorAll('tr')].map(r=>[...r.children].map(td=>inl(td).trim().replace(/\n/g,' ')));if(rows.length)out.push({text:tableToMd(rows),indent:ind})}
   else if(t==='HR')out.push({text:'---',indent:ind});
-  else if([...c.children].some(x=>BLK.test(x.tagName)))walk(c,ind);
-  else if(t!=='STYLE'&&t!=='SCRIPT'&&t!=='META'&&t!=='TITLE'){const x=inl(c).trim();if(x)out.push({text:x,indent:ind})}}};
+  else if([...c.children].some(x=>BLK.test(x.tagName)||x.querySelector('p,h1,h2,h3,h4,h5,h6,ul,ol,div,table,pre,blockquote')))walk(c,ind);
+  else{const x=inl(c).trim();if(x)out.push({text:x,indent:ind})}}say()};
  walk(doc.body,0);
  if(!out.length){const x=inl(doc.body).trim();if(x)out.push({text:x,indent:0})}
  return out.flatMap(b=>/^(```|\|)/.test(b.text)?[b]:b.text.split('\n').map(l=>l.trim()).filter(Boolean).map((l,k)=>({text:l,indent:b.indent})))}
@@ -9073,7 +9094,7 @@ function versionsDialog(){if(editing)commitEdit();const n=S.notes[cur];if(!n||is
 /* ---------- ajustes ---------- */
 const SET_ICON={general:'<path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',editor:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',repaso:'<rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/>',ia:AIC.agent,dispositivos:'<rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 19h6M9 15v4"/><rect x="17" y="8" width="5" height="11" rx="1.5"/>',privacidad:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',copias:'<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',atajos:'<rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/>',acerca:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'};
 const SET_GROUPS=[['Preferencias',[['general','General'],['editor','Editor'],['repaso','Repaso']]],['Funciones',[['ia','KernoAI'],['dispositivos','Dispositivos']]],['Tus datos',[['privacidad','Privacidad y seguridad'],['copias','Archivos y copias']]],['Kerno',[['atajos','Atajos de teclado'],['acerca','Acerca de Kerno']]]];
-const SET_DESC={general:'Idioma, aspecto y cómo empieza Kerno.',editor:'Cómo se ve y se comporta Kerno mientras escribes.',repaso:'Kerno te pregunta cada tarjeta justo antes de que la olvides.',ia:'Escribe, resume y pregunta sin internet. Nada sale de tu dispositivo.',dispositivos:'Tus notas en varios ordenadores por tu wifi, cifradas y sin cuentas.',privacidad:'Sin cuentas ni servidores. Tus notas solo están en este dispositivo.',copias:'Dónde están tus notas y cómo recuperarlas.',atajos:'Hazlo todo sin soltar el teclado.',acerca:'Versión, licencia y créditos.'};
+const SET_DESC={general:'Idioma, aspecto y cómo empieza Kerno.',editor:'Cómo se ve y se comporta Kerno mientras escribes.',repaso:'Kerno te pregunta cada tarjeta justo antes de que la olvides.',ia:'Escribe, resume y pregunta sin internet. Nada sale de tu dispositivo.',dispositivos:'Tus notas en el móvil y en otros ordenadores por tu wifi, cifradas y sin cuentas.',privacidad:'Sin cuentas ni servidores. Tus notas solo están en este dispositivo.',copias:'Dónde están tus notas y cómo recuperarlas.',atajos:'Hazlo todo sin soltar el teclado.',acerca:'Versión, novedades, licencia y créditos.'};
 const ACCENTS={blue:['#0071e3','Azul'],violet:['#6e4bf5','Violeta'],green:['#178044','Verde'],orange:['#c4490a','Naranja'],pink:['#d02d66','Rosa'],graphite:['#5b5b60','Grafito']};
 let SETDRAW=null;
 let MGO=0; // se ha cambiado de modo: al salir de Ajustes se ve su principio
@@ -9099,12 +9120,12 @@ function settingsDialog(tab){if(editing)commitEdit();closePop(false);const phone
   if(t==='general')h=`<h3>${tr('Idioma y región')}</h3>${row('Idioma',seg('lang',[['es','Español'],['en','English']]))}${row('Primer día de la semana',seg('week',[[1,tr('Lunes')],[0,tr('Domingo')]]),'En el calendario.')}<h3>${tr('Apariencia')}</h3>${row('Tema',seg('theme',[['system','Sistema'],['light','Claro'],['dark','Oscuro']]))}${row('Color de acento',accSeg(),'Botones, enlaces y selección.')}${row('Tamaño de la nota',`<span class="zst" data-zst><button data-z="-1" aria-label="${tr('Reducir la nota')}">${sv('<path d="M6 12h12"/>',15)}</button><b>${fmtPct(zNow()*100)}</b><button data-z="1" aria-label="${tr('Ampliar la nota')}">${sv('<path d="M12 6v12M6 12h12"/>',15)}</button></span>`,matchMedia('(hover:none)').matches?LX('También puedes pellizcarla con dos dedos.','You can also pinch it with two fingers.'):LX('También con '+(isMac?'⌘':'Ctrl')+' y la rueda del ratón.','Also with '+(isMac?'⌘':'Ctrl')+' and the mouse wheel.'))}${row('Ancho de la columna',seg('width',[['s','Estrecho'],['m','Normal'],['l','Ancho']]))}<h3>${tr('Al abrir Kerno')}</h3>${row('Empezar en',seg(onPhone()?'startM':'start',[['new','Nota nueva'],['last','Última nota'],['today','Inicio']]),'Lo primero que ves al abrir Kerno.')}${row('Ordenar las listas por',seg('sort',[['updated','Edición'],['created','Creación'],['name','Nombre']]))}`;
   if(t==='editor')h=`<h3>${tr('Tipografía')}</h3>${row('Fuente',seg('font',[['sans','Sans'],['serif','Serif'],['mono','Mono']]),'La letra de tus notas.')}${row('Interlineado',seg('lh',[['s','Compacto'],['m','Normal'],['l','Amplio']]))}<h3>${tr('Escritura')}</h3>${tog('focus','Modo enfoque','Atenúa todo menos la línea que escribes. '+MOD+'⇧F')}${tog('spell','Corrector ortográfico','Subraya las palabras mal escritas.')}${tog('caps','Mayúscula automática','Empieza cada frase en mayúscula. Pulsa Retroceso para deshacerlo.')}${tog('typo','Tipografía automática','Convierte -> en →, -- en — y ... en … mientras escribes. Pulsa Retroceso para deshacerlo.')}${tog('paste','Conservar el formato al pegar','Títulos, listas, tablas y negritas desde otras apps.')}<h3>${tr('Kerno ordena solo')}</h3>${tog('auto','Organización automática','Detecta tareas, fechas, ideas y definiciones mientras escribes.')}${tog('chips','Sugerencias en las notas','Muestra pequeñas etiquetas junto a lo que Kerno detecta.')}<h3>${tr('Interfaz')}</h3>${tog('typeHide','Ocultar la barra lateral al escribir','Se cierra sola al empezar a escribir. Vuelve al pulsar el logo.')}`;
   if(t==='repaso')h=`${row('Objetivo de memoria',seg('retention',[[80,'80 %'],[85,'85 %'],[90,'90 %'],[95,'95 %']]),'Lo que quieres recordar. Más alto significa repasos más frecuentes.')}${row('Fecha de examen','<span class="exrow"><input type="date" class="inp sm" data-key="exam" aria-label="'+tr('Fecha de examen')+'" value="'+(S.settings.exam||'')+'" min="'+new Date().toISOString().slice(0,10)+'">'+(S.settings.exam?'<button class="lnk2" data-act="noexam">Quitar</button>':'')+'</span>','Kerno reparte los repasos para que llegues con todo fresco ese día.')}${row('Tarjetas nuevas al día',seg('newPerDay',[[10,'10'],[20,'20'],[50,'50'],[0,'Todas']]),'Las que ya has visto aparecen siempre cuando toca.')}<h3>${tr('Tu progreso')}</h3><div class="setstats">${statsHTML()}</div><p class="small" style="margin-top:14px">Las fechas se calculan con FSRS, el mismo método que usa Anki.</p>`;
-  if(t==='privacidad')h=`<h3>${tr('Cifrado')}</h3>${row('Cifrado con contraseña',vaultKey?'<span class="ok">Activado</span>':'<button class="btn sm" data-act="enc">Activar…</button>','Kerno pedirá la contraseña al abrirse. Si la olvidas, no se puede recuperar.')}${vaultKey?row('Bloqueo automático',seg('autoLock',[[0,'Nunca'],[5,'5 min'],[15,'15 min'],[60,'1 h']]),'Sin actividad durante ese tiempo.')+row('Bloquear ahora','<button class="btn sm" data-act="lock">'+tr('Bloquear')+'</button>',MOD+'⇧L')+row('Contraseña','<span class="act"><button class="btn sm" data-act="pw">'+tr('Cambiar…')+'</button><button class="btn sm" data-act="dec">'+tr('Desactivar cifrado')+'</button></span>'):''}${lkSet(row)}<h3>${tr('Zona peligrosa')}</h3>${row('Borrar todos los datos','<button class="btn sm dng" data-act="wipe">'+tr('Borrar…')+'</button>','Notas, tarjetas, archivos y ajustes de este dispositivo.')}`;
-  if(t==='ia')h=`<p class="small"><span class="soonb">${tr('App de escritorio')}</span></p><ul class="ail"><li>${tr('Crear tarjetas de repaso a partir de tus apuntes')}</li><li>${tr('Resumir una nota larga')}</li><li>${tr('Preguntar sobre tus notas')}</li><li>${tr('Ordenar mejor lo que escribes: tareas, fechas, ideas')}</li><li>${tr('Transcribir notas de voz')}</li></ul><p class="small" style="margin-top:14px">${tr('Funciona con 4 GB de RAM; con 8 GB o más usa un modelo mejor.')}</p><p class="small">${tr('Ya en esta demo, Kerno ordena tus notas al momento con reglas, sin IA.')}</p><a class="btn" href="https://github.com/spfdz/kerno/releases" target="_blank" rel="noopener" style="margin-top:8px;justify-self:start">${tr('Descargar la app de escritorio')}</a>`;
-  if(t==='dispositivos')h=`<p class="small"><span class="soonb">${tr('App de escritorio')}</span></p><div class="pair"><div class="qrw" aria-label="${tr('Código QR de muestra')}">${demoQR()}<span>${tr('Vista previa')}</span></div><ol><li><b>${tr('Abre Kerno en tu otro dispositivo')}</b><small>${tr('En Ajustes, entra en Dispositivos.')}</small></li><li><b>${tr('Escanea este código')}</b><small>${tr('Los dos dispositivos deben estar en la misma wifi.')}</small></li><li><b>${tr('Listo')}</b><small>${tr('Los cambios se sincronizan solos mientras ambos estén abiertos.')}</small></li></ol></div>${row('Este dispositivo','<span>'+tr(/Mac/.test(navigator.platform)?'Este Mac':'Este ordenador')+'</span>')}${row('Dispositivos vinculados','<span>'+tr('Ninguno')+'</span>','<button class="lnk2" data-act="soon">'+tr('Vincular un dispositivo')+'</button>')}<p class="small soonp">${tr('Esta función estará disponible en la app de escritorio y en la de móvil. En la versión web es una vista previa.')}</p>`;
-  if(t==='copias')h=`${row('En este dispositivo',PERSIST?'<span class="ok">Protegido</span>':'',storageInfo())}${row('Última copia de seguridad',S.settings.lastBackup?fmtDate(S.settings.lastBackup):'<span>Nunca</span>',PERSIST?'El navegador no borrará tus notas aunque le falte espacio.':'Si al navegador le falta espacio, podría borrar datos. Haz copias de seguridad de vez en cuando.')}<h3>${tr('Exportar e importar')}</h3>${row('Copia cifrada','<button class="btn sm" data-act="bk">Exportar…</button>','Un solo archivo con notas, imágenes, carpetas y repaso.')}${row('Restaurar una copia','<label class="btn sm">Importar…<input type="file" id="imp" accept=".json,.kerno,application/json" hidden></label>','Se añade a lo que ya tienes.')}${row('Todo en Markdown','<button class="btn sm" data-act="zip">Exportar .zip</button>','Con tus mismas carpetas, para abrir en cualquier app.')}${row('Importar Markdown','<span class="act"><button class="btn sm" data-act="mdf">Archivos…</button><button class="btn sm" data-act="mdd">Carpeta…</button></span>','Desde Obsidian u otra app, con sus carpetas.')}<h3>${tr('En la app de escritorio')}</h3>${row('Notas como archivos Markdown','<button class="btn sm" data-act="soon">'+tr('Elegir carpeta…')+'</button>',tr('Cada nota se guarda como un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor.'))}`;
+  if(t==='privacidad')h=`<h3>${tr('Cifrado')}</h3>${row('Cifrado con contraseña',vaultKey?'<span class="ok">Activado</span>':'<button class="btn sm" data-act="enc">Activar…</button>','Kerno pedirá la contraseña al abrirse. Si la olvidas, no se puede recuperar.')}${vaultKey?row('Bloqueo automático',seg('autoLock',[[0,'Nunca'],[5,'5 min'],[15,'15 min'],[60,'1 h']]),'Sin actividad durante ese tiempo.')+row('Bloquear ahora','<button class="btn sm" data-act="lock">'+tr('Bloquear')+'</button>',MOD+'⇧L')+row('Contraseña','<span class="act"><button class="btn sm" data-act="pw">'+tr('Cambiar…')+'</button><button class="btn sm" data-act="dec">'+tr('Desactivar cifrado')+'</button></span>')+(EXT.bioRow?.(row)||''):''}${lkSet(row)}<h3>${tr('Zona peligrosa')}</h3>${row('Borrar todos los datos','<button class="btn sm dng" data-act="wipe">'+tr('Borrar…')+'</button>','Notas, tarjetas, archivos y ajustes de este dispositivo.')}`;
+  if(t==='ia')h=`<p class="small"><span class="soonb">${LX('En la app','In the app')}</span></p><ul class="ail"><li>${tr('Crear tarjetas de repaso a partir de tus apuntes')}</li><li>${tr('Resumir una nota larga')}</li><li>${tr('Preguntar sobre tus notas')}</li><li>${tr('Ordenar mejor lo que escribes: tareas, fechas, ideas')}</li><li>${tr('Transcribir notas de voz')}</li></ul><p class="small" style="margin-top:14px">${tr('Funciona con 4 GB de RAM; con 8 GB o más usa un modelo mejor.')}</p><p class="small">${tr('Ya en esta demo, Kerno ordena tus notas al momento con reglas, sin IA.')}</p><a class="btn" href="https://github.com/spfdz/kerno/releases" target="_blank" rel="noopener" style="margin-top:8px;justify-self:start">${LX('Descargar la app','Download the app')}</a>`;
+  if(t==='dispositivos')h=`<p class="small"><span class="soonb">${LX('En la app','In the app')}</span></p><div class="pair"><div class="qrw" aria-label="${tr('Código QR de muestra')}">${demoQR()}<span>${tr('Vista previa')}</span></div><ol><li><b>${tr('Abre Kerno en tu otro dispositivo')}</b><small>${tr('En Ajustes, entra en Dispositivos.')}</small></li><li><b>${tr('Escanea este código')}</b><small>${tr('Los dos dispositivos deben estar en la misma wifi.')}</small></li><li><b>${tr('Listo')}</b><small>${tr('Los cambios se sincronizan solos mientras ambos estén abiertos.')}</small></li></ol></div>${row('Este dispositivo','<span>'+tr(/Mac/.test(navigator.platform)?'Este Mac':'Este ordenador')+'</span>')}${row('Dispositivos vinculados','<span>'+tr('Ninguno')+'</span>','<button class="lnk2" data-act="soon">'+tr('Vincular un dispositivo')+'</button>')}<p class="small soonp">${LX('Con la app para Windows, Linux y Android. En la versión web es una vista previa.','With the app for Windows, Linux and Android. In the web version it is a preview.')}</p>`;
+  if(t==='copias')h=`${row('En este dispositivo',PERSIST?'<span class="ok">Protegido</span>':'',storageInfo())}${row('Última copia de seguridad',S.settings.lastBackup?fmtDate(S.settings.lastBackup):'<span>Nunca</span>',PERSIST?'El navegador no borrará tus notas aunque le falte espacio.':'Si al navegador le falta espacio, podría borrar datos. Haz copias de seguridad de vez en cuando.')}<h3>${tr('Exportar e importar')}</h3>${row('Copia cifrada','<button class="btn sm" data-act="bk">Exportar…</button>','Un solo archivo con notas, imágenes, carpetas y repaso.')}${row('Restaurar una copia','<label class="btn sm">Importar…<input type="file" id="imp" accept=".json,.kerno,application/json" hidden></label>','Se añade a lo que ya tienes.')}${row('Todo en Markdown','<button class="btn sm" data-act="zip">Exportar .zip</button>','Con tus mismas carpetas, para abrir en cualquier app.')}${row(LX('Traer notas de otra app','Bring notes from another app'),'<button class="btn sm" data-act="bring">'+tr('Elegir…')+'</button>',LX('Notion, Google Keep, Evernote, Obsidian, Joplin, Word y más.','Notion, Google Keep, Evernote, Obsidian, Joplin, Word and more.'))}<h3>${tr('En la app de escritorio')}</h3>${row('Notas como archivos Markdown','<button class="btn sm" data-act="soon">'+tr('Elegir carpeta…')+'</button>',tr('Cada nota se guarda como un archivo .md en la carpeta que elijas, compatible con Obsidian y cualquier editor.'))}`;
   if(t==='atajos')h=`<h3>${tr('General')}</h3>${K(MOD+'K','Buscar en todas las notas')}${K(ALT+'N','Nueva nota')}${K(MOD+'.','Barra lateral')}${K(isMac?'⌘[  ·  ⌘]':'Alt+←  ·  Alt+→',LX('Atrás y adelante','Back and forward'))}${K(ALT+'L',LX('Escritura o lectura','Writing or reading'))}${K(ALT+'R',LX('Repaso','Review'))}${K(MOD+'F','Buscar y reemplazar en la nota')}${EXT.version?K(MOD+'J','KernoAI')+K(MOD+'D','Dictar'):''}${K(MOD+(EXT.version?'+ · − · 0':LX('rueda','wheel')),'Tamaño de la nota')}${K(MOD+'P','Exportar a PDF')}${K(MOD+'⇧F','Modo enfoque')}${K(MOD+'⇧L','Bloquear Kerno')}${K(MOD+',','Ajustes')}<h3>${tr('Formato')}</h3>${K(MOD+'B','Negrita')}${K(MOD+'I','Cursiva')}${K(MOD+'E','Código')}${K(MOD+'⇧H','Resaltar')}${K(MOD+'⇧1 · 2 · 3','Títulos')}${K(MOD+'↵','Convertir en tarea o marcarla')}<h3>${tr('Bloques')}</h3>${K('/','Comandos')}${K(ALT+'↑ ↓','Mover el bloque')}${K('Tab  ·  ⇧Tab','Sangría')}${K('Esc','Seleccionar el bloque')}<div class="setmore"><button class="btn sm" data-act="help">${tr('Ver todos los atajos y el formato')}</button></div>`;
-  if(t==='acerca')h=`<div class="about"><svg viewBox="0 0 236 236" width="52" height="52" aria-hidden="true"><use href="#logoc"/></svg><div><b>Kerno</b><small>${EXT.version?tr('Versión')+' '+EXT.version:tr('Demo web')}</small></div></div>${row('Licencia','<span>GPL-3.0</span>','Libre y de código abierto: puedes usarlo, estudiarlo y mejorarlo.')}${row('Código fuente','<a class="btn sm" href="https://github.com/spfdz/kerno" target="_blank" rel="noopener">GitHub</a>')}${row('Web','<a class="btn sm" href="https://spfdz.github.io/kerno/" target="_blank" rel="noopener">spfdz.github.io/kerno</a>')}${row('Introducción','<button class="btn sm" data-act="intro">'+tr('Ver de nuevo')+'</button>','Elegir idioma y tema, como el primer día.')}<h3>${tr('Créditos')}</h3><p class="small">${tr('Kerno usa FSRS para el repaso, qrcode-generator para los códigos QR, la letra Inter (SIL OFL)')}${EXT.version?tr(', llama.cpp y Qwen3 (Apache 2.0) para KernoAI, y whisper.cpp, Whisper y Silero VAD (MIT) para el dictado'):''}.</p>`;
+  if(t==='acerca')h=`<div class="about"><svg viewBox="0 0 236 236" width="52" height="52" aria-hidden="true"><use href="#logoc"/></svg><div><b>Kerno</b><small>${EXT.version?tr('Versión')+' '+EXT.version:tr('Demo web')}</small></div></div>${EXT.upRows?.({row,tog})||''}${row('Licencia','<span>GPL-3.0</span>','Libre y de código abierto: puedes usarlo, estudiarlo y mejorarlo.')}${row('Código fuente','<a class="btn sm" href="https://github.com/spfdz/kerno" target="_blank" rel="noopener">GitHub</a>')}${row('Web','<a class="btn sm" href="https://spfdz.github.io/kerno/" target="_blank" rel="noopener">spfdz.github.io/kerno</a>')}${row('Introducción','<button class="btn sm" data-act="intro">'+tr('Ver de nuevo')+'</button>','Elegir idioma y tema, como el primer día.')}<h3>${tr('Créditos')}</h3><p class="small">${tr('Kerno usa FSRS para el repaso, qrcode-generator para los códigos QR, la letra Inter (SIL OFL)')}${EXT.version?tr(', jsQR (Apache 2.0) para leerlos, llama.cpp y Qwen3 (Apache 2.0) para KernoAI, y whisper.cpp, Whisper y Silero VAD (MIT) para el dictado'):''}.</p>`;
   if(EXT.tab[t])h=EXT.tab[t]({row,tog,seg});if(t==='modo')h=setModo();
   return h.replace(/^\s*<h3>[^<]*(<span class="soonb">[^<]*<\/span>)?\s*<\/h3>/,'')};
  const group=el=>{const kids=[...el.children];let g=null;for(const k of kids){if(k.matches('.srow,label.sw,.dk-peer')){if(!g){g=document.createElement('div');g.className='sgrp';k.before(g)}g.append(k)}else g=null}};
@@ -9124,7 +9145,7 @@ function settingsDialog(tab){if(editing)commitEdit();closePop(false);const phone
   if(e.key==='Tab'){const f=[...p.querySelectorAll('button,input,a[href],select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
  p.onclick=e=>{if(e.target.closest('#setx'))return closeSettings();if(e.target.closest('[data-back]')){p.classList.remove('m-detail');p._go=false;p.querySelector(`.setn button[data-tab="${tab}"]`)?.focus({preventScroll:true});return}const go=e.target.closest('[data-go]');if(go){draw(go.dataset.go);const lab=go.dataset.label;const r=[...sb2.querySelectorAll('.srow,label.sw')].find(x=>x.querySelector('b')?.textContent===lab);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400);r.querySelector('button,input,a')?.focus({preventScroll:true})}return}
   const zb=e.target.closest('[data-zst] [data-z]');if(zb)return zoomStep(+zb.dataset.z);const md=e.target.closest('[data-mode]');if(md){modeSet(md.dataset.mode);MGO=1;return draw(tab)}const tb=e.target.closest('[data-tab]');if(tb)return draw(tb.dataset.tab);const sb=e.target.closest('.sg button');if(sb){let v=sb.dataset.v;if(/^\d+$/.test(v))v=+v;setSetting(sb.parentElement.dataset.key,v);if(sb.parentElement.dataset.key!=='lang')draw(tab);return}const a=e.target.closest('[data-act]');if(!a)return;
-  ({mdf:()=>$('#mdIn').click(),mdd:()=>$('#mdDir').click(),enc:enableDialog,dec:disableDialog,lock:()=>{closeSettings();lockNow()},pw:changePwDialog,lklock:async()=>{await lkLock(1);draw(tab)},lkchg:()=>lkChange(),bk:backupDialog,zip:exportZip,wipe:wipeDialog,help:()=>helpDialog(),intro:()=>{closeSettings();setTimeout(onboarding,220)},noexam:()=>{S.settings.exam=null;save();draw(tab)},soon:()=>toast(tr('Disponible en la app de escritorio y móvil'))})[a.dataset.act]?.()??EXT.act[a.dataset.act]?.(a,()=>{if(sb2.isConnected)draw(tab)})};
+  ({bring:()=>bringDialog(),enc:enableDialog,dec:disableDialog,lock:()=>{closeSettings();lockNow()},pw:changePwDialog,lklock:async()=>{await lkLock(1);draw(tab)},lkchg:()=>lkChange(),bk:backupDialog,zip:exportZip,wipe:wipeDialog,help:()=>helpDialog(),intro:()=>{closeSettings();setTimeout(onboarding,220)},noexam:()=>{S.settings.exam=null;save();draw(tab)},soon:()=>toast(tr('Disponible en la app de escritorio y móvil'))})[a.dataset.act]?.()??EXT.act[a.dataset.act]?.(a,()=>{if(sb2.isConnected)draw(tab)})};
  p.onchange=e=>{if(e.target.dataset.pc){pcSet(e.target.dataset.pc,e.target.checked);return draw(tab)}if(e.target.matches('.sw input'))setSetting(e.target.dataset.key,e.target.checked);if(e.target.matches('input[data-key=exam]')){S.settings.exam=e.target.value||null;save();draw(tab);toast(e.target.value?tr('Fecha de examen guardada'):tr('Fecha de examen quitada'))}}}
 function setSetting(k,v){const prevTheme=S.settings.theme;S.settings[k]=v;save();if(k==='ocr')ocSoon();if(k==='lang'){const g=S.notes[S.settings.steps?.id];if(g&&g.updated===g.created){LANG=v;g.blocks=guideBlocks().map((b,i)=>({id:g.blocks[i]?.id||uid(),indent:0,...(typeof b==='string'?{text:b}:b)}));if(cur===g.id&&!editing)renderNote()}}if(k==='auto'||k==='chips'){DET.clear();renderNote();renderSidebar();if(VW.open)renderView()}if(k==='theme'){S.settings.theme=prevTheme;themeTo(v,document.querySelector('.sg[data-key=theme] button[data-v="'+v+'"]'));return}if(k==='fs'||k==='width'||k==='font'||k==='lh'||k==='accent')applyLayout();if(k==='week'&&VW.open)renderView();if(k==='focus')applyFocus(true);if(k==='sort'&&document.body.classList.contains('lp-open'))renderList();if(k==='newPerDay')renderSidebar();if(k==='lang'){applyLang();if(SETDRAW)setTimeout(()=>{const t=$('#setp .setn button.on')?.dataset.tab||'general';const p=$('#setp');p.hidden=true;SETDRAW=null;settingsDialog(t)},0);renderSidebar();renderNote();if(VW.open)renderView();if(document.body.classList.contains('lp-open'))renderList();if(mode==='review')renderReview()}if(k==='spell'){const ta=document.querySelector('.ed');if(ta)ta.spellcheck=!!v}}
 function applyLayout(){const r=document.documentElement.style;if(S.settings.sbw)sbWidth(S.settings.sbw);if(S.settings.fs&&S.settings.fs!=='m'){S.settings.zoom??={s:.9,l:1.1}[S.settings.fs];S.settings.fs='m'}applyZoom();r.setProperty('--col',{s:'580px',m:'660px',l:'880px'}[S.settings.width]||'660px');
@@ -9221,12 +9242,459 @@ function splitProps(t){const m=/^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/.
 function propTags(fm){const m=/^tags?:[ \t]*(.*(?:\n[ \t]*-[ \t]+.*)*)/mi.exec(fm);return m?(m[1].match(/[\p{L}\p{N}_/-]*\p{L}[\p{L}\p{N}_/-]*/gu)||[]).map(t=>t.replace(/^-+/,'').toLowerCase()):[]}
 const setProps=(n,fm)=>{if(fm)n.fm=fm;else delete n.fm};
 const mdOut=n=>(n.fm?`---\n${n.fm}\n---\n\n`:'')+toMd(n);
-async function importMd(files){let k=0;for(const f of files){if(!/\.(md|markdown|txt)$/i.test(f.name))continue;let t=await f.text();t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');const pr=splitProps(t);t=pr.rest;const L=t.split('\n');let title=f.name.replace(/\.(md|markdown|txt)$/i,'');const hi=L.findIndex(l=>l.trim());if(hi>=0&&/^#\s+/.test(L[hi])){title=L[hi].replace(/^#\s+/,'').trim();L.splice(hi,1)}
- const body=mdToBlocks(L.join('\n'));const parts=(f.webkitRelativePath||'').split('/').slice(1,-1).slice(0,8);let folder='';for(const p of parts){folder=folder?folder+'/'+p:p;if(!S.folders.includes(folder))S.folders.push(folder)}
- const n=mkNote([title,...body],{folder,t:f.lastModified||Date.now()});setProps(n,pr.fm);if(!body.length)n.blocks.push({id:uid(),text:'',indent:0});k++}
- save();k>200?findItems(renderSidebar):renderSidebar();if(document.body.classList.contains('lp-open'))renderList();toast(k?(k===1?'1 nota importada':k+' notas importadas'):'No había archivos Markdown')}
 $('#mdIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';closeModal();if(fs.length)importMd(fs)});
 $('#mdDir').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';closeModal();if(fs.length)importMd(fs)});
+/* ---------- abrir lo que exportan otras apps: .zip y .tar ----------
+   Cada archivo de dentro queda como { path, size, t, blob() }: se lee solo cuando hace falta. */
+const U8 = async b => new Uint8Array(await b.arrayBuffer());
+const nameDec = (u, utf8) => { try { return new TextDecoder(utf8 ? 'utf-8' : 'utf-8', { fatal: !utf8 }).decode(u); } catch (e) { return new TextDecoder('windows-1252').decode(u); } };
+const cleanPath = p => p.replace(/\\/g, '/').split('/').filter(x => x && x !== '.' && x !== '..').join('/');
+async function brUnzip(file) {
+  const tail = await U8(file.slice(Math.max(0, file.size - 66000))), T = new DataView(tail.buffer), base = file.size - tail.length;
+  let e = tail.length - 22;
+  while (e >= 0 && T.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw 'zip';
+  let n = T.getUint16(e + 10, true), size = T.getUint32(e + 12, true), at = T.getUint32(e + 16, true);
+  // los de más de 4 GB, o con muchísimos archivos, lo apuntan en otro sitio
+  if ((at === 0xffffffff || n === 0xffff || size === 0xffffffff) && e >= 20 && T.getUint32(e - 20, true) === 0x07064b50) {
+    const o = Number(T.getBigUint64(e - 12, true)), z = new DataView(await file.slice(o, o + 56).arrayBuffer());
+    if (z.getUint32(0, true) === 0x06064b50) { n = Number(z.getBigUint64(32, true)); size = Number(z.getBigUint64(40, true)); at = Number(z.getBigUint64(48, true)); }
+  }
+  if (at + size > base + tail.length) throw 'zip';
+  const cd = await U8(file.slice(at, at + size)), D = new DataView(cd.buffer), out = [];
+  for (let p = 0, k = 0; k < n && p + 46 <= cd.length && D.getUint32(p, true) === 0x02014b50; k++) {
+    const flag = D.getUint16(p + 8, true), how = D.getUint16(p + 10, true), dt = D.getUint16(p + 12, true), dd = D.getUint16(p + 14, true), nl = D.getUint16(p + 28, true), xl = D.getUint16(p + 30, true), cl = D.getUint16(p + 32, true);
+    let pack = D.getUint32(p + 20, true), real = D.getUint32(p + 24, true), off = D.getUint32(p + 42, true);
+    const raw = nameDec(cd.subarray(p + 46, p + 46 + nl), !!(flag & 0x800));
+    for (let x = p + 46 + nl, end = x + xl; x + 4 <= end;) {
+      const id = D.getUint16(x, true), l = D.getUint16(x + 2, true);
+      if (id === 1) { let q = x + 4; const big = () => { const v = Number(D.getBigUint64(q, true)); q += 8; return v; }; if (real === 0xffffffff) real = big(); if (pack === 0xffffffff) pack = big(); if (off === 0xffffffff) off = big(); }
+      x += 4 + l;
+    }
+    p += 46 + nl + xl + cl;
+    const path = cleanPath(raw);
+    if (!path || /[\\/]$/.test(raw) || /(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)(\/|$)/.test(path)) continue;
+    out.push({
+      path, size: real, bad: !!(flag & 1) || (how !== 0 && how !== 8), t: +new Date(1980 + (dd >> 9), ((dd >> 5) & 15) - 1, dd & 31, dt >> 11, (dt >> 5) & 63, (dt & 31) * 2) || 0,
+      blob: async () => {
+        const h = new DataView(await file.slice(off, off + 30).arrayBuffer()), s = off + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = file.slice(s, s + pack);
+        return how ? new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : b;
+      },
+    });
+  }
+  return out;
+}
+async function untar(file) {
+  const out = [], txt = (u, a, l) => { const s = u.subarray(a, a + l), z = s.indexOf(0); return new TextDecoder().decode(z < 0 ? s : s.subarray(0, z)); };
+  for (let p = 0, long = ''; p + 512 <= file.size;) {
+    const h = await U8(file.slice(p, p + 512));
+    if (!h[0]) break;
+    const size = parseInt(txt(h, 124, 12).trim(), 8) || 0, kind = String.fromCharCode(h[156]), at = p + 512;
+    if (kind === 'L') long = txt(await U8(file.slice(at, at + size)), 0, size);
+    else if (kind === 'x') long = /\d+ path=(.*)\n/.exec(txt(await U8(file.slice(at, at + size)), 0, size))?.[1] || '';
+    else {
+      const pre = txt(h, 345, 155), path = cleanPath(long || (pre ? pre + '/' : '') + txt(h, 0, 100));
+      long = '';
+      if (kind === '0' || kind === '\0') out.push({ path, size, t: (parseInt(txt(h, 136, 12).trim(), 8) || 0) * 1000, blob: async () => file.slice(at, at + size) });
+    }
+    p = at + Math.ceil(size / 512) * 512;
+  }
+  if (!out.length) throw 'tar';
+  return out;
+}
+/* Evernote nombra sus archivos con el MD5 de lo que llevan dentro */
+function md5(u) {
+  const S1 = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21], n = u.length, W = new Uint32Array((((n + 8) >> 6) + 1) * 16);
+  for (let i = 0; i < n; i++) W[i >> 2] |= u[i] << ((i & 3) * 8);
+  W[n >> 2] |= 0x80 << ((n & 3) * 8);
+  W[W.length - 2] = n * 8;
+  W[W.length - 1] = Math.floor(n / 0x20000000);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < W.length; o += 16) {
+    let a = a0, b = b0, c = c0, d = d0;
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 4;
+      let f = r === 0 ? (b & c) | (~b & d) : r === 1 ? (d & b) | (~d & c) : r === 2 ? b ^ c ^ d : c ^ (b | ~d);
+      const g = r === 0 ? i : r === 1 ? (5 * i + 1) & 15 : r === 2 ? (3 * i + 5) & 15 : (7 * i) & 15, s = S1[r * 4 + (i & 3)];
+      f = (f + a + MD5K[i] + W[o + g]) | 0;
+      a = d; d = c; c = b; b = (b + ((f << s) | (f >>> (32 - s)))) | 0;
+    }
+    a0 = (a0 + a) | 0; b0 = (b0 + b) | 0; c0 = (c0 + c) | 0; d0 = (d0 + d) | 0;
+  }
+  return [a0, b0, c0, d0].map(x => [0, 8, 16, 24].map(s => ((x >>> s) & 255).toString(16).padStart(2, '0')).join('')).join('');
+}
+const MD5K = Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) | 0);
+/* ---------- traer notas de otras apps ----------
+   Se reconoce sola la app de la que vienen por lo que hay dentro del archivo. Cada una se lee a lo mismo:
+   { key, title, md | html | blocks, folder, tags, t, u, pin, arch, fm, dir, path } más los archivos que usa; después se
+   enseña lo que hay y, si la persona quiere, se crean las notas. Nada se busca en internet: una imagen de la web queda como enlace. */
+const BR_MAX = 20 * 1048576, BR_ROWS = 400, brTick = () => new Promise(r => setTimeout(r));
+const brExt = p => (/\.([a-z0-9]{1,5})$/i.exec(p)?.[1] || '').toLowerCase(), brBase = p => p.split('/').pop(), brDir = p => p.split('/').slice(0, -1).join('/'), brStem = p => brBase(p).replace(/\.[a-z0-9]{1,8}$/i, '');
+const BR_MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml', avif: 'image/avif', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm', '3gp': 'audio/3gpp', amr: 'audio/amr', pdf: 'application/pdf', mp4: 'video/mp4', mov: 'video/quicktime' };
+const brMime = p => BR_MIME[brExt(p)] || 'application/octet-stream', brIsImg = p => /^image\//.test(brMime(p));
+const brTag = t => t.trim().replace(/^#/, '').replace(/[^\p{L}\p{N}_/-]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase();
+const brDate = s => { const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(s || ''), t = m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) : Date.parse(s || ''); return t > 0 ? t : 0; };
+const brName = s => s.replace(/[\[\]|#]/g, ' ').replace(/\s+/g, ' ').trim();
+/* un archivo dentro del texto: una marca que ningún teclado escribe, y su sitio en la lista de la nota */
+const BRA = '\ue000', BRZ = '\ue001', BRRE = /\ue000(\d+)\ue001/g;
+
+/* ---------- qué hay en lo que se ha elegido ---------- */
+async function brOpen(files) {
+  let L = files.map(f => ({ path: cleanPath(f.webkitRelativePath || f.relPath || f.name), size: f.size, t: f.lastModified || 0, blob: async () => f }));
+  for (let deep = 0; deep < 3; deep++) {
+    const next = [];
+    let any = false;
+    for (const e of L) {
+      const x = brExt(e.path);
+      if (x === 'zip' && !e.bad) { try { const In = await brUnzip(await e.blob()); any = true; next.push(...In.map(i => ({ ...i, zip: 1 }))); continue; } catch (err) { if (L.length === 1) throw 'zip'; } }
+      if (x === 'jex') { next.push(...(await untar(await e.blob())).map(i => ({ ...i, jex: 1 }))); any = true; continue; }
+      next.push(e);
+    }
+    L = next;
+    if (!any) break;
+  }
+  return L;
+}
+const brText = async e => (await (await e.blob()).text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+const HEX32 = /[ _-]?[0-9a-f]{32}(?=$|_all$|\.[a-z]+$)/i;
+async function brRead(files, tell = () => {}) {
+  const A = await brOpen(files), has = re => A.some(e => re.test(e.path));
+  const R = { app: '', notes: [], left: [], A };
+  if (has(/\.enex$/i)) { R.app = 'Evernote'; await brEvernote(A, R, tell); }
+  else if (A.some(e => e.jex) || (has(/(^|\/)[0-9a-f]{32}\.md$/) && !has(/(^|\/)[^/]+ [0-9a-f]{32}\.md$/))) { R.app = 'Joplin'; await brJoplin(A, R, tell); }
+  else {
+    const js = A.filter(e => /\.json$/i.test(e.path) && !/(^|\/)\.obsidian\//.test(e.path));
+    let keep = null;
+    for (const e of js.slice(0, 40)) { try { const o = JSON.parse(await brText(e)); if ('userEditedTimestampUsec' in o || 'listContent' in o) { keep = 'keep'; break; } if (Array.isArray(o.activeNotes)) { keep = 'simple'; break; } } catch (x) {} }
+    if (keep === 'keep') { R.app = 'Google Keep'; await brKeep(A, R, js, tell); }
+    else if (keep === 'simple') { R.app = 'Simplenote'; await brSimple(R, js); }
+    else {
+      const notion = A.some(e => /\.(md|csv|html)$/i.test(e.path) && HEX32.test(brBase(e.path)));
+      R.app = notion ? 'Notion' : has(/(^|\/)\.obsidian(\/|$)/) ? 'Obsidian' : '';
+      await brFiles(A, R, notion, tell);
+    }
+  }
+  R.notes = R.notes.filter(n => n.title || n.md?.trim() || n.html || n.blocks?.length);
+  return R;
+}
+
+/* ---------- archivos sueltos, Obsidian y Notion ---------- */
+async function brFiles(A, R, notion, tell) {
+  const nm = s => (notion ? s.replace(/[ _-]?[0-9a-f]{32}(_all)?$/i, '') : s).trim();
+  A = A.filter(e => !/(^|\/)\.(obsidian|trash|git)(\/|$)/.test(e.path));
+  const DOC = /\.(md|markdown|txt|html?|docx|csv)$/i, docs = A.filter(e => DOC.test(e.path));
+  // la carpeta que lo envuelve todo no dice nada; en Notion tampoco «Private & Shared»
+  const P = docs.map(e => e.path.split('/').slice(0, -1)), same = i => P.length && P.every(p => p.length > i && p[i] === P[0][i]);
+  let cut = 0;
+  while (same(cut) && (notion ? /^export\b|^[0-9a-f-]{32,36}$|private|shared|privad|compartid/i.test(P[0][cut]) : !cut)) cut++;
+  const place = p => brDir(p).split('/').filter(Boolean).slice(cut).map(nm).map(brName).filter(Boolean).slice(0, 8).join('/');
+  // en una nota de Notion, «Tabla.csv» y «Tabla_all.csv» son la misma tabla: vale la que lo trae todo
+  const full = new Set(docs.filter(e => /_all\.csv$/i.test(e.path)).map(e => e.path.replace(/_all\.csv$/i, '.csv')));
+  let k = 0;
+  for (const e of docs) {
+    if (full.has(e.path)) continue;
+    const x = brExt(e.path), folder = place(e.path), key = nm(brStem(e.path)), base = { path: e.path, dir: brDir(e.path), folder, key, title: brName(key), u: e.t };
+    if (e.bad) { R.left.push(e.path); continue; }
+    if (x === 'csv') { brTable(await brText(e), base, R, docs); continue; }
+    if (x === 'docx') { try { R.notes.push({ ...base, ...await brWord(await e.blob()) }); } catch (er) { R.left.push(e.path); } continue; }
+    const t = await brText(e);
+    if (/^html?$/.test(x)) R.notes.push({ ...base, ...brHtml(t) });
+    else R.notes.push({ ...base, ...brMd(t, notion) });
+    if (!(++k % 40)) { tell(k, docs.length); await brTick(); }
+  }
+}
+function brMd(t, notion) {
+  const pr = splitProps(t), L = pr.rest.split('\n'), o = { md: '', fm: pr.fm };
+  const hi = L.findIndex(l => l.trim());
+  if (hi >= 0 && /^#\s+/.test(L[hi])) { o.title = brName(L[hi].replace(/^#\s+/, '').replace(/[*_`]/g, '')); L.splice(hi, 1); }
+  const f = k => new RegExp(`^(?:${k}):[ \\t]*["']?(.+?)["']?[ \\t]*$`, 'mi').exec(pr.fm)?.[1];
+  const c = brDate(f('created|date|date created')), u = brDate(f('updated|modified|date modified|last modified'));
+  if (c) o.t = c;
+  if (u) o.u = u;
+  o.md = L.join('\n');
+  // los recuadros de Notion
+  if (notion) o.md = o.md.replace(/^<aside>\s*\n([^]*?)\n?<\/aside>/gm, (m, x) => { const e = /^(💡|⚠️|⚠|❗|🚨|ℹ️|📌|📝)\s*/u.exec(x.trim()), l = x.trim().slice(e?.[0].length || 0).split('\n').filter(s => s.trim()); return `> [!${!e ? 'info' : e[1] === '💡' ? 'tip' : /[⚠❗🚨]/u.test(e[1]) ? 'warning' : 'info'}] ${l.join('\n> ')}`; });
+  o.md = o.md.replace(/^(\s*[-*+] \[[ xX]\])[ \t]{2,}/gm, '$1 ');
+  return o;
+}
+function brTable(t, base, R, docs) {
+  const rows = brCsv(t);
+  if (!rows.length) return;
+  // las filas que en Notion son páginas se enlazan con su nota
+  const mine = p => { const d = brDir(p); return brDir(d) === base.dir && nrm(brBase(d).replace(HEX32, '').trim()) === nrm(base.key); };
+  const own = new Map(docs.filter(d => /\.md$/i.test(d.path) && mine(d.path)).map(d => [nrm(brStem(d.path).replace(HEX32, '').trim()), d.path]));
+  const data = rows.slice(1).map(r => r.map((c, i) => (!i && own.has(nrm(c.trim())) ? { link: own.get(nrm(c.trim())), t: c } : c)));
+  for (let i = 0; i < Math.max(1, data.length); i += BR_ROWS) R.notes.push({ ...base, title: base.title + (i ? ` (${i / BR_ROWS + 1})` : ''), table: [rows[0], ...data.slice(i, i + BR_ROWS)] });
+}
+function brCsv(t) {
+  const first = t.slice(0, t.indexOf('\n') + 1 || undefined), sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0], R = [];
+  let r = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; }
+    else if (x === '"' && !c) q = true;
+    else if (x === sep) { r.push(c); c = ''; }
+    else if (x === '\n') { r.push(c); R.push(r); r = []; c = ''; }
+    else c += x;
+  }
+  if (c || r.length) { r.push(c); R.push(r); }
+  return R.filter(x => x.some(y => y.trim()));
+}
+function brHtml(t) {
+  const d = new DOMParser().parseFromString(t, 'text/html'), h = d.querySelector('h1.page-title, h1'), body = d.querySelector('.page-body') || d.body;
+  const title = brName((h || d.querySelector('title'))?.textContent || '');
+  h?.remove();
+  d.querySelectorAll('header, .page-header-icon').forEach(x => x.closest('article') && x.remove());
+  // las casillas de Notion son dibujos
+  d.querySelectorAll('.checkbox').forEach(x => { const i = d.createElement('input'); i.type = 'checkbox'; if (x.classList.contains('checkbox-on')) i.setAttribute('checked', ''); x.replaceWith(i); });
+  return { ...(title ? { title } : {}), html: body };
+}
+async function brWord(file) {
+  const Z = await brUnzip(file), at = p => Z.find(e => e.path === p), X = async p => { const e = at(p); return e ? new DOMParser().parseFromString(await brText(e), 'application/xml') : null; };
+  const d = await X('word/document.xml'), rel = await X('word/_rels/document.xml.rels'), num = await X('word/numbering.xml'), sty = await X('word/styles.xml');
+  if (!d) throw 'docx';
+  const Q = (n, s) => [...n.getElementsByTagName(s)], kid = (n, s) => [...(n?.children || [])].find(c => c.nodeName === s), val = (n, s) => { const c = kid(n, s); return c ? c.getAttribute('w:val') ?? '1' : null; };
+  const R = new Map(rel ? Q(rel, 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]) : []), H = new Map();
+  if (sty) for (const s of Q(sty, 'w:style')) { const nm = (val(s, 'w:name') || '').toLowerCase(), m = /^(?:heading|título) (\d)/.exec(nm); H.set(s.getAttribute('w:styleId'), m ? +m[1] : nm === 'title' ? 1 : /quote/.test(nm) ? 'q' : 0); }
+  const bullet = new Map();
+  if (num) { const abs = new Map(Q(num, 'w:abstractNum').map(a => [a.getAttribute('w:abstractNumId'), Q(a, 'w:lvl').map(l => val(l, 'w:numFmt'))])); for (const n of Q(num, 'w:num')) bullet.set(n.getAttribute('w:numId'), abs.get(val(n, 'w:abstractNumId')) || []); }
+  const files = [], out = [];
+  const off = v => v == null || v === '0' || v === 'false' || v === 'none';
+  const run = p => {
+    let s = '';
+    for (const r of p.children) {
+      if (r.nodeName === 'w:hyperlink') { const x = run(r).trim(), u = R.get(r.getAttribute('r:id')); s += u && /^https?:/.test(u) && x ? (x === u ? u : `[${x.replace(/[*\[\]]/g, '')}](${u})`) : x; continue; }
+      if (/^w:(ins|smartTag|sdt|sdtContent)$/.test(r.nodeName)) { s += run(r); continue; }
+      if (r.nodeName !== 'w:r') continue;
+      let x = '';
+      for (const c of r.children) {
+        if (c.nodeName === 'w:t') x += c.textContent;
+        else if (c.nodeName === 'w:tab') x += ' ';
+        else if (c.nodeName === 'w:br' || c.nodeName === 'w:cr') x += '\n';
+        else if (/^(w:drawing|w:pict|mc:AlternateContent)$/.test(c.nodeName)) for (const b of [...Q(c, 'a:blip'), ...Q(c, 'v:imagedata')].slice(0, 1)) { const e = at(cleanPath('word/' + (R.get(b.getAttribute('r:embed') || b.getAttribute('r:id')) || ''))); if (e) { files.push({ e, name: brBase(e.path) }); x += BRA + (files.length - 1) + BRZ; } }
+      }
+      const pr = kid(r, 'w:rPr'), tx = x.trim();
+      if (pr && tx && !BRRE.test(tx)) { if (!off(val(pr, 'w:b'))) x = x.replace(tx, `**${tx}**`); else if (!off(val(pr, 'w:i'))) x = x.replace(tx, `*${tx}*`); if (!off(val(pr, 'w:strike'))) x = `~~${x}~~`; }
+      BRRE.lastIndex = 0;
+      s += x;
+    }
+    return s.replace(/\*\*(\s*)\*\*/g, '$1');
+  };
+  const n = {}, walk = b => {
+    for (const c of b.children) {
+      if (c.nodeName === 'w:sdt') { const x = kid(c, 'w:sdtContent'); if (x) walk(x); }
+      if (c.nodeName === 'w:tbl') { const rows = [...c.children].filter(x => x.nodeName === 'w:tr').map(tr => [...tr.children].filter(x => x.nodeName === 'w:tc').map(tc => Q(tc, 'w:p').map(run).join(' ').trim())); if (rows.length) out.push({ text: tableToMd(rows), indent: 0 }); }
+      if (c.nodeName !== 'w:p') continue;
+      const x = run(c).trim(), pr = kid(c, 'w:pPr'), h = H.get(val(pr, 'w:pStyle')), np = kid(pr, 'w:numPr');
+      if (!x) continue;
+      if (h && h !== 'q') { out.push({ text: '#'.repeat(Math.min(3, h)) + ' ' + x.replace(/\*\*/g, ''), indent: 0 }); continue; }
+      if (np) { const id = val(np, 'w:numId'), l = +(val(np, 'w:ilvl') || 0), ord = !/bullet|none/.test(bullet.get(id)?.[l] || 'bullet'), key = id + '.' + l; if (ord) n[key] = (n[key] || 0) + 1; out.push({ text: (ord ? n[key] + '. ' : '- ') + x, indent: Math.min(6, l) }); continue; }
+      out.push(...x.split('\n').filter(l => l.trim()).map(l => ({ text: (h === 'q' ? '> ' : '') + l.trim(), indent: 0 })));
+    }
+  };
+  walk(d.getElementsByTagName('w:body')[0]);
+  const one = out[0] && /^# /.test(out[0].text) ? brName(out.shift().text.slice(2)) : '';
+  return { ...(one ? { title: one } : {}), blocks: out, files };
+}
+
+/* ---------- Google Keep ---------- */
+async function brKeep(A, R, js, tell) {
+  const byStem = new Map(A.map(e => [brStem(e.path).toLowerCase(), e])), byName = new Map(A.map(e => [brBase(e.path).toLowerCase(), e]));
+  let k = 0;
+  for (const e of js) {
+    let o;
+    try { o = JSON.parse(await brText(e)); } catch (x) { continue; }
+    if (!('userEditedTimestampUsec' in o) && !('listContent' in o) && !('textContent' in o)) continue;
+    if (o.isTrashed) { R.trash = (R.trash || 0) + 1; continue; }
+    const L = (o.textContent || '').replace(/\r\n?/g, '\n').split('\n'), files = [];
+    let title = brName(o.title || '');
+    if (!title) { const i = L.findIndex(l => l.trim()); if (i >= 0 && L[i].trim().length <= 90) title = brName(L.splice(i, 1)[0]); else if (i >= 0) title = brName(L[i].trim().slice(0, 60)) + '…'; }
+    const B = L.filter(l => l.trim()).map(l => ({ text: l.trim(), indent: 0 })), li = (o.listContent || []).filter(x => (x.text || '').trim());
+    if (!title && li.length) title = LX('Lista', 'List');
+    B.push(...li.map(x => ({ text: `- [${x.isChecked ? 'x' : ' '}] ${x.text.trim().replace(/\n+/g, ' ')}`, indent: 0 })));
+    for (const a of o.annotations || []) if (a.url && !(o.textContent || '').includes(a.url)) B.push({ text: a.title && a.title !== a.url ? `[${brName(a.title)}](${a.url})` : a.url, indent: 0 });
+    for (const a of o.attachments || []) { const f = byName.get(brBase(a.filePath || '').toLowerCase()) || byStem.get(brStem(a.filePath || '').toLowerCase()); if (f) { files.push({ e: f, name: brBase(f.path) }); B.push({ text: BRA + (files.length - 1) + BRZ, indent: 0 }); } else R.left.push(a.filePath || '?'); }
+    R.notes.push({ path: e.path, title: title || (files.length ? LX('Foto', 'Photo') : ''), blocks: B, files, folder: '', tags: (o.labels || []).map(l => l.name), pin: !!o.isPinned, arch: !!o.isArchived, t: Math.round((o.createdTimestampUsec || o.userEditedTimestampUsec || 0) / 1000), u: Math.round((o.userEditedTimestampUsec || 0) / 1000) });
+    if (!(++k % 60)) { tell(k, js.length); await brTick(); }
+  }
+}
+async function brSimple(R, js) {
+  for (const e of js) {
+    let o;
+    try { o = JSON.parse(await brText(e)); } catch (x) { continue; }
+    R.trash = (R.trash || 0) + (o.trashedNotes?.length || 0);
+    for (const n of o.activeNotes || []) { const L = (n.content || '').replace(/\r\n?/g, '\n').split('\n'), i = L.findIndex(l => l.trim()); if (i < 0) continue; const title = brName(L.splice(i, 1)[0].replace(/^#+\s*/, '')); R.notes.push({ path: n.id || title, title, md: L.join('\n'), folder: '', tags: n.tags || [], pin: !!n.pinned, t: brDate(n.creationDate), u: brDate(n.lastModified) }); }
+  }
+}
+
+/* ---------- Evernote ---------- */
+async function brEvernote(A, R, tell) {
+  const E = A.filter(e => /\.enex$/i.test(e.path)), X = (n, s) => [...n.children].find(c => c.nodeName === s)?.textContent || '';
+  for (const e of E) {
+    const folder = brName(brStem(e.path)), b = await e.blob(), dec = new TextDecoder();
+    let buf = '', k = 0;
+    // por trozos: un cuaderno con fotos puede pesar cientos de megas
+    for (let at = 0; at < b.size || buf.includes('</note>');) {
+      const end = buf.indexOf('</note>');
+      if (end < 0) { if (at >= b.size) break; buf += dec.decode(await b.slice(at, at + 8e6).arrayBuffer(), { stream: at + 8e6 < b.size }); at += 8e6; continue; }
+      const s = buf.lastIndexOf('<note>', end), one = buf.slice(s < 0 ? 0 : s, end + 7);
+      buf = buf.slice(end + 7);
+      const d = new DOMParser().parseFromString(one, 'application/xml').documentElement;
+      if (d.nodeName !== 'note') { R.left.push(folder); continue; }
+      const res = new Map(), files = [];
+      for (const r of [...d.children].filter(c => c.nodeName === 'resource')) {
+        const raw = atob(X(r, 'data').replace(/\s+/g, '')), u = Uint8Array.from(raw, c => c.charCodeAt(0)), mime = X(r, 'mime') || 'application/octet-stream', at2 = [...r.children].find(c => c.nodeName === 'resource-attributes'), ext = Object.keys(BR_MIME).find(x => BR_MIME[x] === mime) || 'bin', name = (at2 && X(at2, 'file-name')) || `${LX('Archivo', 'File')}.${ext}`;
+        res.set(md5(u), { e: { path: brExt(name) ? name : `${name}.${ext}`, size: u.length, blob: async () => new Blob([u], { type: mime }) }, name, mime });
+      }
+      const html = X(d, 'content').replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>/gi, '').replace(/<(en-media|en-todo)\b([^>]*?)\/>/gi, '<$1$2></$1>'), doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('en-media').forEach(m => { const f = res.get((m.getAttribute('hash') || '').toLowerCase()), p = doc.createElement('p'); if (f) { if (!files.includes(f)) files.push(f); p.textContent = BRA + files.indexOf(f) + BRZ; } m.replaceWith(p); });
+      doc.querySelectorAll('en-crypt').forEach(m => m.replaceWith(LX('(texto cifrado en Evernote)', '(text encrypted in Evernote)')));
+      brChecks(doc);
+      const c = brDate(X(d, 'created')), src = [...d.children].find(q => q.nodeName === 'note-attributes'), url = src && X(src, 'source-url');
+      R.notes.push({ path: `${folder}/${X(d, 'title')}/${c}`, title: brName(X(d, 'title')), html: doc.body, files, folder, tags: [...d.children].filter(q => q.nodeName === 'tag').map(q => q.textContent), t: c, u: brDate(X(d, 'updated')) || c, foot: /^https?:/.test(url || '') ? url : '' });
+      if (!(++k % 20)) { tell(R.notes.length, 0); await brTick(); }
+    }
+  }
+}
+/* las casillas de Evernote, de las tres maneras en que las ha escrito, y sus trozos de código */
+function brChecks(doc) {
+  const box = on => { const i = doc.createElement('input'); i.type = 'checkbox'; if (on) i.setAttribute('checked', ''); return i; };
+  doc.querySelectorAll('ul[style*="--en-todo"] > li').forEach(li => li.prepend(box(/--en-checked:\s*true/.test(li.getAttribute('style') || ''))));
+  doc.querySelectorAll('en-todo').forEach(t => { const on = t.getAttribute('checked') === 'true', li = t.closest('li'), row = t.closest('div,p') || t.parentElement; if (li) return t.replaceWith(box(on)); t.remove(); const ul = doc.createElement('ul'), l = doc.createElement('li'); if (row === doc.body || !row) return; l.append(box(on), ...row.childNodes); ul.append(l); row.replaceWith(ul); });
+  doc.querySelectorAll('[style*="-en-codeblock"]').forEach(c => { const p = doc.createElement('pre'); p.textContent = [...c.children].length ? [...c.children].map(x => x.textContent).join('\n') : c.textContent; c.replaceWith(p); });
+}
+
+/* ---------- Joplin ---------- */
+async function brJoplin(A, R, tell) {
+  const M = new Map(), res = new Map(A.filter(e => /(^|\/)resources\//.test(e.path)).map(e => [brStem(e.path), e])), md = A.filter(e => /(^|\/)[0-9a-f]{32}\.md$/i.test(e.path));
+  let k = 0;
+  for (const e of md) {
+    const t = await brText(e), at = t.search(/(?:^|\n)id: [0-9a-f]{32}\n/), o = {};
+    if (at < 0) continue;
+    for (const l of t.slice(at).trim().split('\n')) { const m = /^(\w+): ?(.*)$/.exec(l); if (m) o[m[1]] = m[2]; }
+    o.text = t.slice(0, at).replace(/\n+$/, '');
+    M.set(o.id, o);
+    if (!(++k % 100)) { tell(k, md.length); await brTick(); }
+  }
+  const of = n => [...M.values()].filter(x => x.type_ === String(n)), way = id => { const L = []; for (let f = M.get(id), i = 0; f && i < 8; f = M.get(f.parent_id), i++) L.unshift(brName(f.text.split('\n')[0]).replace(/\//g, '-')); return L.filter(Boolean).join('/'); };
+  const tag = new Map();
+  for (const x of of(6)) (tag.get(x.note_id) || tag.set(x.note_id, []).get(x.note_id)).push(M.get(x.tag_id)?.text.trim() || '');
+  for (const n of of(1)) {
+    const L = n.text.split('\n'), title = brName(L.shift() || ''), files = [], put = (id, alt) => { const e = res.get(id); if (!e) { R.left.push(alt || id); return alt; } files.push({ e: { ...e, path: brExt(e.path) ? e.path : e.path + '.' + (M.get(id)?.file_extension || 'bin') }, name: M.get(id)?.text.split('\n')[0].trim() || alt || brBase(e.path) }); return BRA + (files.length - 1) + BRZ; };
+    const swap = s => s.replace(/!?\[([^\]]*)\]\(:\/([0-9a-f]{32})[^)]*\)/g, (m, a, id) => (M.get(id)?.type_ === '1' ? `[[${brName(M.get(id).text.split('\n')[0])}]]` : put(id, a)));
+    const body = swap(L.join('\n').trim()), html = n.markup_language === '2';
+    R.notes.push({ path: n.id, title, ...(html ? { html: new DOMParser().parseFromString(L.join('\n').replace(/<img[^>]*src=["']:\/([0-9a-f]{32})["'][^>]*>/gi, (m, id) => `<p>${put(id, '')}</p>`), 'text/html').body } : { md: n.is_todo === '1' ? `- [${+n.todo_completed ? 'x' : ' '}] ${title}\n${body}` : body }), files, folder: way(n.parent_id), tags: (tag.get(n.id) || []).filter(Boolean), t: brDate(n.user_created_time || n.created_time), u: brDate(n.user_updated_time || n.updated_time) });
+  }
+}
+
+/* ---------- del texto de cada una a los bloques de Kerno ---------- */
+function brWay(R) {
+  const by = new Map(), st = new Map();
+  for (const e of R.A) { by.set(e.path.toLowerCase(), e); const b = brBase(e.path).toLowerCase(); if (!st.has(b)) st.set(b, e); }
+  const T = new Map(), TS = new Map();
+  for (const n of R.notes) if (n.path && !/ \(\d+\)$/.test(n.title)) { T.set(n.path.toLowerCase(), n); T.set(n.path.toLowerCase().replace(/_all\.csv$/, '.csv'), n); const s = brStem(n.path).toLowerCase(); if (!TS.has(s)) TS.set(s, n); }
+  const find = (dir, u) => { try { u = decodeURIComponent(u); } catch (e) {} u = u.split('#')[0].split('?')[0].trim(); if (!u) return null; const L = dir ? dir.split('/') : []; for (const p of u.replace(/\\/g, '/').split('/')) { if (p === '..') L.pop(); else if (p && p !== '.') L.push(p); } return { full: L.join('/').toLowerCase(), base: brBase(u).toLowerCase() }; };
+  return {
+    file: (dir, u) => { const f = find(dir, u); return f && (by.get(f.full) || st.get(f.base)) || null; },
+    note: (dir, u) => { const f = find(dir, u); return f && (T.get(f.full) || T.get(f.full + '.md') || TS.get(f.base.replace(/\.(md|html?|csv)$/, ''))) || null; },
+  };
+}
+function brBlocks(n, W) {
+  const files = n.files ? n.files.slice() : [], put = (e, name) => { files.push({ e, name: name || brBase(e.path) }); return BRA + (files.length - 1) + BRZ; };
+  const link = (t, u) => {
+    if (/^(https?:|mailto:|obsidian:|evernote:|tel:)/i.test(u)) return null;
+    const N = W.note(n.dir, u);
+    if (N) return `[[${N.title}]]`;
+    const e = W.file(n.dir, u);
+    return e ? put(e, brBase(e.path)) : t;
+  };
+  let B;
+  if (n.table) B = [{ text: tableToMd(n.table.map(r => r.map(c => (typeof c === 'object' ? `[[${W.note('', c.link)?.title || c.t}]]` : c)))), indent: 0 }];
+  else if (n.blocks) B = n.blocks.map(b => ({ ...b }));
+  else if (n.html) {
+    n.html.querySelectorAll('img').forEach(i => { const u = i.getAttribute('src') || '', p = i.ownerDocument.createElement('p'); if (/^data:image\//.test(u)) p.textContent = put({ path: 'x.' + (/^data:image\/(\w+)/.exec(u)[1]), size: u.length * .75, blob: async () => dataToBlob(u) }, i.alt); else if (/^https?:/.test(u)) p.textContent = u; else { const e = W.file(n.dir, u); if (e) p.textContent = put(e, i.alt); } i.replaceWith(p); });
+    n.html.querySelectorAll('a[href]').forEach(a => { const x = link(a.textContent, a.getAttribute('href')); if (x != null) a.replaceWith(x); });
+    B = htmlToBlocks(n.html.innerHTML);
+  } else {
+    let fence = false;
+    B = mdToBlocks((n.md || '').split('\n').map(l => {
+      if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+      if (fence || !/[[]/.test(l)) return l;
+      const keep = [];
+      return l.replace(/`[^`]*`/g, m => { keep.push(m); return `\ue002${keep.length - 1}\ue002`; })
+        .replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (m, u) => { const e = W.file(n.dir, u); return e && !/\.md$/i.test(e.path) ? put(e) : W.note(n.dir, u) ? `[[${W.note(n.dir, u).title}]]` : m.slice(1); })
+        .replace(/\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, (m, u, h) => { const N = W.note(n.dir, u); return `[[${N ? N.title : brBase(u).trim()}${h || ''}]]`; })
+        .replace(/!\[([^\]]*)\]\(<?((?:[^()"<>]|\([^()]*\))+?)>?(?:\s+"[^"]*")?\)/g, (m, a, u) => { if (/^(img|aud|file):/.test(u)) return m; if (/^data:image\//.test(u)) return put({ path: 'x.' + (/^data:image\/(\w+)/.exec(u)[1]), size: u.length * .75, blob: async () => dataToBlob(u) }, a); if (/^https?:/i.test(u)) return a && a !== u ? `[${a}](${u})` : u; const e = W.file(n.dir, u); return e ? put(e, brIsImg(e.path) && !/\.\w{2,5}$/.test(a) ? a : '') : a; })
+        .replace(/(?<!!)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(<?((?:[^()"<>]|\([^()]*\))+?)>?(?:\s+"[^"]*")?\)/g, (m, t, u) => link(t, u) ?? m)
+        .replace(/\ue002(\d+)\ue002/g, (m, i) => keep[i]);
+    }).join('\n'));
+  }
+  // cada archivo en su propia línea, y las fotos seguidas, juntas
+  const out = [];
+  for (const b of B) {
+    if (/^(```|\$\$)/.test(b.text) || !b.text.includes(BRA)) { if (b.text.trim()) out.push(b); continue; }
+    if (/^\s*\|/.test(b.text)) { out.push({ ...b, text: b.text.replace(BRRE, (m, i) => files[i]?.name.replace(/\|/g, '') || '') }); continue; }
+    let last = 0, pic = null;
+    const say = s => { const x = s.replace(/^\s*(?:[-*]\s(?:\[[ xX]\]\s?)?|\d+\.\s|>\s?)\s*$/, '').replace(/^[ \t]+|[ \t]+$/g, ''); if (x.trim()) { out.push({ ...b, text: x, id: undefined }); pic = null; } };
+    for (const m of b.text.matchAll(BRRE)) {
+      say(b.text.slice(last, m.index));
+      last = m.index + m[0].length;
+      const f = files[m[1]];
+      if (!f) continue;
+      if (brIsImg(f.e.path) && pic) pic.fs.push(f); else { const x = { text: '', indent: b.indent || 0, fs: [f] }; out.push(x); pic = brIsImg(f.e.path) ? x : null; }
+    }
+    say(b.text.slice(last));
+  }
+  if (n.foot) out.push({ text: n.foot, indent: 0 });
+  return out.map(({ id, ...b }) => b);
+}
+/* el archivo pasa a ser una foto, un audio o un adjunto de la nota */
+async function brAsset(f, R) {
+  if (f.e.size > BR_MAX * (brIsImg(f.e.path) ? 3 : 1)) { R.left.push(f.name); return ''; }
+  if (f.id) return f.id;
+  let b;
+  try { b = await f.e.blob(); } catch (e) { R.left.push(f.name); return ''; }
+  const mime = brMime(f.e.path), alt = brName(f.name || '').replace(/[()]/g, '');
+  b = new Blob([b], { type: mime === 'application/octet-stream' && b.type ? b.type : mime });
+  if (/^image\//.test(b.type)) { try { const id = await fileToAsset(b); return f.id = `![${/\.\w{2,5}$|^image$|^untitled$|^img/i.test(alt) ? '' : alt}](img:${id})`; } catch (e) {} }
+  const id = uid();
+  S.assets[id] = /^audio\//.test(b.type) ? { t: 'aud', d: await readURL(b), mime: b.type, dur: await brDur(b), size: b.size } : { t: 'file', d: await readURL(b), name: f.name || brBase(f.e.path), mime: b.type, size: b.size };
+  assetsDirty = true;
+  return f.id = S.assets[id].t === 'aud' ? `![${tr('Nota de voz')} · ${fmtDur(S.assets[id].dur)}](aud:${id})` : `![${alt || 'archivo'}](file:${id})`;
+}
+const brDur = b => new Promise(r => { const a = new Audio(), u = URL.createObjectURL(b), end = v => { URL.revokeObjectURL(u); r(v); }; a.onloadedmetadata = () => end(isFinite(a.duration) ? a.duration : 0); a.onerror = () => end(0); setTimeout(() => end(0), 2500); a.src = u; });
+const brKey = (R, n) => hash(`${R.app}|${n.path}|${n.title}`);
+
+/* ---------- crear las notas ---------- */
+async function brMake(R, top, tell, stop) {
+  const W = brWay(R), made = [], F0 = S.folders.slice(), had = new Set(Object.values(S.notes).map(n => n.src).filter(Boolean)), L = R.notes.filter(n => !had.has(brKey(R, n)));
+  const dir = f => { const w = [top, f].filter(Boolean).join('/').split('/').slice(0, 9); let p = ''; for (const x of w) if (x) { p = p ? p + '/' + x : x; const same = S.folders.find(q => q.toLowerCase() === p.toLowerCase()); if (same) p = same; else S.folders.push(p); } return p; };
+  const undo = () => { for (const id of made) { delete S.notes[id]; delete S.versions?.[id]; } S.folders = S.folders.filter(f => F0.includes(f) || Object.values(S.notes).some(n => n.folder === f || n.folder.startsWith(f + '/'))); if (made.includes(cur)) cur = null; };
+  for (let i = 0; i < L.length; i++) {
+    if (stop()) { undo(); return null; }
+    const n = L[i], B = brBlocks(n, W), out = [];
+    for (const b of B) {
+      if (!b.fs) { out.push(b); continue; }
+      const { fs, ...r } = b, t = [];
+      for (const f of fs) { const x = await brAsset(f, R); if (x) t.push(x); }
+      if (t.length) out.push({ ...r, text: t.join(' ') });
+    }
+    const tags = [...new Set((n.tags || []).map(brTag).filter(x => /\p{L}/u.test(x)))];
+    if (tags.length) out.unshift({ text: tags.map(t => '#' + t).join(' '), indent: 0 });
+    const N = mkNote([n.title || LX('Sin título', 'Untitled'), ...(out.length ? out : [''])], { folder: dir(n.folder), pinned: !!n.pin, t: n.t || n.u || Date.now() });
+    N.updated = N.ed = Math.max(n.u || 0, n.t || 0) || N.created;
+    if (n.arch) N.arch = true;
+    if (n.fm) setProps(N, n.fm);
+    N.src = brKey(R, n);
+    made.push(N.id);
+    tell(i + 1, L.length);
+    if (!(i % 8)) await brTick();
+  }
+  // para el resto de dispositivos, son cambios de ahora; aquí, cada una con su fecha
+  for (const id of made) S.notes[id].updated = Date.now();
+  save();
+  return { made, undo, old: R.notes.length - L.length };
+}
 
 /* ---------- menú contextual y arrastrar a la papelera ---------- */
 /* una lista que se usa muchas veces (la compra, la maleta, una receta) vuelve a empezar sin marcas */
@@ -11249,8 +11717,8 @@ function phSync() {
   phDraw();
   const w = phChat() ? 'chat' : phWhere(), B = document.body;
   phDock(w === 'chat' && !PH.tab);
-  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = /^(note|study)$/.test(B.dataset.ph || '') && !/^(note|study)$/.test(w); B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
-  const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || (PH.tab && w === 'note') ? 'notes' : w === 'study' ? 'review' : w;
+  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = B.dataset.ph === 'study' && w !== 'study'; B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
+  const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || w === 'note' ? 'notes' : w === 'study' ? 'review' : w;
   B.classList.toggle('pt-back', !PH.tab || PH.stack.length > 0);
   pbEl.querySelectorAll('[data-pb]').forEach(b => { const on = b.dataset.pb === tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const due = pbEl.querySelector('em');
@@ -11344,6 +11812,8 @@ function phVV() {
   s.setProperty('--vvh', (v && k && !cut ? Math.round(v.height) : PH.low) + 'px');
   document.body.classList.toggle('kb', on && (seen || PH.blind || !!pan));
   document.body.classList.toggle('kbg', !!guess && PH.pan !== 1);
+  // se puede escribir pero no hay teclado en la pantalla (la app acaba de abrirse, o hay uno de verdad): sus botones no pintan nada
+  document.body.classList.toggle('nk', on && !seen && !PH.blind && !pan && (!!PH.last || document.documentElement.classList.contains('droid')) && performance.now() - (PH.fo || 0) > 480);
   document.body.classList.toggle('pan', pan === 1);
   if (guess) kbfEl.querySelector('b').textContent = LX('Toca aquí para terminar de escribir', 'Tap here to finish writing');
   if (up && !tbEl.hidden) tbSlide(true);
@@ -11426,7 +11896,7 @@ window.visualViewport?.addEventListener('resize', phVV);
 window.visualViewport?.addEventListener('scroll', phVV);
 // sin esto, la tecla de abajo a la derecha dice «Siguiente» y salta de campo en vez de hacer lo que toca
 addEventListener('focusin', e => { const t = e.target; if (PH.on && t.tagName === 'INPUT' && phText(t) && !t.enterKeyHint) t.enterKeyHint = t.type === 'search' || /^(pq|fq|tgq|setq)$/.test(t.id) ? 'search' : t.closest('.ta-chips,.ta-pairs,#chs,.tbx') ? 'enter' : 'done'; }, true);
-addEventListener('focusin', () => { if (PH.on) phVV(); setTimeout(phVV, 60); });
+addEventListener('focusin', () => { PH.fo = performance.now(); if (PH.on) phVV(); setTimeout(phVV, 60); setTimeout(phVV, 500); });
 addEventListener('focusout', () => setTimeout(phVV, 60));
 // lo que se escribe queda siempre a la vista: entre lo que hay fijo arriba y los botones o el teclado
 function phReveal(el) {
@@ -15076,10 +15546,10 @@ function tbMenu() {
   $('#tbMenu').setAttribute('aria-expanded', true);
   const n = tbNote(), full = !simOn();
   popMenu($('#tbMenu'), [
+    ...(EXT.upOne?.() || []),
     { label: tr('Nueva nota'), k: MOD + 'N', fn: () => newNoteOpen() },
     { sep: 1, label: LX('Importar…', 'Import…'), fn: () => tbSub(LX('Importar', 'Import'), [
-      { label: LX('Notas en Markdown', 'Markdown notes'), fn: () => $('#mdIn').click() },
-      { label: LX('Una carpeta de notas', 'A folder of notes'), fn: () => $('#mdDir').click() },
+      { label: LX('Notas de otra app…', 'Notes from another app…'), fn: () => bringDialog() },
       { label: LX('Una nota compartida', 'A shared note'), fn: () => impIn.click() },
       { sep: 1, label: LX('Una copia de seguridad', 'A backup'), fn: () => settingsDialog('copias') }]) },
     { label: LX('Exportar…', 'Export…'), fn: () => tbSub(LX('Exportar', 'Export'), [
@@ -15118,6 +15588,7 @@ EXT.bar = () => {
   tbName('#tbChats', li ? LX('Cerrar los chats', 'Close the chats') : LX('Abrir los chats', 'Open the chats'));
   $('#tbChats').setAttribute('aria-expanded', li);
   winNames();
+  EXT.upd?.();
 };
 $('#helpB').innerHTML = IC.keys;
 $('#tbMenu').addEventListener('click', tbMenu);
@@ -15147,16 +15618,17 @@ function winNames() {
   set('max', WIN.max ? 'rest' : 'max', WIN.max ? LX('Restaurar', 'Restore') : LX('Maximizar', 'Maximize'));
   set('close', 'close', tr('Cerrar'));
 }
-if (DESK) (() => {
+if (DESK && !DROID) (() => {
   const W = WIN.w = window.__TAURI__?.window?.getCurrentWindow?.();
   if (!W?.minimize) return;
+  if (LNX) document.documentElement.classList.add('lnx'); // ahí el sistema no le pone sombra ni borde a una ventana sin barra
   const el = document.createElement('div'), run = f => Promise.resolve().then(f).catch(() => {});
   el.id = 'wc';
   el.innerHTML = '<button data-w="min" tabindex="-1"></button><button data-w="max" tabindex="-1"></button><button data-w="close" tabindex="-1"></button>';
   $('#tbar').after(el);
   document.documentElement.style.setProperty('--wcw', '138px');
   const full = () => document.documentElement.classList.contains('dk-fs');
-  const size = () => run(async () => { const m = full() || await W.isMaximized(); if (m !== WIN.max) { WIN.max = m; winNames(); } });
+  const size = () => run(async () => { const m = full() || await W.isMaximized(); if (m !== WIN.max) { WIN.max = m; document.documentElement.classList.toggle('w-max', m); winNames(); } });
   const maxi = () => run(async () => { if (full()) await EXT.full(); else await W.toggleMaximize(); size(); });
   el.addEventListener('mousedown', e => e.preventDefault()); // no quita el cursor de la nota
   el.addEventListener('click', e => { const k = e.target.closest('[data-w]')?.dataset.w; if (k === 'min') run(() => W.minimize()); else if (k === 'max') maxi(); else if (k === 'close') run(() => W.close()); });
@@ -15733,14 +16205,26 @@ async function checkShareLink(){const h=location.hash;if(!h.startsWith('#k='))re
 const impIn=document.createElement('input');impIn.type='file';impIn.accept='.kerno,application/json';impIn.hidden=true;document.body.append(impIn);
 impIn.addEventListener('change',async()=>{const f=impIn.files[0];impIn.value='';if(!f)return;try{shareImportDialog(JSON.parse(await f.text()))}catch(e){toast('No se pudo abrir la nota compartida')}});
 
+/* ---------- grabar lo que oye el micrófono ----------
+   El grabador del navegador; en Linux, WebKitGTK tiene uno que entrega archivos vacíos, y ahí se guarda en WAV con el mismo
+   hilo de audio del dictado (mic.js). Se usan igual: ondataavailable, onstop, start, stop, state y mimeType. */
+class WavRecorder{
+ constructor(stream){this.stream=stream;this.state='inactive';this.mimeType='audio/wav';this.P=[]}
+ async start(){this.state='recording';const c=this.ctx=new AudioContext({sampleRate:16000});await c.resume().catch(()=>{});await c.audioWorklet.addModule('mic.js');if(this.state!=='recording')return;const w=new AudioWorkletNode(c,'mic',{numberOfOutputs:0});w.port.onmessage=e=>this.state==='recording'&&this.P.push(new Uint8Array(e.data.pcm));c.createMediaStreamSource(this.stream).connect(w)}
+ stop(){if(this.state==='inactive')return;this.state='inactive';const n=this.P.reduce((a,x)=>a+x.length,0),r=this.ctx?.sampleRate||16000,h=new DataView(new ArrayBuffer(44)),s=(o,t)=>{for(let i=0;i<t.length;i++)h.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');h.setUint32(4,36+n,true);s(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,r,true);h.setUint32(28,r*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);s(36,'data');h.setUint32(40,n,true);
+  const data=new Blob([h.buffer,...this.P],{type:'audio/wav'});this.ctx?.close().catch(()=>{});setTimeout(()=>{if(n)this.ondataavailable?.({data});this.onstop?.()})}
+}
+const canRecord=()=>!!navigator.mediaDevices?.getUserMedia&&(LNX||!!window.MediaRecorder);
+function recorder(stream,bits){if(LNX)return new WavRecorder(stream);const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(m=>!m||MediaRecorder.isTypeSupported(m));return new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:bits}:{})}
 /* ---------- notas de voz y archivos ---------- */
 const readURL=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1).replace('.',LANG==='en'?'.':',')+' MB';
 function insertAfter(afterId,text){const n=S.notes[cur];if(!n)return null;let at=afterId?n.blocks.findIndex(b=>b.id===afterId):n.blocks.length-1;if(at<0)at=n.blocks.length-1;const ref=n.blocks[at];
  if(at>0&&!ref.text.trim()){ref.text=text;return ref.id}const nb={id:uid(),text,indent:at>0?(ref.indent||0):0};n.blocks.splice(at+1,0,nb);return nb.id}
-async function recordDialog(afterId){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Este navegador no puede grabar audio');
- let stream,rec,chunks=[],t0=0,tick,ctx,an,raf,drop=false;
+async function recordDialog(afterId){if(!canRecord())return toast('Este navegador no puede grabar audio');
+ let stream,rec,chunks=[],t0=0,tick,ctx,an,raf,drop=false,want=false;
  const d=modal(`<h2>${tr('Nota de voz')}</h2><div class="recw"><button class="recb" aria-label="${tr('Empezar a grabar')}"><i></i></button><div class="recm"><canvas width="240" height="40"></canvas><span class="rect">0:00</span><small class="recs">${tr('Listo para grabar')}</small></div></div><div class="act"><button class="btn" data-close>${tr('Cancelar')}</button><button class="btn pri" data-save disabled>${tr('Guardar')}</button></div>`);
  const btn=d.querySelector('.recb'),cv=d.querySelector('canvas'),cx=cv.getContext('2d'),lab=d.querySelector('.rect'),st=d.querySelector('.recs'),sv2=d.querySelector('[data-save]');
  const stopAll=()=>{clearInterval(tick);cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close().catch(()=>{})};
@@ -15748,14 +16232,14 @@ async function recordDialog(afterId){if(!navigator.mediaDevices?.getUserMedia||!
  btn.onclick=async()=>{if(rec&&rec.state==='recording'){rec.stop();return}
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.classList.add('bad');st.textContent=e.name==='NotFoundError'?LX('No encuentro ningún micrófono. Conecta uno y vuelve a intentarlo.','I can’t find a microphone. Connect one and try again.'):e.name==='NotReadableError'?LX('Otra app está usando el micrófono. Ciérrala y vuelve a intentarlo.','Another app is using the microphone. Close it and try again.'):LX('Kerno no tiene permiso para usar el micrófono. Actívalo en la configuración de privacidad de tu sistema.','Kerno is not allowed to use the microphone. Turn it on in your system’s privacy settings.');return}st.classList.remove('bad');
   try{ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);draw()}catch(e){}
-  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(m=>!m||MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:48000}:{});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{stopAll();btn.classList.remove('on');btn.setAttribute('aria-label',tr('Empezar a grabar'));st.textContent=tr('Nota de voz')+' · '+fmtDur((Date.now()-t0)/1000);if(!d.isConnected||$('#mdl').classList.contains('closing')){if(!drop&&Date.now()-t0>2500)keep();return}sv2.disabled=false;sv2.focus()};
+  rec=recorder(stream,48000);chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{stopAll();btn.classList.remove('on');btn.setAttribute('aria-label',tr('Empezar a grabar'));st.textContent=tr('Nota de voz')+' · '+fmtDur((Date.now()-t0)/1000);if(!d.isConnected||$('#mdl').classList.contains('closing')){if(!drop&&Date.now()-t0>2500)keep();return}if(want)return keep();sv2.disabled=false;sv2.focus()};
   rec.start(250);t0=Date.now();btn.classList.add('on');btn.setAttribute('aria-label',tr('Detener'));st.textContent=tr('Grabando…');sv2.disabled=false;tick=setInterval(()=>{lab.textContent=fmtDur((Date.now()-t0)/1000);if(Date.now()-t0>10*60e3)rec.stop()},250)};
  const keep=async()=>{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});const dur=(Date.now()-t0)/1000;const id=uid();S.assets[id]={t:'aud',d:await readURL(blob),mime:blob.type,dur,size:blob.size};assetsDirty=true;
   const bid=insertAfter(afterId,`![${tr('Nota de voz')} · ${fmtDur(dur)}](aud:${id})`);touch();renderNote();closeModal();if(EXT.afterVoice)EXT.afterVoice(id);else toast('Nota de voz añadida');if(bid)setTimeout(()=>selectBlocks(bid),200)};
  // Escape o un clic fuera no pierden lo grabado: solo lo tira el botón Cancelar
  d.querySelector('[data-close]').addEventListener('click',()=>{drop=true},true);
- sv2.onclick=()=>{if(rec&&rec.state==='recording')rec.stop();else keep()};btn.click();
+ sv2.onclick=()=>{if(rec&&rec.state==='recording'){want=true;rec.stop()}else keep()};btn.click();
  const mo=new MutationObserver(()=>{if(!document.body.contains(d)){stopAll();if(rec&&rec.state==='recording')try{rec.stop()}catch(e){}mo.disconnect()}});mo.observe($('#mdl'),{childList:true})}
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.multiple=true;fileIn.hidden=true;document.body.append(fileIn);let fileAfter=null;
 fileIn.addEventListener('change',()=>{const fs=[...fileIn.files];fileIn.value='';if(fs.length)attachFiles(fs,fileAfter)});
@@ -15773,6 +16257,119 @@ function playAud(id,el){const a=S.assets[id];if(!a)return;if(AU&&AUid===id){if(A
 $('#blocks').addEventListener('click',e=>{const p=e.target.closest('.apl');if(p){e.preventDefault();e.stopPropagation();playAud(p.closest('.aud').dataset.aid);return}
  const w=e.target.closest('.awv');if(w){e.preventDefault();e.stopPropagation();const id=w.closest('.aud').dataset.aid;if(AUid!==id)playAud(id);const r=w.getBoundingClientRect();const k=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));const D=AU.duration&&isFinite(AU.duration)?AU.duration:(S.assets[id].dur||0);AU.currentTime=k*D;return}
  const fo=e.target.closest('[data-fo]');if(fo){e.preventDefault();e.stopPropagation();const a=S.assets[fo.closest('.fil').dataset.fid];if(!a)return;const bl=dataToBlob(a.d);if(fo.dataset.fo==='dl')return saveBlob(bl,a.name||'archivo');const u=URL.createObjectURL(bl);const w2=window.open(u,'_blank');if(!w2)saveBlob(bl,a.name||'archivo');setTimeout(()=>URL.revokeObjectURL(u),60e3)}},true);
+/* ---------- la ventana para traer notas ----------
+   Se suelta el archivo, se ve lo que hay y se decide. Hasta que se pulsa «Traer» no se crea nada, y después se puede deshacer. */
+const BRA_HOW = [
+  ['Notion', () => LX(['En Notion, abre **Ajustes** y entra en **General**.', 'Pulsa **Exportar todo el contenido** y elige **Markdown y CSV**, con las subpáginas.', 'Trae aquí el .zip que te llega, sin abrirlo.'], ['In Notion, open **Settings** and go to **General**.', 'Press **Export all workspace content** and choose **Markdown & CSV**, with subpages.', 'Bring the .zip you get here, without opening it.'])],
+  ['Google Keep', () => LX(['Entra en **takeout.google.com** y deja marcado solo **Keep**.', 'Crea la exportación. Google te avisa por correo cuando está.', 'Trae aquí el .zip, sin abrirlo.'], ['Go to **takeout.google.com** and leave only **Keep** ticked.', 'Create the export. Google emails you when it is ready.', 'Bring the .zip here, without opening it.'])],
+  ['Evernote', () => LX(['En Evernote para ordenador, haz clic derecho en un cuaderno y elige **Exportar**.', 'Deja el formato **ENEX**.', 'Trae aquí los .enex. Cada cuaderno será una carpeta.'], ['In Evernote for desktop, right-click a notebook and choose **Export**.', 'Keep the **ENEX** format.', 'Bring the .enex files here. Each notebook becomes a folder.'])],
+  ['Obsidian', () => LX(['Pulsa **Elegir carpeta** y busca la de tu bóveda.', 'Vienen las notas, sus subcarpetas, las imágenes y los enlaces entre ellas.'], ['Press **Choose folder** and find the one of your vault.', 'Your notes come with their subfolders, images and the links between them.'])],
+  ['Joplin', () => LX(['En Joplin, abre **Archivo › Exportar todo**.', 'Elige **JEX** y trae aquí el archivo.'], ['In Joplin, open **File › Export all**.', 'Choose **JEX** and bring the file here.'])],
+  ['Word', () => LX(['Elige uno o varios documentos **.docx**.', 'Los de Google Docs también sirven: **Archivo › Descargar › Microsoft Word**.'], ['Choose one or more **.docx** documents.', 'Google Docs works too: **File › Download › Microsoft Word**.'])],
+  [() => LX('Otra', 'Other'), () => LX(['Valen los archivos de texto, Markdown, HTML y CSV, y los .zip que los llevan dentro.', 'Si tu app exporta en alguno de esos formatos, tráelo aquí.'], ['Text, Markdown, HTML and CSV files work, and .zip files with them inside.', 'If your app exports in any of those formats, bring it here.'])],
+];
+const BRF = { on: 0 }, BR_OK = /\.(zip|enex|jex|md|markdown|txt|html?|docx|csv|json)$/i;
+const brNum = (n, a, b) => `${n.toLocaleString(LOC())} ${n === 1 ? a : b}`;
+const brIn = (dir, fn) => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; if (dir) i.webkitdirectory = true; else i.accept = '.zip,.enex,.jex,.md,.markdown,.txt,.html,.htm,.docx,.csv,.json'; i.onchange = () => { if (i.files.length) fn([...i.files]); }; i.click(); };
+/* lo que se suelta puede ser una carpeta */
+async function brDrop(dt) {
+  const E = [...(dt.items || [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean), out = [];
+  if (!E.length) return [...dt.files];
+  const go = async (e, p) => {
+    if (e.isFile) { const f = await new Promise((r, x) => e.file(r, x)).catch(() => null); if (f) { f.relPath = p + e.name; out.push(f); } return; }
+    const R = e.createReader();
+    for (let L; (L = await new Promise(r => R.readEntries(r, () => r([])))).length;) for (const x of L) await go(x, `${p}${e.name}/`);
+  };
+  for (const e of E) await go(e, '');
+  return out;
+}
+function bringDialog(files) {
+  let k = 0;
+  const d = modal(`<div class="br"><h2>${LX('Traer notas de otra app', 'Bring notes from another app')}</h2><div id="brB"></div></div>`), box = d.querySelector('#brB'), here = () => d.isConnected && !!box.isConnected;
+  d.classList.add('brm');
+  const first = err => {
+    BRF.on = 0;
+    box.innerHTML = `<div class="br-d" id="brD">${sv('<path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M5 19.500h14"/>', 26)}<b>${onPhone() ? LX('Elige el archivo', 'Choose the file') : LX('Suelta aquí el archivo o la carpeta', 'Drop the file or folder here')}</b><span class="act"><button class="btn pri" id="brF">${LX('Elegir archivos…', 'Choose files…')}</button>${onPhone() ? '' : `<button class="btn" id="brC">${LX('Elegir carpeta…', 'Choose folder…')}</button>`}</span></div>
+      ${err ? `<p class="br-e" role="alert">${err}</p>` : ''}
+      <h3>${LX('¿Dónde las tienes ahora?', 'Where are they now?')}</h3><div class="chips" role="tablist">${BRA_HOW.map(([n], i) => `<button class="chip${i === k ? ' on' : ''}" role="tab" aria-selected="${i === k}" data-how="${i}">${typeof n === 'string' ? n : n()}</button>`).join('')}</div><ol class="br-h">${how()}</ol>
+      <p class="small">${LX('Se leen en tu dispositivo: nada se envía a ningún sitio. Antes de crear las notas ves lo que hay.', 'They are read on your device: nothing is sent anywhere. You see what there is before any note is created.')}</p>`;
+    box.querySelector('#brF').onclick = () => brIn(0, read);
+    if (box.querySelector('#brC')) box.querySelector('#brC').onclick = () => brIn(1, read);
+    const z = box.querySelector('#brD');
+    z.ondragover = e => { e.preventDefault(); z.classList.add('in'); };
+    z.ondragleave = e => { if (!z.contains(e.relatedTarget)) z.classList.remove('in'); };
+    z.ondrop = async e => { e.preventDefault(); e.stopPropagation(); z.classList.remove('in'); const L = await brDrop(e.dataTransfer); if (L.length) read(L); };
+  };
+  const how = () => BRA_HOW[k][1]().map(x => `<li>${inline(x)}</li>`).join('');
+  box.addEventListener('click', e => { const b = e.target.closest('[data-how]'); if (!b) return; k = +b.dataset.how; box.querySelectorAll('[data-how]').forEach((x, i) => { x.classList.toggle('on', i === k); x.setAttribute('aria-selected', i === k); }); box.querySelector('.br-h').innerHTML = how(); });
+  const bar = (t, pc) => { let w = box.querySelector('.up-b'); if (!w) { box.innerHTML = '<div class="br-w"><div class="up-b" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="small" aria-live="polite"></p><div class="act"><button class="btn" data-close></button></div></div>'; box.querySelector('[data-close]').textContent = tr('Cancelar'); w = box.querySelector('.up-b'); } w.classList.toggle('go', pc == null); if (pc != null) { w.setAttribute('aria-valuenow', Math.round(pc)); w.firstChild.style.width = pc + '%'; } box.querySelector('p').textContent = t; };
+  const read = async L => {
+    BRF.on = 1;
+    bar(LX('Leyendo…', 'Reading…'));
+    let R;
+    try { R = await brRead(L, (n, all) => here() && bar(all ? LX(`Leyendo ${n} de ${all}…`, `Reading ${n} of ${all}…`) : LX(`Leyendo… ${brNum(n, 'nota', 'notas')}`, `Reading… ${brNum(n, 'note', 'notes')}`), all ? n / all * 100 : null)); } catch (e) { console.warn(e); if (here()) first(e === 'zip' ? LX('Este .zip está dañado o incompleto. Vuelve a descargarlo y pruébalo otra vez.', 'This .zip is damaged or incomplete. Download it again and try once more.') : LX('No he podido leer ese archivo.', 'I could not read that file.')); return; }
+    if (!here()) return;
+    if (!R.notes.length) return first(LX('Ahí no he encontrado notas. Mira abajo cómo sacarlas de tu app.', 'I found no notes in there. See below how to get them out of your app.'));
+    look(R);
+  };
+  const look = R => {
+    const had = new Set(Object.values(S.notes).map(n => n.src).filter(Boolean)), N = R.notes.filter(n => !had.has(brKey(R, n))), old = R.notes.length - N.length, F = new Set();
+    for (const n of N) n.folder.split('/').forEach((x, i, a) => x && F.add(a.slice(0, i + 1).join('/')));
+    const tb = N.filter(n => n.table).length, fl = R.A.filter(e => !/\.(md|markdown|txt|html?|csv|json|enex|docx|xml|rels)$/i.test(e.path) && !/(^|\/)\./.test(e.path)).length + N.reduce((a, n) => a + (n.path && !R.A.some(e => e.path === n.path) || /\.docx$/i.test(n.path) ? n.files?.length || 0 : 0), 0), tg = new Set(N.flatMap(n => (n.tags || []).map(brTag))).size;
+    const nums = [[N.length, LX('nota', 'note'), LX('notas', 'notes')], [F.size, LX('carpeta', 'folder'), LX('carpetas', 'folders')], [R.app === 'Joplin' ? R.A.filter(e => /resources\//.test(e.path)).length : fl, LX('foto o archivo', 'photo or file'), LX('fotos y archivos', 'photos and files')], [tb, LX('tabla', 'table'), LX('tablas', 'tables')], [tg, LX('etiqueta', 'tag'), LX('etiquetas', 'tags')]].filter((x, i) => !i || x[0]);
+    const top = R.app || '';
+    box.innerHTML = `<p class="br-s">${R.app ? LX(`Vienen de <b>${R.app}</b>.`, `They come from <b>${R.app}</b>.`) : LX('Esto es lo que hay:', 'This is what there is:')}</p><div class="br-n">${nums.map(([n, a, b]) => `<div><b>${n.toLocaleString(LOC())}</b><span>${n === 1 ? a : b}</span></div>`).join('')}</div>
+      <div class="br-l">${N.slice().sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 5).map(n => `<div>${sv(PI.notes, 17)}<b translate="no">${esc(n.title || LX('Sin título', 'Untitled'))}</b><small translate="no">${esc(n.folder.split('/').pop() || '')}</small></div>`).join('')}${N.length > 5 ? `<div class="mo">${LX(`y ${(N.length - 5).toLocaleString(LOC())} más`, `and ${(N.length - 5).toLocaleString(LOC())} more`)}</div>` : ''}</div>
+      <label class="sw br-t"><span><b>${LX('Juntarlo todo en una carpeta', 'Keep it all in one folder')}</b><small>${LX('Así no se mezcla con lo que ya tienes.', 'So it does not mix with what you already have.')}</small></span><input type="checkbox" id="brT"${top ? ' checked' : ''}><i></i></label><input class="inp" id="brN" maxlength="60" value="${esc(top || LX('Importadas', 'Imported'))}" aria-label="${LX('Nombre de la carpeta', 'Name of the folder')}"${top ? '' : ' hidden'}>
+      ${old ? `<p class="small">${LX(`${brNum(old, 'nota ya la trajiste', 'notas ya las trajiste')} y no se repite${old === 1 ? '' : 'n'}.`, `${brNum(old, 'note was', 'notes were')} already brought and will not be repeated.`)}</p>` : ''}${R.trash ? `<p class="small">${LX(`${brNum(R.trash, 'estaba', 'estaban')} en la papelera de ${R.app} y no viene${R.trash === 1 ? '' : 'n'}.`, `${brNum(R.trash, 'was', 'were')} in the ${R.app} trash and will be left out.`)}</p>` : ''}
+      <div class="act"><button class="btn" id="brX">${LX('Elegir otra cosa', 'Choose something else')}</button><button class="btn pri" id="brG"${N.length ? '' : ' disabled'}>${N.length ? LX(`Traer ${brNum(N.length, 'nota', 'notas')}`, `Bring ${brNum(N.length, 'note', 'notes')}`) : LX('Ya están todas', 'They are all here')}</button></div>`;
+    const t = box.querySelector('#brT'), nm = box.querySelector('#brN');
+    t.onchange = () => { nm.hidden = !t.checked; if (t.checked) nm.select(); };
+    box.querySelector('#brX').onclick = () => first();
+    box.querySelector('#brG').onclick = () => make(R, t.checked ? nm.value.split('/').map(brName).filter(Boolean).join('/') : '');
+    box.querySelector('#brG').focus();
+  };
+  const make = async (R, top) => {
+    bar(LX('Creando las notas…', 'Creating the notes…'), 0);
+    let r;
+    try { r = await brMake(R, top, (n, all) => here() && bar(LX(`${n} de ${all}`, `${n} of ${all}`), n / all * 100), () => !here()); } catch (e) { console.warn(e); if (here()) first(LX('Algo ha fallado al crear las notas, y se han quitado las que había.', 'Something failed while creating the notes, and the ones already made were removed.')); return; }
+    brDone(r, R, top);
+  };
+  first();
+  if (files?.length) read(files);
+  return d;
+}
+function brDone(r, R, top) {
+  const all = () => { DET.clear?.(); findItems(() => { renderSidebar(); if (VW.open) renderView(); if (document.body.classList.contains('lp-open')) renderList(); if (onPhone()) phSync(); }); };
+  if (!r) return all();
+  closeModal();
+  if (typeof closeSettings === 'function') closeSettings();
+  all();
+  if (r.made.length === 1) openNote(r.made[0]);
+  else if (onPhone()) showList(top ? { kind: 'folder', val: S.folders.find(f => f.toLowerCase() === top.toLowerCase()) || top } : { kind: 'all' });
+  else openView('books', { f: S.folders.find(f => f.toLowerCase() === top.toLowerCase()) || '' });
+  const say = r.made.length === 1 ? LX('1 nota traída', '1 note brought') : LX(`${r.made.length.toLocaleString(LOC())} notas traídas`, `${r.made.length.toLocaleString(LOC())} notes brought`);
+  toast(say + (R.left.length ? LX(` · ${brNum(R.left.length, 'archivo no se ha podido traer', 'archivos no se han podido traer')}`, ` · ${brNum(R.left.length, 'file could not be brought', 'files could not be brought')}`) : ''), { label: 'Deshacer', fn: () => { r.undo(); save(); if (!S.notes[cur]) openNote(mkNote(['']).id); if (VW.open) openView('books'); all(); } });
+}
+/* unos pocos archivos de texto, elegidos uno a uno, no necesitan preguntas */
+async function importMd(files) {
+  const L = files.filter(f => BR_OK.test(f.name));
+  if (!L.length) return toast(LX('Ahí no hay notas', 'There are no notes in there'));
+  if (L.length > 30 || L.some(f => f.webkitRelativePath || !/\.(md|markdown|txt)$/i.test(f.name))) return bringDialog(files);
+  const R = await brRead(files), r = await brMake(R, '', () => {}, () => false);
+  brDone(r, R, '');
+}
+CMDS.find(c => c.id === 'importmd').run = () => bringDialog();
+/* soltar un archivo de notas en cualquier parte de Kerno también vale */
+const brHas = e => [...(e.dataTransfer?.items || [])].some(i => i.kind === 'file' && !/^image\//.test(i.type));
+addEventListener('dragover', e => { if (brHas(e)) e.preventDefault(); });
+addEventListener('drop', async e => {
+  if (e.defaultPrevented || !S || !brHas(e) || !$('#mdl').hidden) return;
+  e.preventDefault();
+  document.body.classList.remove('dropping');
+  const L = await brDrop(e.dataTransfer);
+  if (L.some(f => f.relPath?.includes('/') || BR_OK.test(f.name))) bringDialog(L);
+});
 
 
 boot().finally(()=>$('#splash')?.remove());

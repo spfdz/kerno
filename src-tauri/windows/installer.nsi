@@ -624,9 +624,13 @@ FunctionEnd
 Function KernoRunning
   StrCpy $R3 "$(kernoRunTitle)"
   ${If} $KernoState == "old"
+  ${OrIf} $UpdateMode = 1
     StrCpy $R3 "$(kernoRunUp)"
   ${EndIf}
   StrCpy $R4 "$(kernoRunText)"
+  ${If} $UpdateMode = 1
+    StrCpy $R4 "$(kernoRunBack)"
+  ${EndIf}
   Call KProgress
 FunctionEnd
 
@@ -891,6 +895,7 @@ LangString kernoNewerText ${LANG_SPANISH} "Está instalada la versión $Existing
 LangString kernoRunTitle ${LANG_SPANISH} "Instalando Kerno"
 LangString kernoRunUp ${LANG_SPANISH} "Actualizando Kerno"
 LangString kernoRunText ${LANG_SPANISH} "Puedes seguir usando el ordenador."
+LangString kernoRunBack ${LANG_SPANISH} "Se vuelve a abrir al terminar."
 LangString kernoCopy ${LANG_SPANISH} "Copiando archivos"
 LangString kernoFinishTitle ${LANG_SPANISH} "Kerno está listo"
 LangString kernoFinishText ${LANG_SPANISH} "Escribe / dentro de una nota para ver todo lo que puede hacer."
@@ -952,6 +957,7 @@ LangString kernoNewerText ${LANG_ENGLISH} "Version $ExistingVersion is installed
 LangString kernoRunTitle ${LANG_ENGLISH} "Installing Kerno"
 LangString kernoRunUp ${LANG_ENGLISH} "Updating Kerno"
 LangString kernoRunText ${LANG_ENGLISH} "You can keep using your computer."
+LangString kernoRunBack ${LANG_ENGLISH} "It opens again when it finishes."
 LangString kernoCopy ${LANG_ENGLISH} "Copying files"
 LangString kernoFinishTitle ${LANG_ENGLISH} "Kerno is ready"
 LangString kernoFinishText ${LANG_ENGLISH} "Type / inside a note to see everything it can do."
@@ -1083,6 +1089,9 @@ Var InstalledFileCount
 Var InstalledDirCount
 
 Section Install
+  SetDetailsPrint textonly
+  DetailPrint "$(kernoCopy)"
+  SetDetailsPrint none
   SetOutPath $INSTDIR
 
   !ifmacrodef NSIS_HOOK_PREINSTALL
@@ -1090,6 +1099,21 @@ Section Install
   !endif
 
   !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+
+  ; Kerno may still be closing: wait, up to 20 seconds, until Windows lets go of its files
+  ${For} $R6 1 80
+    ${IfNot} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+      ${Break}
+    ${EndIf}
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${MAINBINARYNAME}.exe" a
+    ${IfNot} ${Errors}
+      FileClose $0
+      ${Break}
+    ${EndIf}
+    Sleep 250
+  ${Next}
+  ClearErrors
 
   SetDetailsPrint textonly
   DetailPrint "$(kernoCopy)"
@@ -1217,7 +1241,8 @@ Function .onInstSuccess
     ${GetOptions} $InstallerArgs "/R" $LaunchArgs
     ${IfNot} ${Errors}
       ${GetOptions} $InstallerArgs "/ARGS" $LaunchArgs
-      nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" "$LaunchArgs"
+      ; this installer never runs as administrator, so Kerno opens as the same person
+      Exec '"$INSTDIR\${MAINBINARYNAME}.exe" $LaunchArgs'
     ${EndIf}
   ${EndIf}
 FunctionEnd

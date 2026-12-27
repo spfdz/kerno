@@ -16,6 +16,8 @@
 --t1:.12s;--t2:.2s;--t3:.32s;--e:cubic-bezier(.2,.8,.2,1);--e2:cubic-bezier(.4,0,.2,1);
 /* Capas, de abajo arriba */
 --z-view:20;--z-bar:30;--z-side:35;--z-float:45;--z-panel:60;--z-set:90;--z-dlg:92;--z-top:95;
+/* Lo que tapan las barras del sistema arriba y abajo: en la app de Android lo dice ella (--nsat, --nsab) */
+--sat:var(--nsat,env(safe-area-inset-top,0px));--sab:var(--nsab,env(safe-area-inset-bottom,0px));
 /* Medidas que comparten varias zonas */
 --sbw:272px;--lpw:308px;--col:660px;
 --sans:"Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;--disp:var(--sans);--mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace}

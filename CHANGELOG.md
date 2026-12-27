@@ -2,6 +2,33 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.6.0] - 2026-12-27
+
+### Kerno on Android
+- The same Kerno, with its phone layout: tables, charts, templates, Home, review, chat and the text in your photos.
+- KernoAI and dictation work on the phone itself, without internet.
+- Reminders with Kerno closed, with a button to mark the task as done.
+- Send anything to Kerno from another app: a text or a link becomes a note, photos too, and a file with notes is imported.
+- Open Kerno with your fingerprint or your face instead of typing the password.
+- It tells you when there is a new version and installs it if you ask.
+- The bar at the bottom is also there while you read a note, and the buttons to write only come with the keyboard. The web version does the same.
+
+### Kerno on Linux
+- An AppImage for any system, and packages for Debian, Ubuntu, Mint, Fedora and openSUSE, with KernoAI, dictation, reminders and the quick note.
+
+### Your notes on your phone and your computer
+- The computer shows a code to scan: point your phone at it and both have the same notes from then on, over your own wifi and encrypted. Between two computers, the code is typed as before.
+
+### New versions, with one button
+- Kerno tells you when there is a new version. One button shows what is new, downloads it, checks that it is exactly the published file, saves everything and opens again on the same note.
+- It only asks GitHub which version is the latest, and it can be turned off in Settings › About Kerno. The new privacy page says exactly when Kerno uses the internet.
+- The installer waits for Kerno to finish closing before replacing it, and no longer brings back a desktop icon that you removed.
+
+### Bring your notes from other apps
+- Notion, Google Keep, Evernote, Obsidian, Joplin, Simplenote, Word, HTML, CSV and text: with their photos, files, dates, tags, folders, tables and the links between notes.
+- You see what there is before anything is created, notes are not repeated if you bring them twice, and it can be undone.
+- Drop the file anywhere on Kerno and it opens by itself.
+
 ## [0.5.14] - 2026-12-26
 
 ### All notes, with everything inside

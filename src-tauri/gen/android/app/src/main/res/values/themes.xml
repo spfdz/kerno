@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.kerno" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="colorPrimary">@color/kerno_blue</item>
+    </style>
+</resources>

@@ -1,8 +1,8 @@
-name: Desktop app
+name: Release
 
-# Builds the Kerno installer for Windows and publishes it as a GitHub Release.
-# Runs on every push to main that touches the app, and on demand from the
-# Actions tab ("Run workflow").
+# Builds Kerno for Windows, Linux and Android, tries what it has built and, on main, publishes the three together as a
+# GitHub Release: if one of them fails, nothing is published. Runs when the app changes, and on demand from the Actions
+# tab ("Run workflow"). Anywhere other than main it builds and tries everything, and publishes nothing.
 
 on:
   push:
@@ -10,7 +10,9 @@ on:
     paths:
       - 'src/**'
       - 'src-tauri/**'
+      - 'ocr/**'
       - 'scripts/build.mjs'
+      - 'scripts/engines.sh'
       - 'package.json'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
@@ -19,12 +21,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows:
-    name: Windows installer
+    name: Windows
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -236,34 +238,229 @@ jobs:
           Get-ChildItem src-tauri/resources -Recurse -File | Measure-Object Length -Sum | ForEach-Object { Write-Host ("Engines: {0:N0} MB" -f ($_.Sum / 1MB)) }
           exit 0
 
-      - name: Read version
-        id: ver
-        shell: pwsh
-        run: |
-          $v = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
-          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Build the installer
+        run: npx tauri build --bundles nsis
 
-      - name: Build installer and publish release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
         with:
-          tagName: v__VERSION__
-          releaseName: Kerno __VERSION__
-          releaseBody: |
-            **Windows:** download `Kerno_${{ steps.ver.outputs.version }}_x64-setup.exe` and open it.
-
-            Windows may show "Windows protected your PC" because the installer is not signed yet: click **More info → Run anyway**.
-
-            Español: descarga `Kerno_${{ steps.ver.outputs.version }}_x64-setup.exe` y ábrelo. Si Windows muestra «Windows protegió tu PC», pulsa **Más información → Ejecutar de todas formas**.
-          releaseDraft: false
-          prerelease: false
-          tauriScript: npx tauri
-          args: --bundles nsis
-
-      - name: Keep the installer as a workflow file too
-        uses: actions/upload-artifact@v4
-        with:
-          name: Kerno-Windows-installer
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          name: windows
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
+
+  linux:
+    name: Linux
+    # the oldest one with what Kerno needs: what is built here works on it and on everything newer
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install what the system needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file rpm xdg-utils libfuse2 \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-alsa gstreamer1.0-tools \
+            xvfb xdotool imagemagick dbus-x11 openbox
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Check the app
+        run: |
+          npm run check
+          npm run build
+
+      - name: Get and try the engines of KernoAI
+        run: |
+          bash scripts/engines.sh linux
+          bash scripts/engines.sh test
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Build the packages
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          NO_STRIP: 1
+        run: npx tauri build --bundles deb,rpm,appimage
+
+      - name: Open what has been built
+        run: |
+          mkdir out
+          cp src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage} out/
+          sudo apt-get install -y ./out/*.deb
+          bash scripts/try-linux.sh kerno deb.png
+          chmod +x out/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 bash scripts/try-linux.sh "$(ls "$PWD"/out/*.AppImage)" appimage.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-pictures
+          path: '*.png'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NDK: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, x86_64-linux-android
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: android
+
+      - name: Get the Android tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "ndk;$NDK" >/dev/null || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;$NDK"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Get the engines of KernoAI
+        run: bash scripts/engines.sh android
+
+      # The key that signs Kerno: with another one, phones would not accept the new version over the one they have.
+      - name: The key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_PASSWORD }}
+        run: |
+          chmod +x src-tauri/gen/android/gradlew
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/kerno.p12"
+            printf 'storeFile=%s\npassword=%s\nkeyAlias=kerno\n' "$RUNNER_TEMP/kerno.p12" "$PASSWORD" > src-tauri/gen/android/keystore.properties
+            echo "SIGNED=yes" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Without the secrets ANDROID_KEYSTORE and ANDROID_PASSWORD, the Android app is only a test one and is not published (docs/android.md)"
+          fi
+
+      - name: Build the app
+        shell: bash
+        run: |
+          set -o pipefail
+          npx tauri android build --apk --target aarch64 --ci 2>&1 | tee build.log || {
+            grep -E '^e: |error:|error\[|FAILURE|What went wrong|^> ' build.log | head -30 | while read -r l; do echo "::error::$l"; done
+            exit 1
+          }
+
+      - name: Look at the package
+        run: |
+          mkdir out
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
+          [ "$SIGNED" = yes ] && N="Kerno_${V}_android.apk" || N="Kerno_${V}_android_test.apk"
+          cp "$APK" "out/$N"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "out/$N"
+          "$BT/aapt2" dump badging "out/$N" | head -20
+          # the engines have to be there, and everything has to work with pages of 16 KB
+          unzip -l "out/$N" | tee list.txt
+          for f in libkerno_lib libllama-server libwhisper-server libggml; do grep -q "lib/arm64-v8a/$f.so" list.txt; done
+          "$BT/zipalign" -c -P 16 -v 4 "out/$N" | tail -1
+          echo "::notice::$N, $(du -h "out/$N" | cut -f1)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+          if-no-files-found: error
+
+      # The same app, for the processor of this computer, opened on a phone that is not real.
+      - name: Build it for the emulator
+        run: |
+          rm -rf src-tauri/gen/android/app/src/main/jniLibs
+          npx tauri android build --debug --apk --target x86_64 --ci
+          find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk' -exec cp {} emulator.apk \;
+
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/try-android.sh emulator.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-pictures
+          path: |
+            android-*.png
+            android-log.txt
+
+  publish:
+    name: Publish
+    needs: [windows, linux, android]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: files
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          node scripts/build.mjs
+          mkdir out
+          cp dist/index.html out/   # the whole app in one file, for any browser
+          find files/windows files/linux files/android -type f ! -name '*_test.apk' -exec cp {} out/ \;
+          ls -la out
+          sed "s/VERSION/$V/g" docs/release.md > notes.md
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" out/* --clobber
+          else
+            # as a draft until everything is up, so that nobody is told about a version that is still incomplete
+            gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "Kerno $V" --notes-file notes.md
+            gh release edit "v$V" --draft=false --latest
+          fi

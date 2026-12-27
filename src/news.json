@@ -1,0 +1,16 @@
+{
+  "0.6.0": {
+    "es": [
+      "Kerno llega a Android y a Linux, con KernoAI y dictado sin internet.",
+      "Tus notas en el móvil y en el ordenador: apunta con el móvil al código de Ajustes › Dispositivos y se sincronizan por tu wifi.",
+      "Kerno avisa cuando hay una versión nueva y se actualiza con un botón.",
+      "Trae tus notas de Notion, Google Keep, Evernote, Joplin, Obsidian y otras apps, con sus fotos, fechas, etiquetas y carpetas."
+    ],
+    "en": [
+      "Kerno is now on Android and Linux, with KernoAI and dictation without internet.",
+      "Your notes on your phone and your computer: point your phone at the code in Settings › Devices and they sync over your wifi.",
+      "Kerno tells you when there is a new version and updates with one button.",
+      "Bring your notes from Notion, Google Keep, Evernote, Joplin, Obsidian and other apps, with their photos, dates, tags and folders."
+    ]
+  }
+}

@@ -3,10 +3,23 @@
 
 mod ai;
 mod files;
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(mobile)]
+mod phone;
+#[cfg(desktop)]
 mod quick;
+#[cfg(mobile)]
+#[path = "phone_quick.rs"]
+mod quick;
+#[cfg(desktop)]
+mod remind;
+#[cfg(mobile)]
+#[path = "phone_remind.rs"]
 mod remind;
 mod store;
 mod sync;
+mod update;
 mod vad;
 mod voice;
 
@@ -16,7 +29,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use tauri::{AppHandle, Emitter, Manager, State};
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
+#[cfg(desktop)]
 use tauri_plugin_opener::OpenerExt;
 
 struct App {
@@ -55,17 +70,23 @@ fn app_info(app: AppHandle, st: S) -> Value {
         "os": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
         "ram": ai::ram_gb(),
+        "wayland": cfg!(target_os = "linux") && std::env::var_os("WAYLAND_DISPLAY").is_some(),
+        // how to call Kerno from the settings of the system
+        "order": std::env::var("APPIMAGE").unwrap_or_else(|_| "kerno".into()),
         "dataDir": st.data_dir.to_string_lossy(),
         "mdRoot": st.files.root().map(|p| p.to_string_lossy().into_owned()),
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn open_external(app: AppHandle, url: String) -> Result<(), String> {
     let ok = url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:");
     if !ok {
         return Err("Enlace no permitido".into());
     }
+    #[cfg(mobile)]
+    return phone::call(&app, "open", json!({ "url": url })).map(|_| ());
+    #[cfg(desktop)]
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
@@ -80,6 +101,9 @@ fn reveal(app: AppHandle, st: S, what: String) -> Result<(), String> {
         _ => return Err("?".into()),
     };
     let _ = std::fs::create_dir_all(&p);
+    #[cfg(mobile)]
+    return Err(app.package_info().name.clone());
+    #[cfg(desktop)]
     app.opener().open_path(p.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
 }
 
@@ -87,8 +111,16 @@ fn reveal(app: AppHandle, st: S, what: String) -> Result<(), String> {
 #[tauri::command]
 async fn save_as(app: AppHandle, name: String, b64: String) -> Result<bool, String> {
     let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
+    #[cfg(mobile)]
+    return phone::save(&app, &name, &bytes).await;
+    #[cfg(desktop)]
+    save_dialog(&app, &name, &bytes)
+}
+
+#[cfg(desktop)]
+fn save_dialog(app: &AppHandle, name: &str, bytes: &[u8]) -> Result<bool, String> {
     let ext = name.rsplit('.').next().unwrap_or("").to_string();
-    let mut d = app.dialog().file().set_file_name(&name);
+    let mut d = app.dialog().file().set_file_name(name);
     if !ext.is_empty() && ext.len() <= 6 {
         d = d.add_filter(ext.to_uppercase(), &[ext.as_str()]);
     }
@@ -99,6 +131,7 @@ async fn save_as(app: AppHandle, name: String, b64: String) -> Result<bool, Stri
 }
 
 /// Picks a PDF and returns its text, for turning class notes into cards.
+#[cfg(desktop)]
 #[tauri::command]
 async fn pdf_pick_text(app: AppHandle) -> Result<Option<Value>, String> {
     let Some(p) = app
@@ -112,7 +145,7 @@ async fn pdf_pick_text(app: AppHandle) -> Result<Option<Value>, String> {
     };
     let path = p.into_path().map_err(|e| e.to_string())?;
     let meta = std::fs::metadata(&path).map_err(|e| e.to_string())?;
-    if meta.len() > 80 * 1024 * 1024 {
+    if meta.len() > PDF_MOST {
         return Err("El PDF es demasiado grande (máximo 80 MB)".into());
     }
     let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
@@ -120,15 +153,29 @@ async fn pdf_pick_text(app: AppHandle) -> Result<Option<Value>, String> {
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_else(|| "PDF".into());
+    Ok(Some(json!({"name": name, "text": pdf_words(bytes).await?})))
+}
+
+/// The same on the phone, where the page picks the file.
+#[cfg(mobile)]
+#[tauri::command]
+async fn pdf_pick_text(name: String, b64: String) -> Result<Option<Value>, String> {
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > PDF_MOST {
+        return Err("El PDF es demasiado grande (máximo 80 MB)".into());
+    }
+    Ok(Some(json!({"name": name, "text": pdf_words(bytes).await?})))
+}
+
+const PDF_MOST: u64 = 80 * 1024 * 1024;
+
+async fn pdf_words(bytes: Vec<u8>) -> Result<String, String> {
     // pdf-extract can panic on unusual files: keep the app alive.
-    let text = tokio::task::spawn_blocking(move || {
-        std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(&bytes))
-    })
-    .await
-    .map_err(|e| e.to_string())?
-    .map_err(|_| "No se pudo leer este PDF".to_string())?
-    .map_err(|_| "No se pudo leer el texto de este PDF".to_string())?;
-    Ok(Some(json!({"name": name, "text": text})))
+    tokio::task::spawn_blocking(move || std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(&bytes)))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|_| "No se pudo leer este PDF".to_string())?
+        .map_err(|_| "No se pudo leer el texto de este PDF".to_string())
 }
 
 // ---------- storage ----------
@@ -273,6 +320,13 @@ fn on_close(w: &tauri::Window, api: &tauri::CloseRequestApi) {
 
 // ---------- Markdown folder ----------
 
+#[cfg(mobile)]
+#[tauri::command]
+async fn md_choose() -> Result<Option<String>, String> {
+    Ok(None)
+}
+
+#[cfg(desktop)]
 #[tauri::command]
 async fn md_choose(app: AppHandle) -> Result<Option<String>, String> {
     let Some(p) = app.dialog().file().set_title("Carpeta para tus notas").blocking_pick_folder() else {
@@ -542,6 +596,17 @@ fn sync_reply(st: S, rid: String, data: Value) {
 
 /// The voice engine: next to the AI, whose libraries it shares, or in its
 /// own folder when a release had to ship the complete one.
+#[cfg(mobile)]
+fn voice_engines(_: &AppHandle) -> [PathBuf; 2] {
+    [phone::engine("whisper-server"), PathBuf::from("none")]
+}
+
+#[cfg(mobile)]
+fn llama_server(_: &AppHandle) -> PathBuf {
+    phone::engine("llama-server")
+}
+
+#[cfg(desktop)]
 fn voice_engines(app: &AppHandle) -> [PathBuf; 2] {
     let exe = if cfg!(windows) { "whisper-server.exe" } else { "whisper-server" };
     if let Ok(p) = std::env::var("KERNO_WHISPER") {
@@ -551,6 +616,7 @@ fn voice_engines(app: &AppHandle) -> [PathBuf; 2] {
     [llama_server(app).with_file_name(exe), own]
 }
 
+#[cfg(desktop)]
 fn llama_server(app: &AppHandle) -> PathBuf {
     let exe = if cfg!(windows) { "llama-server.exe" } else { "llama-server" };
     if let Ok(p) = std::env::var("KERNO_LLAMA_SERVER") {
@@ -562,11 +628,11 @@ fn llama_server(app: &AppHandle) -> PathBuf {
         .unwrap_or_else(|_| PathBuf::from(exe))
 }
 
-pub fn run() {
-    let mut builder = tauri::Builder::default();
+#[cfg(desktop)]
+fn plugins(mut builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     // KERNO_MULTI lets the tests run two copies side by side.
     if std::env::var_os("KERNO_MULTI").is_none() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| quick::open_main(app)));
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| quick::again(app, &args)));
     }
     builder
         // the page shows the window when it is ready, or leaves it hidden when Kerno starts with the computer
@@ -584,6 +650,16 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+}
+
+#[cfg(mobile)]
+fn plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder.plugin(phone::init())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    plugins(tauri::Builder::default())
         .on_window_event(|w, e| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = e {
                 on_close(w, api);
@@ -600,6 +676,11 @@ pub fn run() {
             if sync.cfg.lock().unwrap().enabled {
                 let _ = sync.start(&handle);
             }
+            #[cfg(target_os = "linux")]
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.with_webview(|v| linux::microphone(&v.inner()));
+            }
+            #[cfg(desktop)]
             if let Some(w) = app.get_webview_window("main").filter(|_| !quick::from_startup()) {
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_secs(4));
@@ -615,6 +696,8 @@ pub fn run() {
                     .unwrap_or_else(|_| data_dir.join("models")),
                 llama_server(&handle),
             );
+            update::tidy(&data_dir);
+            app.manage(update::Update::default());
             app.manage(App {
                 store: store::Store::new(data_dir.join("notes")),
                 files: files::Files::new(&data_dir),
@@ -696,7 +779,13 @@ pub fn run() {
             remind::notice_ok,
             quick::quick_send,
             quick::quick_hide,
-            quick::start_hidden
+            quick::start_hidden,
+            update::update_check,
+            update::update_get,
+            update::update_cancel,
+            update::update_install,
+            #[cfg(mobile)]
+            phone::phone
         ])
         .build(tauri::generate_context!())
         .expect("error while running Kerno")

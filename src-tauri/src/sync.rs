@@ -454,18 +454,21 @@ impl Sync {
 
     /// Joins a device that is showing a code.
     pub async fn pair_join(self: &Arc<Self>, app: &AppHandle, code: &str) -> Result<Value, String> {
+        // read from the QR code, it also says where the other device is
+        let (code, place) = code.split_once('@').map_or((code, None), |(c, ip)| (c, ip.trim().parse::<std::net::Ipv4Addr>().ok()));
         let (octet, secret, port) = parse_code(code).ok_or("El código no es válido. Revisa que esté completo.")?;
         if !self.running.load(Ordering::SeqCst) {
             self.set_enabled(app, true)?;
         }
-        let mut hosts: Vec<String> = Vec::new();
+        // never outside the home network, whatever the code says
+        let mut hosts: Vec<String> = place.filter(|ip| ip.is_private() || ip.is_link_local()).map(|ip| format!("{ip}:{port}")).into_iter().collect();
         {
             let ph = self.pairing_hosts.lock().unwrap();
             for (addr, t) in ph.values() {
                 if t.elapsed() < Duration::from_secs(30) {
                     if let Ok(sa) = addr.parse::<SocketAddr>() {
                         if let IpAddr::V4(a) = sa.ip() {
-                            if a.octets()[3] == octet {
+                            if a.octets()[3] == octet && !hosts.contains(addr) {
                                 hosts.push(addr.clone());
                             }
                         }

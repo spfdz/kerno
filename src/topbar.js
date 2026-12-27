@@ -53,10 +53,10 @@ function tbMenu() {
   $('#tbMenu').setAttribute('aria-expanded', true);
   const n = tbNote(), full = !simOn();
   popMenu($('#tbMenu'), [
+    ...(EXT.upOne?.() || []),
     { label: tr('Nueva nota'), k: MOD + 'N', fn: () => newNoteOpen() },
     { sep: 1, label: LX('Importar…', 'Import…'), fn: () => tbSub(LX('Importar', 'Import'), [
-      { label: LX('Notas en Markdown', 'Markdown notes'), fn: () => $('#mdIn').click() },
-      { label: LX('Una carpeta de notas', 'A folder of notes'), fn: () => $('#mdDir').click() },
+      { label: LX('Notas de otra app…', 'Notes from another app…'), fn: () => bringDialog() },
       { label: LX('Una nota compartida', 'A shared note'), fn: () => impIn.click() },
       { sep: 1, label: LX('Una copia de seguridad', 'A backup'), fn: () => settingsDialog('copias') }]) },
     { label: LX('Exportar…', 'Export…'), fn: () => tbSub(LX('Exportar', 'Export'), [
@@ -95,6 +95,7 @@ EXT.bar = () => {
   tbName('#tbChats', li ? LX('Cerrar los chats', 'Close the chats') : LX('Abrir los chats', 'Open the chats'));
   $('#tbChats').setAttribute('aria-expanded', li);
   winNames();
+  EXT.upd?.();
 };
 $('#helpB').innerHTML = IC.keys;
 $('#tbMenu').addEventListener('click', tbMenu);
@@ -124,16 +125,17 @@ function winNames() {
   set('max', WIN.max ? 'rest' : 'max', WIN.max ? LX('Restaurar', 'Restore') : LX('Maximizar', 'Maximize'));
   set('close', 'close', tr('Cerrar'));
 }
-if (DESK) (() => {
+if (DESK && !DROID) (() => {
   const W = WIN.w = window.__TAURI__?.window?.getCurrentWindow?.();
   if (!W?.minimize) return;
+  if (LNX) document.documentElement.classList.add('lnx'); // ahí el sistema no le pone sombra ni borde a una ventana sin barra
   const el = document.createElement('div'), run = f => Promise.resolve().then(f).catch(() => {});
   el.id = 'wc';
   el.innerHTML = '<button data-w="min" tabindex="-1"></button><button data-w="max" tabindex="-1"></button><button data-w="close" tabindex="-1"></button>';
   $('#tbar').after(el);
   document.documentElement.style.setProperty('--wcw', '138px');
   const full = () => document.documentElement.classList.contains('dk-fs');
-  const size = () => run(async () => { const m = full() || await W.isMaximized(); if (m !== WIN.max) { WIN.max = m; winNames(); } });
+  const size = () => run(async () => { const m = full() || await W.isMaximized(); if (m !== WIN.max) { WIN.max = m; document.documentElement.classList.toggle('w-max', m); winNames(); } });
   const maxi = () => run(async () => { if (full()) await EXT.full(); else await W.toggleMaximize(); size(); });
   el.addEventListener('mousedown', e => e.preventDefault()); // no quita el cursor de la nota
   el.addEventListener('click', e => { const k = e.target.closest('[data-w]')?.dataset.w; if (k === 'min') run(() => W.minimize()); else if (k === 'max') maxi(); else if (k === 'close') run(() => W.close()); });

@@ -1,6 +1,6 @@
 /* ---------- la app en el móvil (body.ph): barra de abajo, cabecera de la nota, hojas y botones sobre el teclado ---------- */
 #pb,#pt,#tb,#psc{display:none}
-body.ph{--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--pbh:calc(64px + var(--sab));-webkit-tap-highlight-color:transparent}
+body.ph{--pbh:calc(64px + var(--sab));-webkit-tap-highlight-color:transparent}
 /* lo del ordenador que aquí no pinta nada */
 body.ph :is(#tbar,#sb,#sbR,#topfade,#toc,#selbar,.mfoot,#bsbar kbd,.pin kbd,.mi kbd,#rv .hint){display:none!important}
 body.ph :is(button,.li,.vi,.pi,.mi){touch-action:manipulation;-webkit-touch-callout:none}
@@ -10,7 +10,7 @@ body.ph::before{display:none}
 /* la barra de abajo: un hueco curvo con el botón de nota nueva dentro */
 body.ph{--bar:light-dark(#fff,#29292c)}
 body.ph:not(.tab) #pb{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-panel) + 1);display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);height:var(--pbh);padding:0 8px var(--sab);box-sizing:border-box;transition:transform .34s var(--e),visibility 0s;pointer-events:none}
-body.ph:not(.tab):is([data-ph=note],[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
+body.ph:not(.tab):is([data-ph=note]:is(.tb-on:not(.nk),.chs-on,.bs-on),[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
 body.ph:is(.kb,.onb-open,:is(.o-lock,#_._),:is(.o-setp,#_._)) #pb{display:none}
 .pb-s{position:absolute;left:0;top:-2px;overflow:visible;filter:drop-shadow(0 -4px 14px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.28)))}.pb-s path{fill:var(--bar);stroke:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.07));stroke-width:1}
 #pb button{position:relative;pointer-events:auto;border:0;padding:0;background:none;outline-offset:-4px}
@@ -168,7 +168,7 @@ body.ph .pi>svg,body.ph .pi>.folic{margin-top:3px}
 
 /* avisos */
 body.ph #toast{bottom:calc(var(--pbh) + 38px);padding:11px 18px;font-size:14px;line-height:1.35;border-radius:24px}
-body.ph[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.tb-on #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
+body.ph.tab[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.nk #tb{display:none!important}body.ph.tb-on:not(.nk) #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
 body.ph:not(.tab) #find{top:calc(52px + var(--sat));left:8px;right:8px;width:auto;transform:none}
 body.ph #dkpill{bottom:calc(var(--pbh) + 12px)}
 @media (prefers-reduced-motion:reduce){body.ph #main.phin{animation:none}}

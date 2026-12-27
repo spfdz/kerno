@@ -190,6 +190,37 @@ pub fn logical_cores() -> usize {
     std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4)
 }
 
+/// One of the engines, ready to be given its options. On Android its libraries are not found by themselves: the system
+/// only looks in its own folders.
+pub fn engine(bin: &std::path::Path) -> Command {
+    let mut cmd = Command::new(bin);
+    if let Some(dir) = bin.parent() {
+        cmd.current_dir(dir);
+        #[cfg(target_os = "android")]
+        cmd.env("LD_LIBRARY_PATH", dir);
+    }
+    cmd
+}
+
+/// The fast cores of a phone. With the small ones too it goes slower: the rest wait for them at every step.
+#[cfg(target_os = "android")]
+pub fn cores() -> usize {
+    let top: Vec<u64> = (0..logical_cores())
+        .filter_map(|i| std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq")).ok()?.trim().parse().ok())
+        .collect();
+    fast_cores(&top, logical_cores())
+}
+
+/// Those that reach at least three quarters of the speed of the fastest one.
+#[cfg(any(test, target_os = "android"))]
+fn fast_cores(speeds: &[u64], all: usize) -> usize {
+    match speeds.iter().max() {
+        Some(best) => speeds.iter().filter(|s| **s * 4 >= *best * 3).count().clamp(2, 6),
+        None => (all / 2).clamp(1, 4),
+    }
+}
+
+#[cfg(not(target_os = "android"))]
 pub fn cores() -> usize {
     sysinfo::System::new()
         .physical_core_count()
@@ -199,7 +230,8 @@ pub fn cores() -> usize {
 
 /// The best model this computer can run comfortably.
 pub fn recommended(ram: u64, _vram_mb: u64) -> &'static str {
-    if ram >= 8 {
+    // a phone shares its memory with everything else, and Android closes whoever takes too much
+    if ram >= 8 && !cfg!(target_os = "android") {
         "avanzado"
     } else {
         "ligero"
@@ -297,11 +329,8 @@ impl Ai {
                 let out_path = self.models_dir.join("devices.txt");
                 let f = std::fs::File::create(&out_path).ok()?;
                 let f2 = f.try_clone().ok()?;
-                let mut cmd = Command::new(&self.server_bin);
+                let mut cmd = engine(&self.server_bin);
                 cmd.arg("--list-devices").stdin(Stdio::null()).stdout(Stdio::from(f)).stderr(Stdio::from(f2));
-                if let Some(dir) = self.server_bin.parent() {
-                    cmd.current_dir(dir);
-                }
                 #[cfg(windows)]
                 {
                     use std::os::windows::process::CommandExt;
@@ -598,13 +627,15 @@ impl Ai {
         let key: String = (0..32).map(|_| format!("{:x}", rand::random::<u8>() % 16)).collect();
         let safe = level >= 6;
         let threads = if safe { cores().min(4) } else { cores() }.to_string();
-        let logical = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).max(cores()).to_string();
-        let mut cmd = Command::new(&self.server_bin);
+        let logical = if cfg!(target_os = "android") { cores() } else { logical_cores().max(cores()) }.to_string();
+        // half the conversation memory on a phone: the page asks for less there too (roomy, in src/desktop.js)
+        let ctx = if cfg!(target_os = "android") { m.ctx.min(4096) } else { m.ctx };
+        let mut cmd = engine(&self.server_bin);
         cmd.arg("-m")
             .arg(self.path_of(m))
             .args(["--host", "127.0.0.1", "--port", &port.to_string()])
             .args(["--api-key", &key])
-            .args(["-c", &m.ctx.to_string(), "-t", &threads, "-ngl", match level { 0 => "auto", 1 => "99", _ => "0" }])
+            .args(["-c", &ctx.to_string(), "-t", &threads, "-ngl", match level { 0 => "auto", 1 => "99", _ => "0" }])
             .args(["--no-webui", "--jinja", "--reasoning", "off"])
             .args(["--parallel", "1"])
             .args(if safe { &["--fit", "off", "--load-mode", "none", "--no-repack", "--no-warmup"][..] } else { &[][..] })
@@ -626,9 +657,6 @@ impl Ai {
             Err(_) => {
                 cmd.stdout(Stdio::null()).stderr(Stdio::null());
             }
-        }
-        if let Some(dir) = self.server_bin.parent() {
-            cmd.current_dir(dir);
         }
         #[cfg(windows)]
         {
@@ -1109,6 +1137,14 @@ mod tests {
         assert_eq!(ai.chat(&quiet, "ligero", "r2", json!([]), 50, 0.1, false, None, false).await.unwrap(), "canción");
         ai.stop();
         let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_phone_works_with_its_fast_cores() {
+        // a Galaxy S22: one at 3.0 GHz, three at 2.5 and four small ones
+        assert_eq!(fast_cores(&[1785600, 1785600, 1785600, 1785600, 2515200, 2515200, 2515200, 2995200], 8), 4);
+        assert_eq!(fast_cores(&[2000000; 8], 8), 6);
+        assert_eq!(fast_cores(&[], 8), 4);
     }
 
     #[test]

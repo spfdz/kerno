@@ -1,7 +1,7 @@
 {
   "name": "kerno",
-  "version": "0.5.14",
-  "description": "Notes that help you remember. Fast, private, minimalist notes with built-in spaced repetition.",
+  "version": "0.6.0",
+  "description": "You write. Kerno sorts it out. Free, private notes that put every task, date and idea where it belongs.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",

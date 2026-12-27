@@ -14,6 +14,7 @@ body.ph #tbar{display:none}
 #wc{position:fixed;top:0;right:0;z-index:calc(var(--z-top) + 5);display:flex;height:calc(var(--tb) - 1px);color:var(--ink-h)}#wc[hidden],body.ph #wc{display:none}
 #wc button{display:grid;place-items:center;width:46px;height:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:default;transition:background var(--t1)}#wc button:hover{background:var(--hov)}#wc button:active{background:var(--sel)}#wc [data-w=close]:hover{background:#c42b1c;color:#fff}#wc [data-w=close]:active{background:#b3271a;color:#fff}
 #wc svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+html.lnx:not(.w-max)::after{content:'';position:fixed;inset:0;border:1px solid var(--line);pointer-events:none;z-index:var(--z-top)}
 html.w-off :is(#tbar .ib,#wc button:not(:hover)) svg{opacity:.55}
 .cap{position:relative;display:flex;flex:none;margin-right:6px;padding:3px;border-radius:var(--rf);background:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.055))}
 .cap .ind{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--rf);background:var(--bg3);box-shadow:0 0 0 1px var(--line),var(--sh1);transition:transform var(--t3) var(--e),width var(--t3) var(--e)}

@@ -8,147 +8,185 @@
 <h1 align="center">Kerno</h1>
 
 <p align="center">
-  <b>Notes that help you remember.</b><br>
-  Fast, private, minimalist notes with built-in spaced repetition.<br>
-  No account. No internet. The whole app is 32 MB.
+  <b>You write. Kerno sorts it out.</b><br>
+  Notes that put every task, date and idea where it belongs.<br>
+  Free, with no account and no internet. On Windows, Linux and Android.
 </p>
 
 <p align="center">
-  <a href="https://spfdz.github.io/kerno/"><b>Try the web demo</b></a> ·
-  <a href="https://github.com/spfdz/kerno/releases">Download</a> ·
+  <a href="#download"><b>Download</b></a> ·
+  <a href="https://spfdz.github.io/kerno/app/"><b>Try it in the browser</b></a> ·
+  <a href="https://spfdz.github.io/kerno/">Website</a> ·
   <a href="README.es.md">Español</a>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/works-offline-success" alt="Works offline">
-  <img src="https://img.shields.io/badge/web%20demo-1.4%20MB-lightgrey" alt="Web demo: about 1.4 MB">
-  <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/spfdz/kerno/releases/latest"><img src="https://img.shields.io/github/v/release/spfdz/kerno?label=version&color=0071e3" alt="Latest version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-0071e3" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/spfdz/kerno/actions/workflows/ci.yml"><img src="https://github.com/spfdz/kerno/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.png">
-    <img src="assets/hero-en-light.png" alt="Kerno with the sidebar open and a project note with a table and a chart" width="860">
-  </picture>
+  <a href="https://spfdz.github.io/kerno/"><img src="assets/film-en.gif" alt="Kerno in use: a line is written, its date goes to the calendar, a task is ticked and a question about a table is answered offline" width="860"></a>
 </p>
+
+<p align="center"><a href="https://spfdz.github.io/kerno/">Watch the 35-second film, with sound, on the website</a></p>
 
 ## Why Kerno
 
-Most note apps make you choose: a fast, clean place to write, or a serious tool to study. Kerno is both.
+- **Nothing to file.** Write "Dinner with Marta on Friday at 21:00" in any note and it is on its day. Tasks go to your list, ideas to their place.
+- **An assistant that stays at home.** KernoAI writes, summarises, translates and answers from your notes on your own device, with the wifi off. It is optional.
+- **Only yours.** No account, no server, no ads, no telemetry. AES-256 encryption if you want it. Kerno only asks the internet whether there is a new version, and that can be turned off ([privacy](PRIVACY.md)).
+- **It helps you remember.** Write `question :: answer` and it becomes a card that comes back just before you would forget it.
 
-- **Open and write.** Kerno always opens on a blank note. If you close it without typing, it disappears.
-- **Say it, and it is on its day.** "Tomorrow call Ana and buy bread, and on Thursday at five, dentist": three things, each on its own day, without filing anything.
-- **Study while you take notes.** Write `question :: answer` and it becomes a flashcard. Hide a detail with `{{…}}`. Kerno schedules reviews with **FSRS**, the modern spaced-repetition algorithm used by Anki, and asks you each card just before you would forget it.
-- **Yours, and only yours.** No accounts, no servers, no telemetry. Everything stays on your device, with optional AES-256 encryption.
+## Download
 
-<p align="center">
-  <img src="assets/demo.gif" alt="Writing a note with a callout, a flashcard and a task, then reviewing the card" width="760">
-</p>
+| | From the [latest release](https://github.com/spfdz/kerno/releases/latest) |
+|---|---|
+| **Windows** 10, 11 | `Kerno_x.y.z_x64-setup.exe` |
+| **Android** 9 or newer | `Kerno_x.y.z_android.apk`. Open it on the phone and let your browser install apps when Android asks |
+| **Linux** | `Kerno_x.y.z_amd64.AppImage` for any, `.deb` for Debian, Ubuntu and Mint, `.rpm` for Fedora and openSUSE |
+| **Any browser** | [Open the web version](https://spfdz.github.io/kerno/app/), or download `index.html` and open it: one file, also from a USB stick. Without KernoAI or sync |
 
-## Features
+If Windows says "Windows protected your PC", choose **More info → Run anyway**: Kerno is not signed yet.
 
-**Writing**
-- Select text across paragraphs, lists and tables and delete, copy, move or format it, like in any editor.
-- Type `/` for headings, tasks, callouts, code, tables and formulas.
-- Pictures: paste or drag as many as you like and they arrange themselves. Pull a corner to change the size, drop them beside the text, crop them.
-- Markdown shortcuts as you type: `#`, `-`, `[]`, `>`, `---`, ` ``` `, `$$`.
-- Smart typing: `->` becomes →, `@today` or `@friday` become dates, sentences start with a capital letter. Press Backspace to undo any of them.
-- Colour for the letters or their background, eight of each, that you see while you write. They are kept in the PDF, in Markdown and when you copy.
-- See a note as big as you need: `Ctrl` and the wheel, or two fingers. Text, tables and charts grow together.
-- Links between notes with `[[Note]]` and backlinks, `#tags`, folders with the icon you choose, pinned notes, and 360 icons drawn for Kerno.
-- Undo history, version history, trash with restore, find and replace.
+The apps tell you when there is a new version, and install it only if you ask. Your notes are files on your device, with a daily backup.
 
-**Tables, charts and templates**
-- Tables with text, number, money, date, status, list, checkbox, star and progress columns. Sort, filter and edit them in place.
-- See any table as a **board**: move the cards from "To do" to "Done" with your finger or the mouse, and open one to change everything in it. It is the same table, so charts and dates go on working.
-- Columns that calculate: add up another table, compare, get a weighted average or a percentage, without writing formulas.
-- Dates in a table show up in Home, on their day, and any row can open as its own note.
-- Seven kinds of charts, made and changed by touching them. Press +, choose a drawing, or just write "electricity 40, water 25"; then tap a bar and type. They can follow a table, compare several series and show a target. Save or copy any of them as an image.
-- Thirty-two templates that do the work, from weekly to-dos, the menu and the shopping list to finances, invoices, trips, exams and a thesis. You see each one before choosing it, they ask what they need, and they start the next week, month or year from the last one. Yours work the same way: turn any note into a template.
+## What it does
 
-<p align="center">
-  <img src="assets/charts-en.png" alt="A bar chart whose number is being changed on the bar itself, and a ring chart below" width="49%">
-  <img src="assets/templates-en.png" alt="The template store: a small picture of each note, sorted by place" width="49%">
-</p>
+### Home: everything that has a day
 
-<p align="center">
-  <img src="assets/template-finances-en.png" alt="The monthly finances template: figures, expenses and budget that add up by themselves" width="49%">
-  <img src="assets/template-project-en.png" alt="The project template: tasks with owner and date, and the progress of each person" width="49%">
-</p>
-
-**Home**
-- One place for what comes from all your notes: today and the next seven days, a calendar, your tasks and your ideas.
-- Write in it, or speak: "Dentist on Thursday at 5". Kerno sees whether it is a task, an appointment or an idea, and when it is. Say several things at once and each goes to its day.
-- **Tasks that repeat**: write "Take the bins out every Monday". Tick it, and it is back on Monday by itself.
-- **Select several notes** to pin, move, archive or delete them at once, or to start a chat about them.
-- **A search that finds it.** Even with a typo, with the lines where it is, filters by folder, tag, date or content, and arrows inside the note.
-- **Swipe a note** in the list to pin it, archive it or delete it. What you archive leaves your lists and is still found when you search.
-- Nothing to file. Write "Call Ana on Friday" in any note and it shows up on its day. Tick it in either place.
-- A calendar by month or by week. Drag anything to another day, and undo it with one click.
+Today, the next seven days, a calendar, your tasks and your ideas, gathered from all your notes. Write or speak in it: "Tomorrow call Ana and buy bread, and on Thursday at five, dentist" is three things, each on its day.
 
 <p align="center">
   <img src="assets/home-en.png" alt="Home: a line being written with its day already found, what is late, what is for today and the next seven days" width="860">
 </p>
 
-**As much or as little as you want**
-- **Reminders.** A Windows notification the day before each task, even with Kerno’s window closed. Write `=2h=` or `=2d=` next to a task to change how long before.
-- **Quick note.** A shortcut opens a small window over any program, and what you write there is a new note.
-- Two modes with the same notes: Full and Simple (open it and write). Turn any piece on or off; nothing is deleted.
+<details>
+<summary>More about Home and tasks</summary>
 
-**On your phone and your tablet**
-- The web version has its own layout for each: a bar at the bottom and buttons right above the keyboard on a phone, the list and the note side by side on a tablet.
-- Hold a note to see what matters in it now, without opening it.
+- A calendar by month or by week. Drag anything to another day, and undo it with one click.
+- Tasks that repeat: write "Take the bins out every Monday", tick it, and it is back on Monday.
+- Reminders the day before, even with Kerno closed. Write `=2h=` or `=2d=` next to a task to change how long before.
+- Quick note: a shortcut opens a small window over any program, and what you write there is a new note.
+- Search that finds it even with a typo, with filters by folder, tag, date or content.
+- Select several notes to pin, move, archive or delete them at once, or to start a chat about them.
+- Two modes with the same notes: Full and Simple. Turn any piece on or off; nothing is deleted.
+
+</details>
+
+### Writing: a page that keeps up with you
+
+Kerno opens on a blank note. Type `/` for headings, tasks, tables, charts, code and formulas, or use Markdown as you write. If you close it without typing, the note disappears.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.png">
+    <img src="assets/hero-en-light.png" alt="A project note with a table and a chart, and the sidebar open" width="860">
+  </picture>
+</p>
+
+<details>
+<summary>More about writing</summary>
+
+- Select text across paragraphs, lists and tables and delete, copy, move or format it, like in any editor.
+- Pictures: paste or drag as many as you like and they arrange themselves. Resize them, crop them or drop them beside the text.
+- Smart typing: `->` becomes →, `@today` or `@friday` become dates. Press Backspace to undo any of them.
+- Eight colours for the letters and eight for their background, kept in the PDF, in Markdown and when you copy.
+- `Ctrl` and the wheel, or two fingers, to see a note as big as you need.
+- Links between notes with `[[Note]]` and backlinks, `#tags`, folders inside folders, pinned notes and 360 icons drawn for Kerno.
+- Reading mode, undo history, version history, trash with restore, find and replace.
+
+</details>
+
+### Tables, charts and templates
+
+Tables that calculate, charts you change by touching them, and thirty-two templates that do the work, from the weekly to-dos to the monthly finances.
+
+<p align="center">
+  <img src="assets/charts-en.png" alt="A bar chart whose number is being changed on the bar itself, and a ring chart below" width="49%">
+  <img src="assets/template-finances-en.png" alt="The monthly finances template: figures, expenses and budget that add up by themselves" width="49%">
+</p>
+
+<details>
+<summary>More about tables, charts and templates</summary>
+
+- Columns for text, numbers, money, dates, status, lists, checkboxes, stars and progress. Sort, filter and edit them in place.
+- See any table as a board and move the cards from "To do" to "Done". Any row can open as its own note.
+- Columns that add up another table, compare, or get a weighted average or a percentage, without writing formulas.
+- Seven kinds of charts. Choose a drawing or just write "electricity 40, water 25"; then tap a bar and type. They can follow a table and show a target.
+- Templates ask what they need and start the next week, month or year from the last one. Turn any note of yours into a template.
+
+</details>
+
+### KernoAI: your assistant, without the cloud
+
+Ask your notes and see where each answer comes from. Dictate in 99 languages. Take the text out of a photo. All of it on your Windows, Linux or Android device, without internet.
+
+<p align="center">
+  <img src="assets/ask-en.png" alt="A question about a table, answered with the sum and the rows it comes from" width="49%">
+  <img src="assets/dictate-en.png" alt="Dictating a note: the text appears while you speak" width="49%">
+</p>
+
+<details>
+<summary>More about KernoAI</summary>
+
+- `Ctrl+J` to write, fix, summarise, extract tasks, make tables and cards, or translate into twenty languages. Then ask for changes: "shorter", "in Spanish".
+- `Ctrl+D` to dictate. It recognises the language by itself and understands orders such as "new task" or "new line". It turns recorded audio into text too.
+- Chat about all your notes, or only the ones you choose. A change waits in the note, in grey, until you keep it or delete it.
+- What your tables add up to, or what is on today, is worked out by Kerno itself, not guessed by the model.
+- Receipts, posters, pages and handwriting: search finds what your photos say, and one tap puts the text in the note.
+- You decide whether to install it. The models start at 190 MB for dictation and 1.1 GB for the assistant, and one button deletes them.
+
+</details>
+
+### On your phone and your computer
+
+Point your phone at the code your computer shows. From then on both have the same notes, synced over your own wifi, encrypted, without an account or a server.
 
 <p align="center">
   <img src="assets/devices-en.png" alt="Kerno on a tablet, with the list and the note side by side, and on two phones: a trip with its photos, and Home" width="860">
 </p>
 
-**Studying**
-- Practice exams from your cards, marked out of 10. What you miss comes back in today’s review.
-- Cards with `::`, two-way cards with `:::`, multi-line answers and hidden details.
-- FSRS scheduling with a memory target (80–95 %) and an optional exam date.
-- Recall prediction on every card, streaks and a 7-day forecast.
+<details>
+<summary>More about the phone and the tablet</summary>
 
-**KernoAI, the local AI (desktop app)**
-- **Dictate in 99 languages.** Press `Ctrl+D` and speak: the text appears where the cursor is, with its punctuation. It recognises the language by itself and understands orders such as “new task” or “new line”. It turns recorded audio into text too.
-- **Chat with your notes.** Ask about all of them, or about the notes and folders you choose, and see where each answer comes from. Ask for a change and it waits in the note, in grey, until you keep it, replace the old text or delete it.
-- **Ask for what you need** with `Ctrl+J`: write, fix, summarise, extract tasks, make tables and cards, or translate a sentence or the whole note into twenty languages. Then ask for changes: “shorter”, “in Spanish”.
-- **The text in your photos.** Kerno reads receipts, posters, pages and handwriting on your device: search finds them, and one tap puts the text in the note, with prices as a table.
-- **Tell it to remember.** "Remind me to call Ana tomorrow and buy bread": two tasks, written down at once from any note.
-- **Ask your notes.** It answers from what you wrote and tells you where it comes from. What your tables add up to, what is on today or how to do something in Kerno is answered by the program itself, at once and without mistakes.
-- Everything runs offline, on your computer. It is optional: Kerno is 32 MB, and the models (from 190 MB for dictation and 1.1 GB for the assistant) are installed separately and deleted with one button.
+- The Android app has KernoAI and dictation, reminders with Kerno closed, and your notes locked behind your fingerprint.
+- Send it a text, a link or a photo from another app and it becomes a note.
+- A layout of its own for each: a bar at the bottom and buttons right above the keyboard on a phone, the list and the note side by side on a tablet.
+
+</details>
+
+### Studying: what you write, you remember
+
+Write `question :: answer`, or hide a detail with `{{…}}`, and Kerno asks you when it is time, with FSRS, the spaced-repetition algorithm that Anki also uses.
 
 <p align="center">
-  <img src="assets/dictate-en.png" alt="Dictating a note: the text appears while you speak" width="49%">
-  <img src="assets/ask-en.png" alt="A question about a table, answered with the sum and the rows it comes from" width="49%">
+  <img src="assets/review-en.png" alt="A flashcard with its answer and the four ways to rate it" width="860">
 </p>
 
-**Yours**
-- Start with everything or only the essentials (Simple), and turn each piece on or off.
+<details>
+<summary>More about studying</summary>
 
-**Keyboard first**
-- Everything works without a mouse: `Ctrl+K` search, `Ctrl+.` sidebar, `Alt+N` new note, `Alt+R` review, `F1` for all shortcuts.
+- Practice exams from your cards, marked out of 10. What you miss comes back in today's review.
+- Two-way cards with `:::`, answers of several lines, a memory target and an optional exam date.
+- How likely you are to remember each card, streaks and the next seven days.
 
-**Private and portable**
-- Works fully offline. Optional password for all of Kerno or only for the notes you choose, with AES-256-GCM.
-- Encrypted backups, export to Markdown, PDF in any language or a `.zip` of all notes, import from Obsidian.
-- In the desktop app, your notes can also live in a folder of Markdown files, even one that Obsidian already uses. What you change in one place shows up in the other, and the properties of your files stay as they were.
-- The web demo is a single HTML file of about 1.4 MB (around 520 KB when the browser downloads it compressed), with its font and its icons inside. The desktop app is built with Tauri and adds what a browser cannot offer: files on disk, local AI and sync between your computers.
+</details>
 
-<p align="center">
-  <img src="assets/slash-en.png" alt="The command menu that opens with a slash" width="49%">
-  <img src="assets/review-en.png" alt="A flashcard with its answer and the four ways to rate it" width="49%">
-</p>
+### Your notes come with you, and can leave
 
-## Try it
-
-- **Web demo:** <https://spfdz.github.io/kerno/>. Your notes are stored in your browser, on your device.
-- **Offline copy:** download `index.html` from the [latest release](https://github.com/spfdz/kerno/releases) and open it in any modern browser. It works from a USB stick too.
-
-> **Desktop app (Windows, beta):** download `Kerno_x.y.z_x64-setup.exe` from the [latest release](https://github.com/spfdz/kerno/releases). It saves your notes as files on your computer with a daily backup, can mirror every note as a Markdown file in a folder you choose, is 32 MB, and syncs between your computers over wifi, end-to-end encrypted. macOS and Linux are next.
+- **Bring them** from Notion, Google Keep, Evernote, Obsidian, Joplin, Word and more, with their photos, dates, tags and folders. You see what there is before anything is created, and it can be undone.
+- **Take them** as Markdown, PDF or a `.zip` with everything, or in an encrypted backup.
+- **Keep them as files.** On the computer, your notes can live in a folder of Markdown files, even one that Obsidian already uses.
+- **Lock them** with a password for all of Kerno or only for the notes you choose, with AES-256-GCM.
 
 ## Keyboard shortcuts
+
+Everything works without a mouse. `F1` shows them all.
+
+<details>
+<summary>The ones you will use most</summary>
 
 | Action | Shortcut |
 |---|---|
@@ -156,20 +194,21 @@ Most note apps make you choose: a fast, clean place to write, or a serious tool 
 | New note | `Alt+N` |
 | Sidebar | `Ctrl+.` |
 | Reading mode, review | `Alt+L`, `Alt+R` |
+| KernoAI, dictate | `Ctrl+J`, `Ctrl+D` |
 | Find and replace | `Ctrl+F` |
 | Bold, italic, code | `Ctrl+B`, `Ctrl+I`, `Ctrl+E` |
 | Strikethrough, highlight | `Ctrl+Shift+S`, `Ctrl+Shift+H` |
 | Headings, normal text | `Ctrl+Shift+1/2/3`, `Ctrl+Shift+0` |
-| KernoAI, dictate | `Ctrl+J`, `Ctrl+D` |
 | See the note bigger, smaller, as it was | `Ctrl++`, `Ctrl+-`, `Ctrl+0` |
 | Export to PDF | `Ctrl+P` |
-| All shortcuts | `F1` |
 
-On macOS use `⌘` instead of `Ctrl` and `⌥` instead of `Alt`.
+In a browser on a Mac, use `⌘` instead of `Ctrl` and `⌥` instead of `Alt`.
 
-## Build from source
+</details>
 
-Kerno has no runtime dependencies. You only need [Node.js](https://nodejs.org) 18 or newer.
+## Build it yourself
+
+The web version is one HTML file of about 2 MB (730 KB compressed), with its font and icons inside and no runtime dependencies. You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
 git clone https://github.com/spfdz/kerno.git
@@ -177,9 +216,7 @@ cd kerno
 npm run build      # writes dist/index.html and docs/app/index.html
 ```
 
-Open `dist/index.html` in your browser.
-
-To run the checks and the browser tests:
+Open `dist/index.html` in your browser. To run the tests:
 
 ```bash
 npm install
@@ -188,36 +225,41 @@ npm run check
 npm test
 ```
 
-### Project layout
+The apps are made with [Tauri](https://tauri.app) and Rust, and GitHub builds the three of them together ([the workflow](.github/workflows/desktop.yml), [notes for Android](docs/android.md)).
+
+<details>
+<summary>Project layout</summary>
 
 ```
 src/kerno.html                 the page: it says in which order the pieces go
 src/app/, src/styles/          the app and how it looks, one file per topic
 src/*.js                       Home, dates, charts, templates and icons
-src/desktop.js                 what only the desktop app has: files, local AI, dictation, sync
+src/desktop.js                 what only the apps have: files, local AI, dictation, sync
+src/android.js                 what a phone does in its own way
 src/fonts/                     the Inter font (OFL) and the metrics used by the PDF export
 ocr/                           what reads the text in photos (PP-OCRv6 on ONNX Runtime)
-src-tauri/                     the desktop app (Rust)
-scripts/build.mjs              builds the single-file app
-scripts/check.mjs              checks that the JavaScript parses
-scripts/screenshots.mjs        takes the pictures of this page
+src-tauri/                     the apps for Windows, Linux and Android (Rust)
+scripts/                       builds, checks, engines of KernoAI and the pictures of this page
 tests/                         browser tests (Playwright)
-docs/index.html                the project website (GitHub Pages)
-docs/app/                      the web demo
-assets/                        logo, screenshots and demo GIF
+docs/                          the website (GitHub Pages)
+docs/app/                      the web version of Kerno
+assets/                        logo, pictures and film of this page
 ```
 
-## Roadmap
+</details>
 
-- [x] Windows desktop app: files on disk, Markdown folder, local AI, wifi sync
-- [ ] macOS and Linux desktop apps
-- [ ] Mobile apps, with the same sync over your own Wi-Fi
-- [x] Split the source into one file per topic
-- [x] Project website
+## What comes next
+
+- [x] Windows, Linux and Android
+- [x] Sync between your devices over your own wifi
+- [x] Bring your notes from other apps
+- [ ] macOS and iPhone
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. For security issues, see [SECURITY.md](SECURITY.md).
+Ideas, bug reports and pull requests are welcome: [open an issue](https://github.com/spfdz/kerno/issues) or read [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, see [SECURITY.md](SECURITY.md).
+
+If Kerno is useful to you, a star helps other people find it.
 
 ## License
 

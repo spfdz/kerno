@@ -13,9 +13,10 @@ async function open(browser, o = {}, none = false) {
   await page.goto(DESK);
   await page.click('[data-ob=skip]');
   await page.evaluate((none) => {
-    const S = __kerno.S(), D = 864e5, now = Date.now(), c = (id, ago, title, u, a, o = {}) => ({ id, t: now - ago, title, notes: [], folders: [], msgs: [{ r: 'u', x: u }, { r: 'a', x: a }], ...o });
+    const S = __kerno.S(), D = 864e5, now = Date.now(), today = Math.min(2 * 36e5, (now - new Date().setHours(0, 0, 0, 0)) / 2), // also just after midnight
+       c = (id, ago, title, u, a, o = {}) => ({ id, t: now - ago, title, notes: [], folders: [], msgs: [{ r: 'u', x: u }, { r: 'a', x: a }], ...o });
     __kerno.mkNote(['Garden', 'Tomatoes are planted in april']);
-    if (!none) S.chats = [c('a', 2 * 36e5, 'Tomatoes', 'When do I plant them?', 'In **April**, near the wall.'), c('b', D, 'Trip to Rome', 'What is left?', 'Book the hotel by the station.'), c('d', 60 * D, 'Old recipes', 'A soup', 'Lentil soup.')];
+    if (!none) S.chats = [c('a', today, 'Tomatoes', 'When do I plant them?', 'In **April**, near the wall.'), c('b', D, 'Trip to Rome', 'What is left?', 'Book the hotel by the station.'), c('d', 60 * D, 'Old recipes', 'A soup', 'Lentil soup.')];
     __kerno.save();
   }, none);
   if (o.isMobile) { await page.tap('#pt [data-pt=back]'); await page.locator('#pb [data-pb=chat]').tap(); } else await page.evaluate(() => document.querySelector('#sb [data-nav=chat]').click());

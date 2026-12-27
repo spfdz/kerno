@@ -256,8 +256,8 @@ function phSync() {
   phDraw();
   const w = phChat() ? 'chat' : phWhere(), B = document.body;
   phDock(w === 'chat' && !PH.tab);
-  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = /^(note|study)$/.test(B.dataset.ph || '') && !/^(note|study)$/.test(w); B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
-  const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || (PH.tab && w === 'note') ? 'notes' : w === 'study' ? 'review' : w;
+  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = B.dataset.ph === 'study' && w !== 'study'; B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
+  const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || w === 'note' ? 'notes' : w === 'study' ? 'review' : w;
   B.classList.toggle('pt-back', !PH.tab || PH.stack.length > 0);
   pbEl.querySelectorAll('[data-pb]').forEach(b => { const on = b.dataset.pb === tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const due = pbEl.querySelector('em');
@@ -351,6 +351,8 @@ function phVV() {
   s.setProperty('--vvh', (v && k && !cut ? Math.round(v.height) : PH.low) + 'px');
   document.body.classList.toggle('kb', on && (seen || PH.blind || !!pan));
   document.body.classList.toggle('kbg', !!guess && PH.pan !== 1);
+  // se puede escribir pero no hay teclado en la pantalla (la app acaba de abrirse, o hay uno de verdad): sus botones no pintan nada
+  document.body.classList.toggle('nk', on && !seen && !PH.blind && !pan && (!!PH.last || document.documentElement.classList.contains('droid')) && performance.now() - (PH.fo || 0) > 480);
   document.body.classList.toggle('pan', pan === 1);
   if (guess) kbfEl.querySelector('b').textContent = LX('Toca aquí para terminar de escribir', 'Tap here to finish writing');
   if (up && !tbEl.hidden) tbSlide(true);
@@ -433,7 +435,7 @@ window.visualViewport?.addEventListener('resize', phVV);
 window.visualViewport?.addEventListener('scroll', phVV);
 // sin esto, la tecla de abajo a la derecha dice «Siguiente» y salta de campo en vez de hacer lo que toca
 addEventListener('focusin', e => { const t = e.target; if (PH.on && t.tagName === 'INPUT' && phText(t) && !t.enterKeyHint) t.enterKeyHint = t.type === 'search' || /^(pq|fq|tgq|setq)$/.test(t.id) ? 'search' : t.closest('.ta-chips,.ta-pairs,#chs,.tbx') ? 'enter' : 'done'; }, true);
-addEventListener('focusin', () => { if (PH.on) phVV(); setTimeout(phVV, 60); });
+addEventListener('focusin', () => { PH.fo = performance.now(); if (PH.on) phVV(); setTimeout(phVV, 60); setTimeout(phVV, 500); });
 addEventListener('focusout', () => setTimeout(phVV, 60));
 // lo que se escribe queda siempre a la vista: entre lo que hay fijo arriba y los botones o el teclado
 function phReveal(el) {

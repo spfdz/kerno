@@ -19,9 +19,36 @@ pub fn stays() -> bool {
     ON.load(Ordering::SeqCst) && !QUIT.load(Ordering::SeqCst)
 }
 
-/// Started with Windows: it waits next to the clock, without a window.
+/// Started with the computer: it waits next to the clock, without a window.
 pub fn from_startup() -> bool {
     std::env::args().any(|a| a == "--hidden")
+}
+
+/// Opened while it was already open. `--jot` shows the small window: under Wayland programs cannot have shortcuts of
+/// their own, and the one the person makes in the settings of the system calls it this way.
+pub fn again(app: &AppHandle, args: &[String]) {
+    if args.iter().any(|a| a == "--jot") && app.get_webview_window(ID).is_some() {
+        let app = app.clone();
+        std::thread::spawn(move || toggle(&app));
+    } else {
+        open_main(app);
+    }
+}
+
+fn wayland() -> bool {
+    cfg!(target_os = "linux") && std::env::var_os("WAYLAND_DISPLAY").is_some()
+}
+
+/// On Linux the icon next to the clock needs a library that some systems do not bring, and asking for it without it
+/// would close Kerno.
+fn has_tray() -> bool {
+    #[cfg(target_os = "linux")]
+    return ["libayatana-appindicator3.so.1", "libappindicator3.so.1"]
+        .iter()
+        // SAFETY: it only finds out whether the library is there; it is the same one the icon opens afterwards.
+        .any(|n| unsafe { libloading::Library::new(n) }.map(std::mem::forget).is_ok());
+    #[cfg(not(target_os = "linux"))]
+    true
 }
 
 pub fn open_main(app: &AppHandle) {
@@ -101,14 +128,16 @@ pub async fn quick_set(app: AppHandle, on: bool, keys: String, look: String) -> 
         }
         return Ok(());
     }
-    gs.on_shortcut(keys.as_str(), |app, _, e| {
+    let set = gs.on_shortcut(keys.as_str(), |app, _, e| {
         if e.state == ShortcutState::Pressed {
             // on another thread: here it would wait for the same loop that has to answer
             let app = app.clone();
             std::thread::spawn(move || toggle(&app));
         }
-    })
-    .map_err(|_| "taken".to_string())?;
+    });
+    if !wayland() {
+        set.map_err(|_| "taken".to_string())?;
+    }
     match app.get_webview_window(ID) {
         Some(_) => {
             let _ = app.emit_to(ID, "quick-look", &look);
@@ -136,6 +165,9 @@ pub async fn quick_set(app: AppHandle, on: bool, keys: String, look: String) -> 
 pub async fn background_set(app: AppHandle, on: bool, jot: bool, startup: bool, words: Vec<String>) -> Result<(), String> {
     let auto = app.autolaunch();
     if on {
+        if !has_tray() {
+            return Err("tray".into());
+        }
         let w = |i: usize, d: &str| words.get(i).cloned().unwrap_or_else(|| d.to_string());
         let j = w(1, "Jot something down");
         tray(&app, &w(0, "Open Kerno"), jot.then_some(j.as_str()), &w(2, "Quit")).map_err(|e| e.to_string())?;

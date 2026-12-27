@@ -51,17 +51,19 @@ function mdToBlocks(t){const out=[],open=[{at:0,st:[0]}];let buf=[],fence=false;
 function htmlToBlocks(html){const doc=new DOMParser().parseFromString(html,'text/html');const out=[];
  const inl=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.textContent.replace(/\s+/g,' ');else if(c.nodeType===1){const t=c.tagName,x=inl(c),tx=x.trim();
   if(t==='STRONG'||t==='B')s+=tx?x.replace(tx,`**${tx}**`):x;else if(t==='EM'||t==='I')s+=tx?x.replace(tx,`*${tx}*`):x;else if(t==='CODE')s+='`'+c.textContent+'`';else if(t==='S'||t==='DEL'||t==='STRIKE')s+=tx?`~~${tx}~~`:'';else if(t==='MARK')s+=tx?`==${tx}==`:'';else if(t==='BR')s+='\n';
-  else if(t==='A'){const h=c.getAttribute('href')||'';s+=/^https?:/.test(h)&&h!==tx?`${x} ${h}`:x}else if(t==='STYLE'||t==='SCRIPT'||t==='IMG')s+='';else{const st=c.getAttribute('style')||'';s+=tx&&/font-weight:\s*(bold|[6-9]00)/.test(st)?x.replace(tx,`**${tx}**`):x}}});return s};
+  else if(t==='A'){const h=c.getAttribute('href')||'';s+=/^https?:/.test(h)&&h!==tx?(tx&&!/[\[\]\n]/.test(tx)?x.replace(tx,`[${tx.replace(/[*`]/g,'')}](${h})`):`${x} ${h}`):x}else if(t==='STYLE'||t==='SCRIPT'||t==='IMG')s+='';else{const st=c.getAttribute('style')||'';s+=tx&&/font-weight:\s*(bold|[6-9]00)/.test(st)?x.replace(tx,`**${tx}**`):x}}});return s};
  const BLK=/^(P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|DIV|HR|SECTION|ARTICLE|LI|FIGURE|HEADER|FOOTER|MAIN)$/;
- const walk=(n,ind)=>{for(const c of n.children){const t=c.tagName;
+ // el texto suelto entre dos bloques, con sus negritas y enlaces, es un párrafo
+ const walk=(n,ind)=>{let run=[];const say=()=>{const x=run.length?inl({childNodes:run}).trim():'';run=[];if(x)out.push({text:x,indent:ind})};
+ for(const c of [...(n.childNodes||n.children)]){if(c.nodeType===3){run.push(c);continue}if(c.nodeType!==1)continue;const t=c.tagName;if(/^(STYLE|SCRIPT|META|TITLE|LINK|HEAD)$/.test(t))continue;if(!BLK.test(t)&&![...c.querySelectorAll('*')].some(x=>BLK.test(x.tagName))){run.push(c);continue}say();
   if(/^H[1-6]$/.test(t)){const x=inl(c).trim();if(x)out.push({text:'#'.repeat(Math.min(3,+t[1]))+' '+x.replace(/\*\*/g,''),indent:0})}
-  else if(t==='UL'||t==='OL'){let k=+(c.getAttribute('start')||1);for(const li of c.children){if(li.tagName!=='LI')continue;const clone=li.cloneNode(true);clone.querySelectorAll('ul,ol').forEach(x=>x.remove());const cb=clone.querySelector('input[type=checkbox]');const x=inl(clone).trim();const pre=cb?(cb.checked?'- [x] ':'- [ ] '):t==='OL'?(k++)+'. ':'- ';if(x||cb)out.push({text:pre+x,indent:ind});[...li.children].filter(y=>y.tagName==='UL'||y.tagName==='OL').forEach(y=>walk({children:[y]},ind+1))}}
+  else if(t==='UL'||t==='OL'){let k=+(c.getAttribute('start')||1);for(const li of c.children){if(li.tagName!=='LI')continue;const clone=li.cloneNode(true);clone.querySelectorAll('ul,ol').forEach(x=>x.remove());clone.querySelectorAll('p,div').forEach(x=>x.append(' '));const cb=clone.querySelector('input[type=checkbox]');const x=inl(clone).trim();const pre=cb?(cb.checked?'- [x] ':'- [ ] '):t==='OL'?(k++)+'. ':'- ';if(x||cb)out.push({text:pre+x,indent:ind});[...li.children].filter(y=>y.tagName==='UL'||y.tagName==='OL').forEach(y=>walk({children:[y]},ind+1))}}
   else if(t==='BLOCKQUOTE'){const x=inl(c).trim();if(x)out.push({text:'> '+x.replace(/\n+/g,' '),indent:ind})}
   else if(t==='PRE')out.push({text:'```\n'+c.textContent.replace(/\n$/,'')+'\n```',indent:ind});
   else if(t==='TABLE'){const rows=[...c.querySelectorAll('tr')].map(r=>[...r.children].map(td=>inl(td).trim().replace(/\n/g,' ')));if(rows.length)out.push({text:tableToMd(rows),indent:ind})}
   else if(t==='HR')out.push({text:'---',indent:ind});
-  else if([...c.children].some(x=>BLK.test(x.tagName)))walk(c,ind);
-  else if(t!=='STYLE'&&t!=='SCRIPT'&&t!=='META'&&t!=='TITLE'){const x=inl(c).trim();if(x)out.push({text:x,indent:ind})}}};
+  else if([...c.children].some(x=>BLK.test(x.tagName)||x.querySelector('p,h1,h2,h3,h4,h5,h6,ul,ol,div,table,pre,blockquote')))walk(c,ind);
+  else{const x=inl(c).trim();if(x)out.push({text:x,indent:ind})}}say()};
  walk(doc.body,0);
  if(!out.length){const x=inl(doc.body).trim();if(x)out.push({text:x,indent:0})}
  return out.flatMap(b=>/^(```|\|)/.test(b.text)?[b]:b.text.split('\n').map(l=>l.trim()).filter(Boolean).map((l,k)=>({text:l,indent:b.indent})))}

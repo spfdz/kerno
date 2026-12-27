@@ -58,7 +58,7 @@ body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){li
 @media (pointer:coarse) and (max-width:760px){html #setp .setn button[data-tab=atajos]{display:none}}
 @media (max-width:760px){
  html #setp .set{grid-template-columns:minmax(0,1fr);height:100%}
- html #setp .setn{border-right:0;background:var(--bg2);padding:max(14px,env(safe-area-inset-top)) 16px 30px}
+ html #setp .setn{border-right:0;background:var(--bg2);padding:max(14px,var(--sat)) 16px 30px}
  html #setp .setb{background:var(--bg2)}
  html #setp:not(.m-detail) .setb,html #setp.m-detail .setn{display:none}
  html #setp .sethd{padding:4px 0 12px}
@@ -74,7 +74,7 @@ body.lh-l #ed .blk:not(.t-title):not(.t-h1):not(.t-h2):not(.t-h3) :is(.c,.ed){li
  html #setp .setn button[data-tab]:active{background:var(--sel)}html #setp .setn button[data-tab]:focus-visible{outline-offset:-2px;border-radius:var(--r3)}
  html #setp .setn button[data-tab=general]{--tc:#8e8e93}html #setp .setn button[data-tab=editor]{--tc:#ff9f0a}html #setp .setn button[data-tab=repaso]{--tc:#30b0c7}html #setp .setn button[data-tab=ia]{--tc:#7c5cff}html #setp .setn button[data-tab=dispositivos]{--tc:#0a84ff}html #setp .setn button[data-tab=privacidad]{--tc:#34c759}html #setp .setn button[data-tab=copias]{--tc:#5e5ce6}html #setp .setn button[data-tab=atajos]{--tc:#636366}html #setp .setn button[data-tab=acerca]{--tc:#8e8e93}
  html #setp .setn button[data-tab].on svg{color:#fff}
- html .setbar{display:flex;position:sticky;top:0;z-index:2;margin:0 -16px 6px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ html .setbar{display:flex;position:sticky;top:0;z-index:2;margin:0 -16px 6px;padding:max(8px,var(--sat)) 8px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
  html .setback{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--acc-t);font:400 17px var(--sans);padding:6px 4px;cursor:pointer}
  html .setin{padding:0 16px 60px}
  html .sethead{margin:6px 0 16px}
