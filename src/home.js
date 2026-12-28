@@ -39,7 +39,8 @@ function openView(tab = homeTab(), o = {}) {
   renderSidebar();
   markStep('home');
   if (tab === 'books') setTimeout(bkTip, 900);
-  setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
+  // con el dedo no hace falta: solo dejaría un borde azul en la pestaña
+  if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
 }
 /* lo que se está mirando se pone al día cuando algo cambia desde la lista de notas */
 function refreshView() { if (VW.open) renderView(); else if (mode === 'review') renderReview(); }
