@@ -143,8 +143,18 @@ for (const lang of ['en', 'es'])
       await pg.waitForTimeout(300);
     }
     expect(names).toHaveLength(32);
+    const cdp = await pg.context().newCDPSession(pg); await cdp.send('Debugger.enable'); const src = {}; let stack = null;
+    cdp.on('Debugger.paused', (e) => { stack = e.callFrames.slice(0, 14).map((f) => `${f.functionName || '?'}@${f.location.lineNumber}:${f.location.columnNumber}`).join(' < '); });
+    let now = '', done = 0;
+    const watch = async (name) => { const k = ++done; await new Promise((r) => setTimeout(r, 20000)); if (k !== done) return;
+      const lim = (p, ms = 3000) => Promise.race([p, new Promise((r) => setTimeout(() => r('SIN RESPUESTA'), ms))]);
+      const st = await lim(pg.evaluate(() => JSON.stringify({ body: document.body.className, mdl: document.querySelector('#mdl').className + '|' + document.querySelector('#mdl').hidden, txt: document.querySelector('#mdl').innerText.slice(0, 200), foc: document.activeElement?.outerHTML.slice(0, 120), h1: document.querySelector('#blocks h1')?.innerText, vis: document.visibilityState, anim: document.getAnimations().map((a) => (a.animationName || a.transitionProperty) + ':' + a.playState + ':' + a.currentTime).slice(0, 12), raf: 0 })).catch((e) => 'E ' + e.message));
+      const raf = await lim(pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => r('raf ok')))).catch((e) => 'E ' + e.message));
+      if (st === 'SIN RESPUESTA') { await lim(cdp.send('Debugger.pause').catch(() => {})); await new Promise((r) => setTimeout(r, 1500)); }
+      process.stdout.write(`\n::error title=${now}::${String(st).replace(/\n/g, ' / ')} ## ${raf} ## ${stack}\n`); };
     // each one with its own time: if something hangs, it says which one
     for (const name of names) await test.step(name, async () => {
+      now = name; watch(name);
       await use(pg, name);
       // the form fits in the window, buttons included
       if (await pg.locator('#taf').count()) {
@@ -158,6 +168,7 @@ for (const lang of ['en', 'es'])
       expect(text, name).not.toMatch(/undefined|NaN|\[object|\{\{|@\w{3}\b/);
       expect(text.length, name).toBeGreaterThan(80);
       expect(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+      done++;
     }, { timeout: 40000 });
   });
 
