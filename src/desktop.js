@@ -454,12 +454,13 @@ const AI_TONES=[['pro',L('Profesional','Professional')],['casual',L('Cercano','F
 const AI_LANGS=[['English','Inglés','English','en'],['español','Español','Spanish','es'],['français','Francés','French','fr'],['Deutsch','Alemán','German','de'],['italiano','Italiano','Italian','it'],['português','Portugués','Portuguese','pt'],['العربية','Árabe','Arabic','ar'],['català','Catalán','Catalan','ca'],['中文','Chino','Chinese','zh'],['한국어','Coreano','Korean','ko'],['galego','Gallego','Galician','gl'],['हिन्दी','Hindi','Hindi','hi'],['日本語','Japonés','Japanese','ja'],['Nederlands','Neerlandés','Dutch','nl'],['polski','Polaco','Polish','pl'],['română','Rumano','Romanian','ro'],['русский','Ruso','Russian','ru'],['svenska','Sueco','Swedish','sv'],['Türkçe','Turco','Turkish','tr'],['українська','Ucraniano','Ukrainian','uk']];
 
 /* ---------- output cleaning and checks ---------- */
+/*@ mathtext.js */
 function aiClean(s){s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/<think>[\s\S]*$/,'').replace(/^\s*<\/?think>\s*/g,'').trim();
  const fence=s.match(/^```[a-z]*\n([\s\S]*?)\n```$/i);if(fence)s=fence[1].trim();
  s=s.replace(/^(claro|por supuesto|aquí (tienes|está|va)|te dejo|perfecto|vale|sure|of course|here(?:'s| is)|certainly)[^\n]{0,80}[:.!]\s*\n+/i,'');
  s=s.replace(/^(texto (mejorado|corregido|resumido|traducido|final)|versi[oó]n [^\n:]{0,25}|resultado|respuesta|resumen|traducci[oó]n|improved text|corrected text|translation|summary|result)\s*:\s*/i,'');
  if(/^["“«].*["”»]$/s.test(s)&&!/\n/.test(s))s=s.slice(1,-1).trim();
- s=s.replace(/\n{3,}/g,'\n\n');return s.trim()}
+ s=mthFix(s).replace(/\n{3,}/g,'\n\n');return s.trim()}
 // Chinese, Japanese and Thai have no spaces between words
 const NOSP=/[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]/g;
 const words=s=>{const n=(s.match(NOSP)||[]).length;return ((n?s.replace(NOSP,' '):s).match(/[\p{L}\p{N}]+/gu)||[]).length+Math.round(n/1.6)};
@@ -471,6 +472,7 @@ function chunks(text,max=2600){const paras=text.split(/\n{2,}|\n(?=[-*•\d]+[.)
 /* ---------- markdown text -> blocks ---------- */
 function mdToBlocks(md){const lines=String(md).replace(/\r/g,'').split('\n');const out=[];let i=0;
  while(i<lines.length){const l=lines[i];if(/^\s*```/.test(l)){const buf=[l.trim()];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){buf.push(lines[i]);i++}buf.push('```');i++;out.push({text:buf.join('\n'),indent:0});continue}
+  if(/^\s*\$\$\s*$/.test(l)){const buf=['$$'];i++;while(i<lines.length&&!/^\s*\$\$\s*$/.test(lines[i]))buf.push(lines[i++].trim());buf.push('$$');i++;if(buf.length>2)out.push({text:buf.join('\n'),indent:0});continue}
   if(/^\s*\|/.test(l)){const buf=[];while(i<lines.length&&/^\s*\|/.test(lines[i])){buf.push(lines[i].trim());i++}const rows=parseTable(buf.join('\n'));if(rows.length)out.push({text:tableToMd(rows),indent:0});continue}
   if(!l.trim()){i++;continue}
   const m=l.match(/^(\s*)/);const ind=Math.min(4,Math.floor(m[1].replace(/\t/g,'  ').length/2));let t=l.trim().replace(/^[*•]\s+/,'- ').replace(/^(\d+)\)\s+/,'$1. ');out.push({text:undMarks(t),indent:ind});i++}
@@ -648,7 +650,7 @@ function bestParts(n,q,extra,limit){const full=noteText(n,60000);if(full.length<
  for(const i of near.map((v,i)=>i).sort((a,b)=>near[b]-near[a]||a-b)){if(near[i]<=0&&used>limit*.5)break;if(keep.has(i)||used+ls[i].length>limit)continue;keep.add(i);used+=ls[i].length+1}
  let out='',prev=-1;for(const i of [...keep].sort((a,b)=>a-b)){out+=(prev>=0&&i>prev+1?'\n…':'')+(out?'\n':'')+ls[i];prev=i}return out}
 /*@ know.js */
-window.__kernoKnow={howTo,agenda,figureAsk,figureDo,figureTables,bestParts};
+window.__kernoKnow={mthFix,howTo,agenda,figureAsk,figureDo,figureTables,bestParts};
 /* ---------- context: what the AI works on ---------- */
 function ctxNow(){const n=S.notes[cur];if(!n)return null;
  const ta=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#blocks textarea')?document.activeElement:null;
@@ -847,7 +849,7 @@ function kaiOpen(ctx,opts={}){if(!ctx||lkStop())return;kaiWarm();try{KAI.noteTex
  if(opts.action){const a=list.find(x=>x.id===opts.action);if(a){paintMenu();choose(a,opts.sub);return}}
  paintMenu();if(opts.run&&q.trim()){notesAnswer(q);return}room()}
 function refocus(ctx){if(ctx.type==='sel'&&ctx.ta&&ctx.ta.isConnected){ctx.ta.focus();ctx.ta.setSelectionRange(ctx.s,ctx.e)}else if(ctx.type==='empty'||ctx.type==='block'){editBlock(ctx.bid,'end')}}
-function renderPreview(t){const rm=String(t||'').match(/^>\s?\[!resumen\]\s?([\s\S]*)$/i);if(rm){const ls=rm[1].split('\n');return `<div class="kai-sum"><span class="kai-sumh">${L('Resumen','Summary')}</span><p>${inline(ls[0]||'')}</p>${ls.slice(1).filter(x=>x.trim()).map(x=>`<div class="kai-l"><i class="kai-bu"></i><span>${inline(x.replace(/^[-*]\s*/,''))}</span></div>`).join('')}</div>`}const bs=mdToBlocks(t);if(!bs.length)return '';return bs.map(b=>{const x=b.text;const pad=b.indent?` style="margin-left:${b.indent*18}px"`:'';
+function renderPreview(t){const rm=String(t||'').match(/^>\s?\[!resumen\]\s?([\s\S]*)$/i);if(rm){const ls=rm[1].split('\n');return `<div class="kai-sum"><span class="kai-sumh">${L('Resumen','Summary')}</span><p>${inline(ls[0]||'')}</p>${ls.slice(1).filter(x=>x.trim()).map(x=>`<div class="kai-l"><i class="kai-bu"></i><span>${inline(x.replace(/^[-*]\s*/,''))}</span></div>`).join('')}</div>`}const bs=mdToBlocks(mthFix(t));if(!bs.length)return '';return bs.map(b=>{const x=b.text;if(x.startsWith('$$'))return `<div class="kai-mth">${tex2mml(mathBody(x),true)}</div>`;const pad=b.indent?` style="margin-left:${b.indent*18}px"`:'';
  if(x.startsWith('|')){const rows=parseTable(x);return `<table class="kai-tb">${rows.map((r,k)=>`<tr>${r.map(c=>`<${k?'td':'th'}>${inline(c)}</${k?'td':'th'}>`).join('')}</tr>`).join('')}</table>`}
  if(/^- \[ \] /.test(x))return `<div class="kai-l"${pad}><i class="kai-cb"></i>${inline(x.slice(6))}</div>`;
  if(/^[-*] /.test(x))return `<div class="kai-l"${pad}><i class="kai-bu"></i><span>${inline(x.slice(2))}</span></div>`;
@@ -901,6 +903,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /*@ face.js */
 /*@ chat.js */
 /*@ chat-list.js */
+/*@ first.js */
 /*@ update.js */
 /*@ android.js */
 // commands
@@ -938,7 +941,7 @@ css.textContent+=`
 .kai-st{flex:1 0 auto;white-space:nowrap;font-size:13px;color:var(--ink3)}.kai-stop{flex:none;border:0;background:var(--bg2);color:var(--ink);font:500 13px var(--sans);padding:6px 10px;border-radius:var(--r1);cursor:pointer}.kai-stop:hover{background:var(--hov)}.kai-stop:disabled{opacity:.5;cursor:default}
 .kai-out{flex:1;min-height:0;max-height:380px;overflow-y:auto;padding:14px 16px;font:14px/1.6 var(--sans);color:var(--ink-h)}
 .kai-out:not(.kai-know){color:var(--ink2)}
-.kai-out p{margin:0 0 8px}.kai-out p:last-child{margin:0}.kai-l{display:flex;gap:8px;align-items:baseline;margin:3px 0}.kai-bu{width:5px;height:5px;border-radius:50%;background:var(--ink2);flex:none;transform:translateY(-3px)}
+.kai-mth{margin:8px 0;overflow-x:auto;scrollbar-width:none}.kai-mth math{font-size:1.1em;text-align:left}.kai-out p{margin:0 0 8px}.kai-out p:last-child{margin:0}.kai-l{display:flex;gap:8px;align-items:baseline;margin:3px 0}.kai-bu{width:5px;height:5px;border-radius:50%;background:var(--ink2);flex:none;transform:translateY(-3px)}
 .kai-cb{width:14px;height:14px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--ink3);flex:none;transform:translateY(2px)}
 .kai-card{display:grid;gap:2px;padding:8px 10px;border-radius:var(--r2);background:var(--bg2);margin:5px 0}.kai-card b{font-weight:600}.kai-card span{color:var(--ink2);font-size:14px}
 .kai-h{font:600 17px var(--disp);margin:8px 0 4px}.kai-co{border-radius:var(--r2);background:color-mix(in srgb,var(--acc) 10%,transparent);padding:8px 12px;font-size:14px}

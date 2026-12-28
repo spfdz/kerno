@@ -2,6 +2,16 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [0.6.1] - 2026-12-28
+
+### New
+- The first time you open Kerno it says that KernoAI and dictation are not installed yet, and offers the ones that suit your device best. You can install both, one or none, and if Kerno is closed halfway the download goes on the next time.
+- When you hold a chat, you always see which one it is: its row is marked and, on the phone, the chat is shown above its menu.
+
+### Fixed
+- KernoAI no longer leaves dollar signs or codes in sums and formulas: it writes x + 3 = 8, and fractions are drawn. Chats you already had look right too.
+- On the phone, inside a note there is only the note: the buttons to write come with the keyboard, and the bar at the bottom appears when you leave the note with the arrow. The web version does the same.
+
 ## [0.6.0] - 2026-12-27
 
 ### Kerno on Android
@@ -11,7 +21,6 @@ All notable changes to Kerno are documented in this file.
 - Send anything to Kerno from another app: a text or a link becomes a note, photos too, and a file with notes is imported.
 - Open Kerno with your fingerprint or your face instead of typing the password.
 - It tells you when there is a new version and installs it if you ask.
-- The bar at the bottom is also there while you read a note, and the buttons to write only come with the keyboard. The web version does the same.
 
 ### Kerno on Linux
 - An AppImage for any system, and packages for Debian, Ubuntu, Mint, Fedora and openSUSE, with KernoAI, dictation, reminders and the quick note.

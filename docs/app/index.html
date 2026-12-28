@@ -1447,7 +1447,7 @@ body.ph::before{display:none}
 /* la barra de abajo: un hueco curvo con el botón de nota nueva dentro */
 body.ph{--bar:light-dark(#fff,#29292c)}
 body.ph:not(.tab) #pb{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-panel) + 1);display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);height:var(--pbh);padding:0 8px var(--sab);box-sizing:border-box;transition:transform .34s var(--e),visibility 0s;pointer-events:none}
-body.ph:not(.tab):is([data-ph=note]:is(.tb-on:not(.nk),.chs-on,.bs-on),[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
+body.ph:not(.tab):is([data-ph=note],[data-ph=study]) #pb{transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .26s var(--e2),visibility 0s .26s}
 body.ph:is(.kb,.onb-open,:is(.o-lock,#_._),:is(.o-setp,#_._)) #pb{display:none}
 .pb-s{position:absolute;left:0;top:-2px;overflow:visible;filter:drop-shadow(0 -4px 14px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.28)))}.pb-s path{fill:var(--bar);stroke:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.07));stroke-width:1}
 #pb button{position:relative;pointer-events:auto;border:0;padding:0;background:none;outline-offset:-4px}
@@ -1605,9 +1605,9 @@ body.ph .pi>svg,body.ph .pi>.folic{margin-top:3px}
 
 /* avisos */
 body.ph #toast{bottom:calc(var(--pbh) + 38px);padding:11px 18px;font-size:14px;line-height:1.35;border-radius:24px}
-body.ph.tab[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.nk #tb{display:none!important}body.ph.tb-on:not(.nk) #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
+body.ph[data-ph=note] #toast{bottom:calc(24px + var(--sab))}body.ph.nk #tb{display:none!important}body.ph.tb-on:not(.nk) #toast{bottom:calc(var(--kb) + 62px + var(--sab))}body.ph.kb:not(.tb-on) #toast{bottom:calc(var(--kb) + 16px)}
 body.ph:not(.tab) #find{top:calc(52px + var(--sat));left:8px;right:8px;width:auto;transform:none}
-body.ph #dkpill{bottom:calc(var(--pbh) + 12px)}
+body.ph #dkpill{bottom:calc(var(--pbh) + 12px)}body.ph:not(.tab)[data-ph=note] #dkpill{display:none}
 @media (prefers-reduced-motion:reduce){body.ph #main.phin{animation:none}}
 #pb em{position:absolute;top:4px;left:calc(50% + 7px);min-width:17px;height:17px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:var(--acc);box-shadow:0 0 0 2px var(--bar);color:var(--on-acc);font:600 11px/17px var(--sans);text-align:center;font-variant-numeric:tabular-nums}#pb em:empty{display:none}
 /* en Hoy, primero lo que hay que hacer */
@@ -1821,6 +1821,8 @@ body.ph #psc{padding:0}
 .npk-a{flex:none;display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line2)}.npk-a button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:42px;padding:0 12px;border:0;border-radius:var(--r3);background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc-t);font-size:14px;font-weight:500;white-space:nowrap}
 .pk-h{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--ink-h)}.pk-h span{white-space:nowrap}.pk-h em{font-style:normal;color:var(--ink3)}
 .npk-b section:not(:has(.pk-2)) .pk-r:has(.vck,.vdot)>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}.npk-b section:not(:has(.pk-2)) .pk-r{padding:3px 0}
+/* el de un chat: lo último que se preguntó y lo que contestó */
+.npk-c .npk-b{overflow:hidden;max-height:220px;cursor:pointer}.npk-b .npk-q{width:fit-content;max-width:88%;margin:0 0 10px auto;padding:9px 13px;border-radius:18px;background:var(--sel);color:var(--ink-h);font-size:14px;line-height:1.4}.npk-c .npk-h svg:first-child{flex:none;color:var(--acc)}.npk-x{color:var(--ink)}.npk-x p,.npk-x .kai-l{margin:0 0 6px;color:inherit;font-size:14px;line-height:1.45}
 /* ---------- imágenes en la nota ---------- */
 .img{margin:6px 0;max-width:100%;box-sizing:border-box}.img.p-c{margin-left:auto;margin-right:auto}.img.p-r{margin-left:auto;margin-right:0}
 .blk>.img{flex:0 1 auto}.img:not(.im-one){width:100%}.im-one:not([style]){width:fit-content}
@@ -1897,7 +1899,16 @@ body.ph .oc-t{font-size:16px}
 .no-ai #setp [data-tab=ia],.no-voice #setp [data-tab=dictado],.no-rev #setp [data-tab=repaso]{display:none!important}
 .no-ideas .kc:not(.kc-d,.kc-t),.no-ai :is(#aiBtn,.sb-ai,.sb-ai+.sx),.no-voice #micBtn{display:none!important}
 .ob2.obc{width:min(640px,100%);gap:22px;animation:obIn .34s var(--e) both}@keyframes obIn{from{opacity:0;transform:translateX(18px)}}.ob2 h2{margin-top:0}.ob2 .mds{width:100%;margin:12px 0 0}.ob2 .md{background:var(--bg3)}
-@media (max-height:640px),(max-width:560px){#onb{align-items:center;overflow-y:auto;padding:20px 16px}.ob2.obc{gap:18px}}
+@media (max-height:760px),(max-width:560px){#onb{align-items:center;overflow:hidden auto;padding:calc(20px + var(--sat,0px)) 16px calc(20px + var(--sab,0px))}.ob2.obc{gap:18px}}
+/* la primera vez: KernoAI y el dictado */
+.ob3.obc{width:min(560px,100%)}.ob3 .obs p{max-width:460px;font-size:16px}.obx{display:grid;gap:12px;width:100%;margin-top:10px;text-align:left}
+.obx-c{padding:4px 6px 6px;border-radius:var(--r4);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--line2)}.obx-c .sw{display:flex;align-items:center;gap:14px;padding:12px 10px}.obx-c .sw>span:not(.obx-i){flex:1;min-width:0}.obx-c .sw b{font-size:16px;font-weight:600}.obx-c .sw small{line-height:1.4}.obx-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r3);background:var(--bg2);color:var(--ink-h);transition:background var(--t2),color var(--t2)}.obx-c.on .obx-i{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc-t)}
+.obx-m{display:grid;gap:2px}.obx-c:not(.on) .obx-m{display:none}
+.obx-m button{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 10px 9px 42px;border:0;border-radius:var(--r3);background:none;color:var(--ink2);font:14px/1.4 var(--sans);text-align:left;cursor:pointer;transition:background var(--t2)}@media (hover:hover){.obx-m button:not([aria-checked=true]):hover{background:var(--hov)}}.obx-m button::before{content:"";position:absolute;left:13px;top:50%;width:18px;height:18px;margin-top:-9px;box-sizing:border-box;border:1.5px solid var(--ink3);border-radius:50%;transition:border-width var(--t1),border-color var(--t1)}.obx-m [aria-checked=true]{background:color-mix(in srgb,var(--acc) 8%,transparent)}.obx-m [aria-checked=true]::before{border:5.5px solid var(--acc)}
+.obx-m span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px 8px}.obx-m b{font-weight:500;color:var(--ink-h)}.obx-m em{padding:2px 8px;border-radius:var(--rf);background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc-t);font:500 12px/1.4 var(--sans)}.obx-m small{flex:1 0 100%;font-size:13px}.obx-m i{flex:none;font-style:normal;font-variant-numeric:tabular-nums}
+.obx-l{display:flex;gap:6px}.obs+.obf .obx-n{margin:-4px 0 0;max-width:380px;font-size:13px;line-height:1.45;color:var(--ink2);text-align:center;text-wrap:balance}
+@media (max-width:560px){.ob3 .obf .btn{width:100%}.obx-i{width:36px;height:36px}.obx-c .sw{gap:12px;padding:10px 8px}.obx-m button{padding-left:40px}}
+
 /* ---------- las carpetas ---------- */
 /* de fuera adentro: el fondo con la pestaña, las hojas, el frente y el icono. Las medidas van con su ancho (cqw) */
 .nbc{position:relative;display:block;width:100%;aspect-ratio:1.22;container-type:inline-size;color:#fff}
@@ -2289,12 +2300,15 @@ body.ph .cx-tt{min-height:44px}.cx.root .cx-tt{margin-left:-8px}.cx.root .cx-tt 
 .cxl-0{display:grid;justify-items:center;gap:6px;padding:15vh 24px 0;text-align:center;color:var(--ink2)}.cxl-0 b{margin-top:8px;font:600 17px/1.3 var(--sans);color:var(--ink-h)}.cxl-0 p{margin:0 0 14px;max-width:280px;font:14px/1.5 var(--sans);text-wrap:balance}
 .cx.wide .cxl-0{padding:18vh 16px 0}.cx.wide .cxl-0 :is(svg,.btn){display:none}.cx.wide .cxl-0 b{font-size:14px}.cx.wide .cxl-0 p{font-size:13px}
 .cxl-t{margin:8px 2px 0;font:13px/1.45 var(--sans);color:var(--ink2)}
+/* el que se está pulsando, y el que tiene el menú abierto */
+.cxl-r.held{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--acc)}
 /* en el móvil: una página del chat */
 body.ph.cxls[data-ph=chat] #toast{bottom:calc(var(--pbh) + 24px)}
 body.ph .cx.lst .cxl-h{min-height:56px;padding:calc(10px + var(--sat,0px)) 10px 2px 8px}body.ph .cx.lst .cxl-h [data-cx=lback]{display:inline-grid}body.ph .cx.lst .cxl-h .ib{width:44px;height:44px}body.ph .cx.lst .cxl-h h2{font:600 22px/1.2 var(--disp);letter-spacing:-.02em}.cx.lst .cxl-h [data-cx=hist]{display:none}
 body.ph .cx.lst .cxl-q{height:46px;margin:6px 20px 4px;padding:0 6px 0 14px;border-radius:var(--r3);background:var(--bg2);box-shadow:none}body.ph .cx.lst .cxl-q:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)}body.ph .cxl-q input{font-size:16px}body.ph .cxl-q button{width:36px;height:36px}
 body.ph .cx.lst .cxl-l{padding:0 20px 28px}body.ph .cx.lst .cxl-l h3{margin:20px 0 2px;font-size:14px}
 body.ph .cx.lst .cxl-r{border-radius:0;border-bottom:1px solid var(--line2);background:none}body.ph .cx.lst .cxl-b{gap:3px;min-height:66px;padding:12px 0}body.ph .cx.lst .cxl-b b{font-size:16px}body.ph .cx.lst .cxl-b small{font-size:14px}body.ph .cx.lst .cxl-b time{font-size:13px}
+body.ph .cx.lst .cxl-r.held{margin:0 -12px;padding:0 12px;border-radius:var(--r3);border-bottom-color:transparent;background:var(--sel)}
 body.ph .cx.lst .swp>.cxl-r{position:relative;z-index:1;width:100%;box-sizing:border-box;padding:0 20px;border-bottom-color:transparent;background:var(--bg);will-change:transform}.swp.rest>.cxl-r{transition:transform .24s var(--e)}
 body.ph .cx.lst .cxl-a{min-height:52px;padding:0;font-size:16px}body.ph .cxl .p-note{margin:8px 0 2px}
 body.tab .cx.lst :is(.cxl-h,.cxl-q,.cxl-l){width:100%;max-width:720px;box-sizing:border-box;margin-left:auto;margin-right:auto}body.tab .cx.lst .cxl-q{width:calc(100% - 40px);max-width:680px}
@@ -9733,10 +9747,13 @@ let prevFocus=null;
 $('#mdl').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('#mdl').querySelectorAll('button,input:not([type=hidden]):not([hidden]),textarea,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}});
 
 /* ---------- bienvenida ---------- */
-let OBS=1;function onboarding(){if(!S)return;OBS=1;const o=$('#onb');o.hidden=false;o.classList.remove('out');document.body.classList.add('onb-open');drawOb()}
+let OBS=1;function onboarding(){if(!S)return;OBS=1;const o=$('#onb');o.hidden=false;o.classList.remove('out');document.body.classList.add('onb-open');drawOb();EXT.first?.load().then(obNext,()=>{})}
+// el último paso, solo en la app: si faltan KernoAI o el dictado, se pregunta
+const obAsk=()=>!!EXT.first?.left(),obNext=()=>{const b=OBS===2&&$('#onb [data-ob=next]');if(b)b.textContent=obAsk()?LX('Seguir','Continue'):LX('Entrar en Kerno','Enter Kerno')};
 function drawOb(){const L=S.settings.lang,sg=(k,o)=>`<div class="sg" data-ob="${k}">${o.map(([v,l,on])=>`<button data-v="${v}" aria-pressed="${on}">${l}</button>`).join('')}</div>`;
+ if(OBS===3){$('#onb').innerHTML=EXT.first.html();EXT.first.paint();$('#onb').scrollTop=0;return setTimeout(()=>$('#onb .obx input')?.focus({focusVisible:false,preventScroll:true}),30)}
  if(OBS===2){$('#onb').innerHTML=`<div class="obc ob2" role="dialog" aria-modal="true" aria-label="${LX('Tu Kerno','Your Kerno')}"><div class="obs"><h2>${LX('¿Cómo lo quieres?','How would you like it?')}</h2><p>${LX('Es solo por dónde empezar. En Ajustes eliges pieza a pieza lo que quieres ver.','It is only where to start. In Settings you choose, piece by piece, what you want to see.')}</p>${modeCards(modeOf())}</div>
- <div class="obf"><button class="btn pri" data-ob="next">${LX('Entrar en Kerno','Enter Kerno')}</button><button class="oblnk" data-ob="back">${tr('Volver')}</button></div></div>`;return setTimeout(()=>$('#onb .md.on')?.focus({focusVisible:false,preventScroll:true}),30)}
+ <div class="obf"><button class="btn pri" data-ob="next">${obAsk()?LX('Seguir','Continue'):LX('Entrar en Kerno','Enter Kerno')}</button><button class="oblnk" data-ob="back">${tr('Volver')}</button></div></div>`;return setTimeout(()=>$('#onb .md.on')?.focus({focusVisible:false,preventScroll:true}),30)}
  $('#onb').innerHTML=`<div class="obc" role="dialog" aria-modal="true" aria-label="Bienvenido a Kerno"><div class="obs"><svg class="oblogo" width="64" height="64"><use href="#logoc"/></svg><h2>Bienvenido a Kerno</h2><p>Tus notas, rápidas y solo tuyas: se quedan en este dispositivo, sin cuentas ni internet.</p>
  <div class="obopt"><div><span>Idioma</span>${sg('lang',[['es','Español',L==='es'],['en','English',L==='en']])}</div><div><span>Tema</span>${sg('theme',[['system','Sistema'],['light','Claro'],['dark','Oscuro']].map(([v,l])=>[v,l,S.settings.theme===v]))}</div></div></div>
  <div class="obf"><button class="btn pri" data-ob="next">Empezar</button><button class="oblnk" data-ob="skip">Ir a una nota vacía</button></div></div>`;
@@ -9744,10 +9761,14 @@ function drawOb(){const L=S.settings.lang,sg=(k,o)=>`<div class="sg" data-ob="${
 function endOb(skipped){S.settings.onboarded=true;document.body.classList.remove('onb-open');if(!simOn()&&!S.settings.steps&&!Object.values(S.notes).some(n=>!isEmpty(n)))makeGuide(); /* en Simple se empieza con la hoja, sin nada más */save();renderSidebar();const o=$('#onb'),st=S.settings.steps;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.innerHTML=''},320);
  // se puede escribir ya, mientras la bienvenida se va: la primera letra no se pierde
  syncInert();if(!skipped&&simOn()){newNoteOpen('');PH.root='sheet';PH.stack=[]}else if(!skipped&&sbOn())openView();else if(!skipped&&st&&S.notes[st.id]&&!st.seen){st.seen=1;openNote(st.id)}else{const n=S.notes[cur];if(VW.open)closeView(true);if(n&&mode==='write')editBlock(n.blocks[0].id,'end')}}
-$('#onb').addEventListener('click',e=>{ const m=e.target.closest('[data-mode]');if(m){modeSet(m.dataset.mode);$('#onb').querySelectorAll('[data-mode]').forEach(x=>{const on=x===m;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});return}const b=e.target.closest('[data-ob],.sg button');if(!b)return;const g=b.closest('.sg');
+$('#onb').addEventListener('click',e=>{ const m=e.target.closest('[data-mode]');if(m){modeSet(m.dataset.mode);$('#onb').querySelectorAll('[data-mode]').forEach(x=>{const on=x===m;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});obNext();return}
+ if(OBS===3){const r=EXT.first.click(e);if(r!=null){if(r)endOb(false);return}}
+ const b=e.target.closest('[data-ob],.sg button');if(!b)return;const g=b.closest('.sg');
  if(g){const v=b.dataset.v;if(g.dataset.ob==='lang'){setSetting('lang',v);drawOb()}else{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));themeTo(v,b)}return}
- const a=b.dataset.ob;if(a==='skip')endOb(true);else if(a==='back'){OBS=1;drawOb()}else if(a==='next'){if(OBS===1){OBS=2;drawOb()}else endOb(false)}});
-$('#onb').addEventListener('keydown',e=>{if(!$('#mdl').hidden)return;if(e.key==='Tab'){const f=[...$('#onb').querySelectorAll('button,input,textarea,[tabindex="0"]')].filter(x=>x.offsetParent&&!x.disabled);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}else if(i<0){e.preventDefault();f[0].focus()}}return}if(e.key==='Escape'){e.preventDefault();endOb(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#onb [data-ob=next]')?.click()}});
+ const a=b.dataset.ob;if(a==='skip')endOb(true);else if(a==='back'){OBS--;drawOb()}else if(a==='next'){if(OBS===1){OBS=2;drawOb()}else if(OBS===2){const go=()=>{if(OBS!==2)return;if(obAsk()){OBS=3;drawOb()}else endOb(false)};
+  // se vuelve a mirar: ahora ya se sabe si hay tarjeta gráfica
+  if(EXT.first)Promise.race([EXT.first.load(),new Promise(r=>setTimeout(r,1200))]).then(go,go);else go()}}});
+$('#onb').addEventListener('keydown',e=>{if(!$('#mdl').hidden)return;if(e.key==='Tab'){const f=[...$('#onb').querySelectorAll('button,input,textarea,[tabindex="0"]')].filter(x=>x.offsetParent&&!x.disabled);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}else if(i<0){e.preventDefault();f[0].focus()}}return}if(e.key==='Escape'){e.preventDefault();endOb(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&OBS<3){e.preventDefault();$('#onb [data-ob=next]')?.click()}});
 
 /* ---------- la guía: una nota corta en la que se prueba todo; sus pasos se marcan solos ---------- */
 // lo que trae la guía no son tareas ni fechas de la persona; lo que ella escriba dentro, sí
@@ -11717,7 +11738,7 @@ function phSync() {
   phDraw();
   const w = phChat() ? 'chat' : phWhere(), B = document.body;
   phDock(w === 'chat' && !PH.tab);
-  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = B.dataset.ph === 'study' && w !== 'study'; B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
+  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = /^(note|study)$/.test(B.dataset.ph || '') && !/^(note|study)$/.test(w); B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
   const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || w === 'note' ? 'notes' : w === 'study' ? 'review' : w;
   B.classList.toggle('pt-back', !PH.tab || PH.stack.length > 0);
   pbEl.querySelectorAll('[data-pb]').forEach(b => { const on = b.dataset.pb === tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });

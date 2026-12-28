@@ -12,6 +12,7 @@ const phone = async (browser) => {
   await page.tap('[data-ob=next]');
   await page.tap('[data-mode=simple]');
   await page.tap('.ob2 [data-ob=next]');
+  await page.locator('[data-ob=later]').tap();
   await expect(page.locator('#onb')).toBeHidden();
   return page;
 };

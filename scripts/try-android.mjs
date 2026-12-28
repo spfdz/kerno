@@ -74,6 +74,16 @@ await check('writing with the keyboard of the phone', async () => {
   await until(async () => (await texts()).some((t) => t.includes('Written on Android')), 'The text is on the screen but not in the note');
   return { ...(await run(() => ({ page: innerHeight, screen: screen.height }))), taps, welcome: t1 - t0, all: Date.now() - t0 };
 });
+const bars = () => run(() => Object.fromEntries(['#pb', '#tb'].map((q) => { const e = document.querySelector(q), s = getComputedStyle(e), c = e.getBoundingClientRect(); return [q, s.display !== 'none' && s.visibility === 'visible' && c.height > 0 && c.top < innerHeight - 1]; })));
+await check('without the keyboard, only the note', async () => {
+  sh('input keyevent 4');
+  await until(() => run(() => innerHeight > screen.height * 0.8 && document.body.dataset.ph === 'note'), 'The keyboard does not go away');
+  await until(async () => { const b = await bars(); return !b['#pb'] && !b['#tb']; }, 'There is a bar on the note');
+  await drawn();
+  picture('2-note');
+  await run(() => document.querySelector('#pt [data-pt=back]').click());
+  await until(async () => (await bars())['#pb'], 'The arrow does not bring the bar of Kerno');
+});
 await check('the bar of Kerno, in every place', async () => {
   for (const k of ['home', 'notes', 'review', 'chat']) {
     await run((k) => document.querySelector(`#pb [data-pb=${k}]`).click(), k);

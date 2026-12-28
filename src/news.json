@@ -1,4 +1,18 @@
 {
+  "0.6.1": {
+    "es": [
+      "Al entrar por primera vez, Kerno te ofrece instalar KernoAI y el dictado, con el que mejor va en tu dispositivo.",
+      "Al mantener pulsado un chat se ve cuál es.",
+      "KernoAI ya no deja símbolos de dólar en las cuentas.",
+      "En el móvil, dentro de una nota solo se ve la nota: la barra de abajo vuelve al salir con la flecha."
+    ],
+    "en": [
+      "The first time you open it, Kerno offers to install KernoAI and dictation, with the ones that suit your device best.",
+      "When you hold a chat, you see which one it is.",
+      "KernoAI no longer leaves dollar signs in sums.",
+      "On the phone, inside a note there is only the note: the bar at the bottom is back when you leave with the arrow."
+    ]
+  },
   "0.6.0": {
     "es": [
       "Kerno llega a Android y a Linux, con KernoAI y dictado sin internet.",

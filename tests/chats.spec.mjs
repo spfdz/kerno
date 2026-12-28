@@ -222,3 +222,45 @@ test('more than sixty chats are all kept', async ({ browser }) => {
   await expect(page.locator('.cxl-r').first()).toContainText('Chat 149');
   expect(page.errors).toEqual([]);
 });
+
+test('the chat being held is always clear: its row is marked at once, and it is shown above its menu', async ({ browser }) => {
+  const page = await open(browser, { viewport: { width: 384, height: 832 }, isMobile: true, hasTouch: true });
+  await page.locator('.cx-h [data-cx=hist]').tap();
+  const row = page.locator('.cxl-r[data-cl=b]'), b = await row.boundingBox(), P = { x: b.x + 80, y: b.y + 30 }, s = await page.context().newCDPSession(page);
+  const finger = (type, p) => s.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+  // moving the finger is going through the list: nothing stays marked
+  await finger('touchStart', P);
+  await expect(row).toHaveClass(/held/);
+  await finger('touchMove', { x: P.x, y: P.y - 30 });
+  await expect(row).not.toHaveClass(/held/);
+  await finger('touchEnd');
+  await page.waitForTimeout(200);
+  await row.dispatchEvent('contextmenu', { clientX: P.x, clientY: P.y, bubbles: true });
+  const card = page.locator('.npk-c');
+  await expect(card.locator('b').first()).toHaveText('Trip to Rome');
+  await expect(card).toContainText('What is left?');
+  await expect(card).toContainText('Book the hotel by the station.');
+  await expect(page.locator('.cxl-r.held')).toHaveCount(1);
+  await expect(row).toHaveClass(/held/);
+  await page.waitForTimeout(400);
+  const g = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { gap: r('#pop').top - r('.npk-c').bottom, top: r('.npk-c').top }; });
+  expect(g.gap).toBeGreaterThan(4);
+  expect(g.top).toBeGreaterThanOrEqual(0);
+  await page.goBack();
+  await expect(page.locator('#pop')).toBeHidden();
+  await expect(page.locator('.cxl-r.held')).toHaveCount(0);
+  // touching the card opens it
+  await row.dispatchEvent('contextmenu', { clientX: P.x, clientY: P.y, bubbles: true });
+  await page.waitForTimeout(400);
+  await card.tap();
+  await expect(page.locator('.cx-tt b')).toHaveText('Trip to Rome');
+  expect(page.errors).toEqual([]);
+});
+
+test('on a computer the row stays marked while its menu is open', async ({ browser }) => {
+  const page = await open(browser);
+  await page.locator('.cxl-r[data-cl=b]').click({ button: 'right' });
+  await expect(page.locator('.cxl-r.held')).toHaveAttribute('data-cl', 'b');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cxl-r.held')).toHaveCount(0);
+});

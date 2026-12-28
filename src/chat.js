@@ -98,7 +98,7 @@ function chatScopeHTML(c) {
 function chatMsg(c, m, i) {
   if (m.r === 'u') return `<div class="cx-m u" data-m="${i}"><div>${esc(m.x).replace(/\n/g, '<br>')}</div></div>`;
   const V = CH.rev?.m === m, run = m.st === 'run' || V, open = (id, t) => `<button data-cxnote="${id}">${isIco(S.notes[id]?.icon) ? icoHTML(S.notes[id].icon, 14) : sv(CXI.note, 14)}<span>${esc(t)}</span></button>`;
-  let h = m.x && !V ? renderPreview(m.x) : '';
+  let h = m.x && !V ? renderPreview(cxT(m.x)) : '';
   if (run && !m.x) h = `<div class="cx-w"><span class="cx-st">${esc(m.sx || L('Pensando…', 'Thinking…'))}</span></div>`;
   if (m.er) h = `<div class="kai-err">${esc(m.er)}</div>`;
   const ed = m.ed && S.notes[m.ed.n], left = ed ? (ed.props || []).filter(p => m.ed.p.includes(p.id)).length : 0;
@@ -231,14 +231,15 @@ function revStep(V, now) {
   if (V.done && to >= k && now - (V.at[k - 1] || 0) > CXF * .6) revEnd('fin');
 }
 /* El texto con su formato, cada palabra que aún no se ve del todo en su sitio, y lo que no ha salido, sin ocupar. */
+const cxT = (x, live) => mthFix(x, true, live); // lo que ha escrito, con sus cuentas como las escribe una persona
 function revTree(V, box, now) {
   V.box = box; V.x = V.m.x; V.W = [];
-  const l = V.x.split('\n'), z = l.length - 1;
+  const l = cxT(V.x, !V.done).split('\n'), z = l.length - 1;
   if (!V.done && (l[z].match(/\*\*/g) || []).length % 2) l[z] = l[z].endsWith('**') ? l[z].slice(0, -2) : l[z] + '**'; // la negrita que aún no se ha cerrado
   const t = document.createElement('div');
   t.innerHTML = (V.html || renderPreview)(l.join('\n'));
   const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), T = [];
-  while (w.nextNode()) { const n = w.currentNode; if (n.nodeType === 3 ? n.data.trim() && !n.parentElement.closest('svg,style') : /^(HR|IMG|BR)$/.test(n.tagName)) T.push(n); }
+  while (w.nextNode()) { const n = w.currentNode; if (n.nodeType === 3 ? n.data.trim() && !n.parentElement.closest('svg,style,math') : /^(HR|IMG|BR|math)$/.test(n.tagName)) T.push(n); }
   for (const n of T) {
     if (n.nodeType !== 3) { V.W.push(n); continue; }
     const f = document.createDocumentFragment();
@@ -336,15 +337,15 @@ function chatWire(el) {
     if (b.hasAttribute('data-cla')) { CL.arch = true; clBox().querySelector('.cxl-l').scrollTop = 0; clDraw(); if (!CH.list) return; return phSync(); }
     if (b.hasAttribute('data-clx')) { CL.q = ''; clDraw(); return clBox().querySelector('input').focus(); }
     const row = b.closest('.cxl-r');
-    if (row) return b.hasAttribute('data-clm') ? clMenu(b, chatOf(row.dataset.cl)) : clPick(row.dataset.cl);
+    if (row) return b.hasAttribute('data-clm') ? clMenu(b, chatOf(row.dataset.cl), row) : clPick(row.dataset.cl);
     if (k === 'pick') return chatPick(c, false, (N, F) => { c.notes = N; c.folders = F; if (c.msgs.length) chatSave(c); chatBar(); if (!c.msgs.length) chatList(); });
-    if (k === 'copy') { navigator.clipboard?.writeText(m.x).then(() => toast(L('Copiado', 'Copied')), () => toast(tr('No se pudo copiar'))); return; }
+    if (k === 'copy') { navigator.clipboard?.writeText(cxT(m.x)).then(() => toast(L('Copiado', 'Copied')), () => toast(tr('No se pudo copiar'))); return; }
     if (k === 'put') { const sc = chatScope(c), put = id => chatPut(c, m, id); return sc?.length === 1 ? put(sc[0].id) : chatPick(c, true, put); }
     if (b.dataset.cxrm) { const [w, ...r] = b.dataset.cxrm.split(':'), id = r.join(':'); if (w === 'f') c.folders = c.folders.filter(x => x !== id); else c.notes = c.notes.filter(x => x !== id); if (c.msgs.length) chatSave(c); chatBar(); if (!c.msgs.length) chatList(); return; }
     if (b.hasAttribute('data-cxask')) return chatSend(b.textContent);
     if (b.dataset.cxnote) return chatGo(b.dataset.cxnote);
     if (b.dataset.cxsee != null) { const n = S.notes[m.ed.n], p = n?.props?.find(x => m.ed.p.includes(x.id)); return n && chatGo(n.id, p?.id); }
-    if (b.dataset.cxmk != null) { if (!m.mk.id || !S.notes[m.mk.id]) { const n = mkNote([m.mk.t, ...mdToBlocks(m.mk.x)], { folder: c.folders.length === 1 ? c.folders[0] : '' }); m.mk.id = n.id; chatSave(c); renderSidebar(); } return chatGo(m.mk.id); }
+    if (b.dataset.cxmk != null) { if (!m.mk.id || !S.notes[m.mk.id]) { const n = mkNote([m.mk.t, ...mdToBlocks(cxT(m.mk.x))], { folder: c.folders.length === 1 ? c.folders[0] : '' }); m.mk.id = n.id; chatSave(c); renderSidebar(); } return chatGo(m.mk.id); }
     if (b.dataset.cxto != null) { const go = id => { if (!id) return; m.ask = null; m.x = L(`En «${titleOf(S.notes[id])}».`, `In “${titleOf(S.notes[id])}”.`); chatDraw(c, m); chatRun(c, m.q, id); }; return b.dataset.cxto ? go(b.dataset.cxto) : chatPick(c, true, id => go(id || mkNote([L('Nota nueva', 'New note'), '']).id)); }
     if (b.dataset.cxgo) { const g = b.dataset.cxgo; chatClose(); return g === 'ia' ? settingsDialog('ia') : openView(); }
   });
@@ -357,7 +358,7 @@ function chatGo(id, pid) {
   if (onPhone()) PH.chat = { n: id, id: at, from, tab: CH.tab };
 }
 function chatPut(c, m, id) {
-  const B = mdToBlocks(m.x.replace(/\s*\[\d+\]/g, ''));
+  const B = mdToBlocks(cxT(m.x).replace(/\s*\[\d+\]/g, ''));
   if (!B.length) return;
   if (!id) { const h = /^#{1,3} /.test(B[0].text) ? B.shift().text.replace(/^#+ /, '') : c.title || L('Nota nueva', 'New note'), n = mkNote([h, ...B]); save(); renderSidebar(); return chatGo(n.id); }
   const n = S.notes[id], P = propAdd(n, [{ after: n.blocks.at(-1).id, b: B }]);
@@ -538,7 +539,7 @@ async function chatEdit(c, m, q, R, n, kind) {
     const shot = [{ role: 'user', content: 'NOTA «Viaje»:\n[1] ## Pendiente\n[2] - [ ] Comprar billetes\n[3] - [ ] Reservar hotel\n[4] ## Gastos\n\nPETICIÓN: ' + (add ? 'añade mirar el tiempo' : 'cambia el hotel por un piso y quita los billetes') }, { role: 'assistant', content: add ? '{"cambios":[{"linea":3,"accion":"insertar_debajo","texto":"- [ ] Mirar el tiempo"}]}' : '{"cambios":[{"linea":3,"accion":"cambiar","texto":"- [ ] Reservar un piso"},{"linea":2,"accion":"quitar","texto":""}]}' }];
     const j = aiJSON(await aiRun([{ role: 'system', content: sys }, ...shot, { role: 'user', content: ask }], opt));
     for (const x of (j?.cambios || []).slice(0, 40)) {
-      const i = Math.max(0, Math.min(last, Math.round(x.linea))), b = n.blocks[i], t = String(x.texto || '').replace(/\\n/g, '\n').replace(/ ⏎ /g, '\n').replace(/^\[\d+\]\s*/gm, '').trim();
+      const i = Math.max(0, Math.min(last, Math.round(x.linea))), b = n.blocks[i], t = mthFix(x.texto).replace(/\\n/g, '\n').replace(/ ⏎ /g, '\n').replace(/^\[\d+\]\s*/gm, '').trim();
       if (x.accion === 'quitar') { if (i) P.push({ rep: [b.id], after: b.id, b: [] }); continue; }
       if (!t || (x.accion === 'cambiar' && t === b.text.trim())) continue;
       const B = SOLID(t) ? [{ text: t, indent: b.indent || 0 }] : mdToBlocks(t);

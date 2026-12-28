@@ -70,6 +70,7 @@ test('the welcome asks how you want it', async ({ page }) => {
   await page.click('#onb [data-ob=next]');
   await page.click('#onb [data-mode=simple]');
   await page.click('#onb [data-ob=next]');
+  await page.click('#onb [data-ob=later]');
   await expect(page.locator('#onb')).toBeHidden();
   expect(await page.evaluate(() => __kerno.S().settings.mode)).toBe('simple');
 });

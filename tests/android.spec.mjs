@@ -190,22 +190,26 @@ test('a new version: Android installs it, and says what to do the first time', a
   await expect(page.locator('#mdl')).toBeHidden();
 });
 
-test('the buttons to write come with the keyboard, and without it there is the bar of Kerno', async ({ browser }) => {
+test('inside a note there is only the note: the buttons to write come with the keyboard, and the bar of Kerno on the way out', async ({ browser }) => {
   await open(browser);
-  const nav = page.locator('#pb [data-pb=home]'), tb = page.locator('#tb');
+  const nav = page.locator('#pb'), tb = page.locator('#tb');
   // the note is open to write, but no keyboard has come
-  await expect(nav).toBeVisible();
+  await expect(nav).toBeHidden();
   await expect(tb).toBeHidden();
   // the keyboard comes: Android makes the window smaller
   await page.tap('#blocks .blk');
   await page.setViewportSize({ width: 384, height: 520 });
   await expect(tb).toBeVisible();
   await expect(nav).toBeHidden();
-  // and it goes, with the gesture to go back
+  // and it goes, with the gesture to go back: the note, and nothing else
   await page.setViewportSize({ width: 384, height: 832 });
   await expect(tb).toBeHidden();
+  await page.waitForTimeout(500);
+  await expect(nav).toBeHidden();
+  // the arrow at the top
+  await page.tap('#pt [data-pt=back]');
   await expect(nav).toBeVisible();
-  await nav.tap();
+  await page.tap('#pb [data-pb=home]');
   await expect(page.locator('body')).toHaveAttribute('data-ph', 'home');
-  await expect(nav).toHaveAttribute('aria-current', 'page');
+  await expect(nav).toBeVisible();
 });

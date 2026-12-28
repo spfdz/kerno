@@ -55,7 +55,7 @@ function clText(c) {
   let x = CLC.get(c);
   const k = c.title + '|' + c.msgs.length + '|' + (c.msgs.at(-1)?.x || '').length;
   if (x?.k === k) return x;
-  const M = c.msgs.map(m => stripMd(m.x || '').replace(/\*\*|\[\d+\]/g, '').replace(/\s+/g, ' ').trim());
+  const M = c.msgs.map(m => stripMd(m.r === 'a' ? mthFlat(m.x) : m.x || '').replace(/\*\*|\[\d+\]/g, '').replace(/\s+/g, ' ').trim());
   CLC.set(c, x = { k, M, N: M.map(nrm), t: nrm(c.title || ''), all: nrm([c.title, ...M].join(' ')) });
   return x;
 }
@@ -159,13 +159,29 @@ function clName(c) {
 }
 /* la conversación, en una nota */
 function clNote(c) {
-  const B = c.msgs.filter(m => m.x && !m.er).flatMap(m => (m.r === 'u' ? [{ text: '## ' + m.x.replace(/\s+/g, ' ').trim() }] : mdToBlocks(m.x.replace(/\s*\[\d+\]/g, '')))), n = mkNote([clTitle(c), ...B], { folder: c.folders.length === 1 && S.folders.includes(c.folders[0]) ? c.folders[0] : '' });
+  const B = c.msgs.filter(m => m.x && !m.er).flatMap(m => (m.r === 'u' ? [{ text: '## ' + m.x.replace(/\s+/g, ' ').trim() }] : mdToBlocks(cxT(m.x).replace(/\s*\[\d+\]/g, '')))), n = mkNote([clTitle(c), ...B], { folder: c.folders.length === 1 && S.folders.includes(c.folders[0]) ? c.folders[0] : '' });
   save();
   renderSidebar();
   chatGo(n.id);
   toast(L('Guardado en una nota', 'Kept in a note'));
 }
-function clMenu(at, c) {
+/* de cuál es el menú: su fila se queda marcada mientras está abierto y, en el teléfono, donde el menú puede taparla,
+   encima se ve el chat, igual que al mantener pulsada una nota */
+function clHeld(r, c) {
+  const p = $('#pop');
+  r.classList.add('held');
+  const O = new MutationObserver(() => { if (!p.hidden) return; O.disconnect(); r.classList.remove('held'); });
+  O.observe(p, { attributes: true, attributeFilter: ['hidden'] });
+  if (!onPhone()) return;
+  const n = c.msgs.filter(m => m.r === 'u').length, i = c.msgs.findLastIndex(m => m.r === 'a' && m.x && !m.er), q = c.msgs.slice(0, i < 0 ? undefined : i).findLast(m => m.r === 'u'), a = c.msgs[i];
+  PK = null;
+  pscEl.innerHTML = `<div class="npk npk-c" data-cl="${c.id}"><button class="npk-h" aria-label="${tr('Abrir')} ${esc(clTitle(c))}">${FACE.svg(26)}<span><b translate="no">${esc(clTitle(c))}</b><small>${[c.pin ? L('Fijado', 'Pinned') : c.arch ? L('Archivado', 'Archived') : '', esc(phWhen(c.t)), n === 1 ? L('1 pregunta', '1 question') : L(`${n} preguntas`, `${n} questions`)].filter(Boolean).join(' · ')}</small></span>${sv('<path d="M9 5l7 7-7 7"/>', 18)}</button><div class="npk-b">${q ? `<p class="npk-q">${esc(q.x.slice(0, 240))}</p>` : ''}${a ? `<div class="npk-x">${renderPreview(cxT(a.x).slice(0, 900))}</div>` : ''}</div></div>`;
+  pscEl.style.setProperty('--popy', p.offsetHeight + 'px');
+  pkEdge();
+}
+pscEl.addEventListener('click', e => { const k = e.target.closest('.npk-c'); if (!k) return; e.preventDefault(); e.stopPropagation(); closePop(false); clPick(k.dataset.cl); });
+function clMenu(at, c, r) {
+  setTimeout(() => r?.isConnected && !$('#pop').hidden && clHeld(r, c));
   popMenu(at, [
     { label: L('Cambiar el nombre…', 'Rename…'), ic: CLI.pen, fn: () => clName(c) },
     ...(c.arch ? [] : [{ label: c.pin ? L('Desfijar', 'Unpin') : L('Fijar arriba', 'Pin to the top'), ic: c.pin ? PINO : PI.pin, fn: () => clPin(c) }]),
@@ -205,7 +221,12 @@ function clPick(id) {
 }
 function clWire(el) {
   el.addEventListener('input', e => { if (e.target.closest('.cxl-q')) { CL.q = e.target.value; clBox().querySelector('.cxl-l').scrollTop = 0; clDraw(); } });
-  el.addEventListener('contextmenu', e => { const r = e.target.closest('.cxl-r'); if (!r) return; e.preventDefault(); e.stopPropagation(); clMenu({ x: e.clientX, y: e.clientY }, chatOf(r.dataset.cl)); });
+  el.addEventListener('contextmenu', e => { const r = e.target.closest('.cxl-r'); if (!r) return; e.preventDefault(); e.stopPropagation(); clMenu({ x: e.clientX, y: e.clientY }, chatOf(r.dataset.cl), r); });
+  // con el dedo encima ya se ve cuál es, antes de que salga su menú
+  let hold = 0, at = null;
+  const free = () => { clearTimeout(hold); if (at && $('#pop').hidden) at.classList.remove('held'); at = null; };
+  el.addEventListener('touchstart', e => { free(); const r = e.target.closest('.cxl-r'); if (!r || e.touches.length > 1) return; hold = setTimeout(() => { at = r; r.classList.add('held'); }, 110); }, { passive: true });
+  for (const k of ['touchmove', 'touchend', 'touchcancel']) el.addEventListener(k, free, { passive: true });
   // con el teclado: flechas para moverse, F2 para el nombre y Supr para borrar
   el.addEventListener('keydown', e => {
     const q = e.target.closest('.cxl-q'), r = e.target.closest('.cxl-r');

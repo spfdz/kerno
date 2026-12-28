@@ -18,6 +18,7 @@ test('one guide note, whose steps tick themselves and never reach Home', async (
   page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(pathToFileURL(resolve('dist/index.html')).href);
   await page.click('[data-ob=next]');
+  await expect(page.locator('.ob2 [data-ob=next]')).toHaveText(/Enter Kerno|Entrar en Kerno/); // the web has no KernoAI to install
   await page.click('.ob2 [data-ob=next]'); // the mode
   await expect(page.locator('#blocks h1')).toContainText(/Quick guide|Guía rápida/);
   await expect(page.locator('#blocks .t-task')).toHaveCount(5);
@@ -135,6 +136,8 @@ test('in English, nothing stays in Spanish', async ({ browser }) => {
   };
   await spanish('welcome: the mode');
   await page.click('.ob2 [data-ob=next]');
+  await spanish('welcome: KernoAI and dictation');
+  await page.click('[data-ob=later]');
   await page.waitForTimeout(500);
   await spanish('guide');
   for (const n of ['all', 'today', 'queue']) { await side(page, n); await spanish(n); }

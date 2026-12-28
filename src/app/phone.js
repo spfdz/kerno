@@ -256,7 +256,7 @@ function phSync() {
   phDraw();
   const w = phChat() ? 'chat' : phWhere(), B = document.body;
   phDock(w === 'chat' && !PH.tab);
-  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = B.dataset.ph === 'study' && w !== 'study'; B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
+  if (B.dataset.ph !== w) { if (B.dataset.ph) $('#tipB')?.remove(); const up = /^(note|study)$/.test(B.dataset.ph || '') && !/^(note|study)$/.test(w); B.dataset.ph = w; if (up) { PBS.y = 9; phSpring(0); } if (w !== 'note') hideTb(); }
   const tab = w === 'search' && EXT.chat ? (hasHome() ? 'home' : 'notes') : w === 'trash' || w === 'note' ? 'notes' : w === 'study' ? 'review' : w;
   B.classList.toggle('pt-back', !PH.tab || PH.stack.length > 0);
   pbEl.querySelectorAll('[data-pb]').forEach(b => { const on = b.dataset.pb === tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
