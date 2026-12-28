@@ -416,7 +416,7 @@ async function chatRun(c, q, to) {
   R.put = t => { m.x = aiClean(t); if (!m.x) return; if (RM()) chatDraw(c, m); else revOn(c, m); };
   try { await chatDo(c, m, q, R, to && S.notes[to]); if (R.stop && !m.x && !m.ed && !m.mk) m.x = L('Detenido.', 'Stopped.'); } catch (e) {
     if (R.stop) m.x = m.x || L('Detenido.', 'Stopped.');
-    else if (String(e.message || e) === 'no-model') { closeModal(true); m.x = L('Para contestar necesito KernoAI, que se descarga una sola vez.', 'To answer I need KernoAI, which is downloaded only once.'); m.go = 'ia'; } else m.er = kerr(String(e.message || e)).slice(0, 300);
+    else if (String(e.message || e) === 'no-model') { if (EXT.aiOffSay?.()) m.x = L('KernoAI está apagada en este teléfono.', 'KernoAI is off on this phone.'); else { closeModal(true); m.x = L('Para contestar necesito KernoAI, que se descarga una sola vez.', 'To answer I need KernoAI, which is downloaded only once.'); } m.go = 'ia'; } else m.er = kerr(String(e.message || e)).slice(0, 300);
   }
   delete m.st;
   delete m.sx;

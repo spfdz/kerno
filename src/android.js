@@ -69,6 +69,7 @@ if (DROID) {
   window.__phone = (what, x) => {
     if (what === 'room') room(x);
     else if (what === 'news') news();
+    else if (what === 'heat') gdHeat(x.s);
     else if (what === 'install') { if ($('#upS')) { closeModal(); if (x.why !== 'cancelled') toast(L('Android no ha podido instalar la versión nueva', 'Android could not install the new version')); } }
     else if (what === 'front') { AND.back = 0; if (S && DK.sync?.enabled) setTimeout(() => { for (const p of DK.sync?.peers || []) syncWith(p.id, false); }, 700); plan(); }
     // Android puede cerrar Kerno en cualquier momento a partir de aquí: todo guardado, y sin KernoAI ocupando memoria

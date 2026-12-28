@@ -3,6 +3,7 @@
 
 mod ai;
 mod files;
+mod guard;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(mobile)]
@@ -425,6 +426,12 @@ fn ai_unload(st: S) {
     st.ai.stop()
 }
 
+/// The model that was working when Kerno was closed the last time, if it was in the middle of something.
+#[tauri::command]
+fn ai_fell(st: S) -> Option<String> {
+    st.ai.fell()
+}
+
 #[tauri::command]
 fn ai_stop(st: S, req: String) {
     st.ai.request_stop(&req)
@@ -761,6 +768,7 @@ pub fn run() {
             ai_pending,
             ai_pending_clear,
             ai_stop,
+            ai_fell,
             ai_chat,
             sync_status,
             sync_enable,

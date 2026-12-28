@@ -1,4 +1,18 @@
 {
+  "0.6.2": {
+    "es": [
+      "En el móvil, si KernoAI es demasiado para tu teléfono, se apaga sola, te lo explica y te ofrece el modelo Rápido.",
+      "El móvil vibra un poco al mantener pulsado, marcar una tarea o mover algo. Se quita en Ajustes › General.",
+      "Kerno te avisa al entrar cuando hay una versión nueva.",
+      "Inicio, Notas y Repaso aprovechan mejor la pantalla del móvil, sin título arriba."
+    ],
+    "en": [
+      "On the phone, if KernoAI is too much for it, it turns itself off, explains why and offers the Fast model.",
+      "The phone vibrates a little when you hold, tick a task or move something. You can turn it off in Settings › General.",
+      "Kerno tells you as you come in when there is a new version.",
+      "Home, Notes and Review make better use of the phone screen, with no title at the top."
+    ]
+  },
   "0.6.1": {
     "es": [
       "Al entrar por primera vez, Kerno te ofrece instalar KernoAI y el dictado, con el que mejor va en tu dispositivo.",

@@ -2,6 +2,7 @@ package app.kerno
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -10,6 +11,7 @@ import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
@@ -43,6 +45,10 @@ class KernoPlugin(private val activity: Activity) : Plugin(activity) {
   override fun load(webView: WebView) {
     Page.web = webView
     keep(activity.intent)
+    // the page stops the AI when the phone gets too hot
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) try {
+      power().addThermalStatusListener(activity.mainExecutor) { s -> Page.tell("heat", JSONObject().put("s", s)) }
+    } catch (e: Exception) {}
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -111,6 +117,25 @@ class KernoPlugin(private val activity: Activity) : Plugin(activity) {
       else -> Haptic.VIRTUAL_KEY
     }
     activity.runOnUiThread { invoke.resolve(ok(activity.window.decorView.performHapticFeedback(k))) }
+  }
+
+  private fun power() = activity.getSystemService(Context.POWER_SERVICE) as PowerManager
+
+  /** How hot the phone is, and why Kerno was closed the last time (ApplicationExitInfo), if it was being used. */
+  @Command
+  fun health(invoke: Invoke) {
+    val r = JSObject()
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) r.put("heat", power().currentThermalStatus)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val m = activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        m.getHistoricalProcessExitReasons(null, 0, 8).firstOrNull { it.processName == activity.packageName }?.let {
+          r.put("why", it.reason)
+          r.put("front", it.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE)
+        }
+      }
+    } catch (e: Exception) {}
+    invoke.resolve(r)
   }
 
   @Command

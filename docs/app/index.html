@@ -532,6 +532,13 @@ body:is(.o-setp,#_) #tbar>div{visibility:hidden}
 .up{display:grid;justify-items:center;text-align:center}.up>svg{margin:4px 0 14px}.up h2{margin:0!important}.up-n{display:grid;gap:9px;width:100%;margin:18px 0 0;padding:0;list-style:none;text-align:left;font:14px/1.5 var(--sans);color:var(--ink)}.up-n li{position:relative;padding-left:18px}.up-n li::before{content:"";position:absolute;left:4px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .up #upS{width:100%;margin-top:18px}.up #upS p{margin:0;text-align:center}.up .up-e{font:14px/1.5 var(--sans);color:var(--dng,#d13438)}.up .act{justify-content:center;width:100%;margin-top:22px}
 .up-b{height:6px;margin:4px 0 12px;border-radius:var(--rf);background:var(--bg2);overflow:hidden}.up-b i{display:block;width:0;height:100%;border-radius:inherit;background:var(--acc);transition:width var(--t2) linear}
+/* la IA no puede con el teléfono (src/guard.js) */
+.gd{text-align:center}.gd-i{width:56px;height:56px;margin:2px auto 14px;border-radius:17px;display:grid;place-items:center;background:var(--bg2);color:var(--ink-h)}
+.gd-i.hot{background:light-dark(#fdeee6,#43291d)}.gd-t{color:light-dark(#d0480f,#ff9a66)}
+.mdl .gd h2{margin:0 0 8px;text-wrap:balance}.mdl .gd p{max-width:36ch;margin:0 auto 18px;color:var(--ink2);text-wrap:pretty}
+.gd-l{margin:0 0 18px;border:1px solid var(--line2);border-radius:var(--r3);text-align:left}.gd-l>div{display:flex;align-items:center;gap:12px;padding:12px 14px}.gd-l>div+div{border-top:1px solid var(--line)}
+.gd-l span{flex:1;min-width:0}.gd-l b{display:block;font-weight:500;font-size:15px;color:var(--ink-h)}.gd-l small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}.gd-l em{font-style:normal;font-size:14px;color:var(--ink2);white-space:nowrap}
+.mdl .gd .act{display:flex;flex-direction:column-reverse;gap:8px;margin:0}body.ph .gd .act .btn,.gd .act .btn{flex:none;width:100%;margin:0;height:auto;min-height:46px;white-space:normal}
 /* traer notas de otras apps */
 .mdl.brm{width:min(540px,100%)}.br-d{display:grid;justify-items:center;gap:12px;margin-top:16px;padding:26px 16px 24px;border:1px dashed var(--line);border-radius:var(--r4);color:var(--ink2);text-align:center;transition:background var(--t1),border-color var(--t1)}.br-d.in{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.br-d>b{font:600 16px/1.3 var(--sans);color:var(--ink-h)}.br-d .act{margin:2px 0 0;justify-content:center}
 .br h3{margin:24px 0 10px;font:600 14px/1.3 var(--sans);color:var(--ink-h)}.br .chips{padding:0;gap:6px}.br .chip.on{background:var(--acc);color:var(--on-acc,#fff)}
@@ -1734,6 +1741,22 @@ body.tab #selb{left:var(--rail);width:var(--ls)}body.tab.sel #lp{padding-bottom:
 body.sel:not(.lp-open) #selb,body:is(.o-cx,#_) #selb{display:none}
 @media (prefers-reduced-motion:reduce){#selb,.lck{animation:none!important;transition:none!important}}
 .pqb{display:none}body.ph .pqb{display:grid;flex:none;width:44px;height:44px;margin:-8px -6px -8px -8px;color:var(--ink-h)}body.ph .pqb+svg{display:none}
+/* Inicio, Notas y Repaso en el teléfono: sin título, las pastillas y los botones comparten la primera línea (hd0, en app/phone.js) */
+body.ph :is(.vwrap.hd0>h1,.ph-h.hd0,.hd0>.rvh-top){position:absolute;z-index:3;top:calc(6px + var(--sat));right:10px;margin:0;padding:0;min-height:44px;font-size:0;background:none}
+body.ph :is(.ph-h.hd0,.hd0>.rvh-top) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.ph #lp .ph-h.hd0{top:calc(6px + var(--sat));padding:0}
+body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc(6px + var(--sat))}
+body.ph:not(.tab) .hd0>.vbar{position:static;padding:4px 0 10px}
+body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(4px + var(--sat));padding-bottom:6px}
+/* la elegida, rellena; las demás, solo su nombre: caben las cuatro. Con la letra grande se deslizan y se apagan en el borde */
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{margin-right:98px;padding-left:20px;padding-right:6px;gap:1px;scroll-padding:20px;mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 14px),transparent)}
+body.ph #lp .hd0.h3b+.pcw>.pcs{margin-right:142px}
+body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{height:36px;padding:0 7px;background:none;color:var(--ink2)}
+body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{padding:0 13px;margin-right:3px;background:var(--ink-h);color:var(--bg)}
+body.ph #lp .hd0~.lpl{padding-top:0}
+/* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */
+body.ph:not(.tab) .rvw.rvhome.hd0{padding-top:calc(14px + var(--sat))}
+body.ph .rvhome.hd0>.rvh-top{top:calc(22px + var(--sat));right:24px}body.ph .hd0 .rvhome-hero h2{padding-right:44px}
 /* ---------- cambiar un gráfico: panel al lado en el ordenador, hoja desde abajo en el móvil ---------- */
 #chs{position:fixed;top:64px;right:16px;bottom:16px;width:380px;z-index:var(--z-float);display:flex;flex-direction:column;background:var(--bg3);border-radius:var(--r4);box-shadow:var(--shadow),0 0 0 1px var(--line2);overflow:hidden;animation:csIn var(--t2) var(--e)}
 @keyframes csIn{from{opacity:0;transform:translateX(16px)}}
@@ -5578,7 +5601,7 @@ function renderReviewHome(){const el=$('#rv');const all=allCards();const now=Dat
   <p class="rvh-stats">${[nw&&[nw,tr(nw===1?'nueva':'nuevas')],lrn&&[lrn,tr('aprendiendo')],mst&&[mst,tr(mst===1?'dominada':'dominadas')],s.streak&&[s.streak,tr(s.streak===1?'día de racha':'días de racha')],s.ret!=null&&[s.ret+' %',tr('de aciertos')]].filter(Boolean).map(([v,l])=>`<span><b>${v}</b> ${l}</span>`).join('')}</p>
   <div class="rvh-grid${s.fc.every(v=>!v)?' one':''}"><section class="rvh-card"><h3>${tr('Tus mazos')}</h3><p class="rvh-sub">${tr('Cada nota con tarjetas es un mazo.')}</p><div class="rvh-decks">${decks.slice(0,12).map(d=>{const n=S.notes[d.note];const pc=Math.round(d.mst/d.total*100);return `<div class="rvh-deck"><span class="rvh-di" aria-hidden="true">${isIco(n.icon)?icoHTML(n.icon,18):IC.note}</span><div class="rvh-dt"><b>${esc(titleOf(n))}</b><span>${d.total} ${tr(d.total===1?'tarjeta':'tarjetas')}${d.due?` · <em>${d.due} ${tr('para hoy')}</em>`:''}${d.nw?` · ${d.nw} ${tr(d.nw===1?'nueva':'nuevas')}`:''}</span></div><span class="rvh-ms" title="${tr('Dominadas')}: ${pc} %"><span class="rvh-mb"><i style="width:${pc}%"></i></span><span>${pc} %</span></span><button class="btn sm" data-px="${d.note}" aria-label="${LX('Examen de','Exam on')} ${esc(titleOf(n))}">${LX('Examen','Exam')}</button><button class="btn sm" data-deck="${d.note}">${tr('Repasar')}</button></div>`}).join('')}</div></section>
   ${s.fc.every(v=>!v)?'':`<section class="rvh-card"><h3>${tr('Próximos 7 días')}</h3><p class="rvh-sub">${tr('Tarjetas que vuelven cada día.')}</p><div class="rvh-fc">${s.fc.map((v,k)=>`<div class="rvh-fcd"><span class="rvh-fv">${v||''}</span><i style="height:${Math.max(3,Math.round(v/mx*100))}%"></i><span class="rvh-fl">${esc(dn[k])}</span></div>`).join('')}</div></section>`}</div>${how}`}
- el.innerHTML=`<div class="rvw rvhome"><div class="rvh-top">${simBack()}<h1>${tr('Repaso')}</h1>${onPhone()&&!simOn()?phMore():''}</div>${body}</div>`}
+ el.innerHTML=`<div class="rvw rvhome${hd0()}"><div class="rvh-top">${simBack()}<h1>${tr('Repaso')}</h1>${onPhone()&&!simOn()?phMore():''}</div>${body}</div>`}
 function sampleCards(){const en=LANG==='en';const n=mkNote(en?['My first flashcards','Each line with :: becomes a card. Go to Review to practise them.','Capital of France :: Paris','Water boils at {{100 °C}} at sea level','Who painted the Mona Lisa? :: Leonardo da Vinci','The powerhouse of the cell :: The mitochondrion']:['Mis primeras tarjetas','Cada línea con :: se convierte en una tarjeta. Ve a Repaso para practicarlas.','Capital de Francia :: París','El agua hierve a {{100 °C}} a nivel del mar','¿Quién pintó la Gioconda? :: Leonardo da Vinci','La central energética de la célula :: La mitocondria'],{folder:''});save();renderSidebar();return n}
 function multiAns(c){const n=S.notes[c.note];const i=n.blocks.findIndex(b=>b.id===c.block);if(i<0)return '';const base=n.blocks[i].indent||0;let h='';for(let j=i+1;j<n.blocks.length&&(n.blocks[j].indent||0)>base;j++)h+=blockHTML(n,{...n.blocks[j],indent:(n.blocks[j].indent||0)-base-1,toggle:false},j,{hidden:false,inT:false});return `<div class="mans">${h}</div>`}
 function grade(g){const c=RV.cards[RV.i];if(!c)return;EXC=cardExam(c);RV.hist.push({id:c.id,prev:S.srs[c.id],g,i:RV.i});S.log.push({t:Date.now(),g,id:c.id,n:S.srs[c.id]?0:1});if(S.log.length>4000)S.log.splice(0,S.log.length-4000);{const pv=schedPreview(S.srs[c.id]);const ns=schedule(S.srs[c.id],g);if(g>0)ns.due=examCap(Date.now()+pv[g]);S.srs[c.id]=ns}RV.stats[g]++;if(g===0)RV.cards.push(c);RV.i++;RV.shown=false;save();renderReview();renderSidebar()}
@@ -11206,7 +11229,7 @@ function renderView(anim) {
   const tabs = VT.filter(([k]) => (k === 'study' ? modeOf() === 'study' : uses('home') && (k !== 'ideas' || uses('ideas')))).map(([k, l]) => `<button role="tab" data-vt="${k}" aria-selected="${VW.tab === k}" tabindex="${VW.tab === k ? 0 : -1}">${tr(l)}${n[k] ? `<span>${n[k]}</span>` : ''}</button>`).join('');
   if (VW.f && !S.folders.includes(VW.f)) VW.f = '';
   const bk = VW.tab === 'books', own = VW.tab === 'study' && VW.f, body = { books: bkPage, study: () => (own ? sbPage(own) : studyHTML()), today: todayHTML, cal: calHTML, tasks: tasksHTML, ideas: ideasHTML }[VW.tab](items);
-  vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
+  vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${own || bk || !uses('home') ? '' : hd0()}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
   const g = vwEl.querySelector('.qa-f');
   if (g && was) { g.value = was; addSeen(g.form); }
   if (g && onF) g.focus({ preventScroll: true });
@@ -12218,6 +12241,9 @@ function phHelp() {
     [PI.pen, LX('Tamaño de la letra', 'Text size'), LX('Pellizca la nota con dos dedos.', 'Pinch the note with two fingers.')]];
   modal(`<h2>${LX('Cómo se usa', 'How it works')}</h2><ul class="phh">${L.map(([i, a, b]) => `<li>${sv(i, 22)}<div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ul><div class="act"><button class="btn pri" data-close>${tr('Entendido')}</button></div>`);
 }
+/* en el teléfono, Inicio, Notas y Repaso no llevan título a la vista: ya lo dice la barra de abajo. Sigue ahí para quien usa
+   un lector de pantalla. Lo que está dentro de algo (una carpeta, la papelera, el modo Simple) sí lo lleva. */
+const hd0 = () => (onPhone() && !PH.tab && !simOn() ? ' hd0' : '');
 const phMore = () => `<button class="ph-more" data-phm aria-haspopup="menu" aria-label="${LX('Más opciones', 'More options')}">${sv(DOTS, 24)}</button>`;
 /* desde el buscador se vuelve con la flecha, además de con el gesto del teléfono */
 $('#pqb').addEventListener('click', () => { $('#pq').blur(); closePalette(); phSync(); });
@@ -12247,7 +12273,7 @@ function phListHTML(r) {
     : k === 'arch' ? `<div class="ph-none">${sv(ARCI, 34)}<b>${LX('No hay notas archivadas', 'No archived notes')}</b><p>${LX('Desliza una nota a la izquierda para guardarla aquí.', 'Swipe a note to the left to keep it here.')}</p></div>`
     : `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('No hay notas aquí', 'No notes here')}</b></div>`;
   const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : k === 'pinned' && !SEL.on && bkPins().length ? bkGrid(bkPins(), '', 0) : '';
-  return `${sel || `<div class="ph-h"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
+  return `${sel || `<div class="ph-h${hd0()}${tags.length && uses('tags') ? ' h3b' : ''}"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
   <div class="pcw"><div class="pcs"><div role="tablist" style="display:contents">${tag}${phTabs().map((x, i) => chip(x, i, x.kind === k)).join('')}</div></div></div>
   <div class="lpl">${shelf}${r.length ? rows(r) : (notesList().some(n => !isEmpty(n)) && k === 'all') || shelf ? '' : none}</div>`;
 }

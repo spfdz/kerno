@@ -700,6 +700,9 @@ function phHelp() {
     [PI.pen, LX('Tamaño de la letra', 'Text size'), LX('Pellizca la nota con dos dedos.', 'Pinch the note with two fingers.')]];
   modal(`<h2>${LX('Cómo se usa', 'How it works')}</h2><ul class="phh">${L.map(([i, a, b]) => `<li>${sv(i, 22)}<div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ul><div class="act"><button class="btn pri" data-close>${tr('Entendido')}</button></div>`);
 }
+/* en el teléfono, Inicio, Notas y Repaso no llevan título a la vista: ya lo dice la barra de abajo. Sigue ahí para quien usa
+   un lector de pantalla. Lo que está dentro de algo (una carpeta, la papelera, el modo Simple) sí lo lleva. */
+const hd0 = () => (onPhone() && !PH.tab && !simOn() ? ' hd0' : '');
 const phMore = () => `<button class="ph-more" data-phm aria-haspopup="menu" aria-label="${LX('Más opciones', 'More options')}">${sv(DOTS, 24)}</button>`;
 /* desde el buscador se vuelve con la flecha, además de con el gesto del teléfono */
 $('#pqb').addEventListener('click', () => { $('#pq').blur(); closePalette(); phSync(); });
@@ -729,7 +732,7 @@ function phListHTML(r) {
     : k === 'arch' ? `<div class="ph-none">${sv(ARCI, 34)}<b>${LX('No hay notas archivadas', 'No archived notes')}</b><p>${LX('Desliza una nota a la izquierda para guardarla aquí.', 'Swipe a note to the left to keep it here.')}</p></div>`
     : `<div class="ph-none">${sv(PI.notes, 34)}<b>${LX('No hay notas aquí', 'No notes here')}</b></div>`;
   const shelf = k === 'all' && !SEL.on ? bkShelf() + (r.length && S.folders.length ? `<h2 class="bk-t">${LX('Notas sueltas', 'Loose notes')}<span>${r.length}</span></h2>` : '') : k === 'pinned' && !SEL.on && bkPins().length ? bkGrid(bkPins(), '', 0) : '';
-  return `${sel || `<div class="ph-h"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
+  return `${sel || `<div class="ph-h${hd0()}${tags.length && uses('tags') ? ' h3b' : ''}"><h1>${tr('Notas')}</h1><button class="ph-more" data-tags aria-label="${LX('Etiquetas', 'Tags')}"${tags.length && uses('tags') ? '' : ' hidden'}>${sv('<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>', 21)}</button>${phFind()}${phMore()}</div>`}
   <div class="pcw"><div class="pcs"><div role="tablist" style="display:contents">${tag}${phTabs().map((x, i) => chip(x, i, x.kind === k)).join('')}</div></div></div>
   <div class="lpl">${shelf}${r.length ? rows(r) : (notesList().some(n => !isEmpty(n)) && k === 'all') || shelf ? '' : none}</div>`;
 }

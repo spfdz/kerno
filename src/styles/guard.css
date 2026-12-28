@@ -1,0 +1,7 @@
+/* la IA no puede con el teléfono (src/guard.js) */
+.gd{text-align:center}.gd-i{width:56px;height:56px;margin:2px auto 14px;border-radius:17px;display:grid;place-items:center;background:var(--bg2);color:var(--ink-h)}
+.gd-i.hot{background:light-dark(#fdeee6,#43291d)}.gd-t{color:light-dark(#d0480f,#ff9a66)}
+.mdl .gd h2{margin:0 0 8px;text-wrap:balance}.mdl .gd p{max-width:36ch;margin:0 auto 18px;color:var(--ink2);text-wrap:pretty}
+.gd-l{margin:0 0 18px;border:1px solid var(--line2);border-radius:var(--r3);text-align:left}.gd-l>div{display:flex;align-items:center;gap:12px;padding:12px 14px}.gd-l>div+div{border-top:1px solid var(--line)}
+.gd-l span{flex:1;min-width:0}.gd-l b{display:block;font-weight:500;font-size:15px;color:var(--ink-h)}.gd-l small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}.gd-l em{font-style:normal;font-size:14px;color:var(--ink2);white-space:nowrap}
+.mdl .gd .act{display:flex;flex-direction:column-reverse;gap:8px;margin:0}body.ph .gd .act .btn,.gd .act .btn{flex:none;width:100%;margin:0;height:auto;min-height:46px;white-space:normal}

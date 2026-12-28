@@ -332,3 +332,36 @@ test('a tap as soon as Kerno opens is never lost', async ({ browser }) => {
   await page.locator('#vw [data-phs]').first().tap();
   await expect(page.locator('#pal')).toBeVisible();
 });
+
+test('Home, Notes and Review have no title in sight: tabs and buttons share the first line, and nothing is on top of anything', async ({ browser }) => {
+  for (const [width, lang] of [[384, 'es-ES'], [320, 'en-GB']]) {
+    const page = await newWindow(browser, { viewport: { width, height: 800 }, isMobile: true, hasTouch: true, locale: lang });
+    await page.addInitScript(engine);
+    await page.goto(DESK);
+    await page.click('[data-ob=skip]');
+    // a tag brings a third button to Notes
+    await page.evaluate(() => { const S = __kerno.S(), t = Date.now(); S.settings.tips = false; S.notes.q = { id: 'q', blocks: [{ id: 'q0', text: '# One', indent: 0 }, { id: 'q1', text: 'text #tag', indent: 0 }], created: t, updated: t, folder: 'Work', tags: [] }; S.folders = ['Work']; __kerno.save(); });
+    await page.tap('#pt [data-pt=back]');
+    for (const [k, head, tab] of [['home', '#vw .vwrap>h1', '#vw .vtabs button'], ['notes', '#lp .ph-h', '#lp .pch'], ['review', '#rv .rvh-top', '#rv .rvhome-hero h2, #rv .rvhome-empty']]) {
+      await page.locator(`#pb [data-pb=${k}]`).tap();
+      await page.waitForTimeout(450);
+      const r = await page.evaluate(([head, tab]) => {
+        const h = document.querySelector(head), t = h.matches('h1') ? h : h.querySelector('h1'), B = (e) => e.getBoundingClientRect(), seen = [...h.querySelectorAll('button:not([hidden])')].map(B), strip = document.querySelector(tab).parentElement;
+        return { name: t.textContent, sight: h === t ? parseFloat(getComputedStyle(t).fontSize) : B(t).width, buttons: seen.map((b) => [b.left, b.right, b.top + b.height / 2]), tab: B(document.querySelector(tab)), strip: B(strip).right, w: innerWidth };
+      }, [head, tab]);
+      expect(r.name.trim(), k).not.toBe(''); // still there for a screen reader
+      expect(r.sight, k).toBeLessThanOrEqual(1);
+      expect(r.buttons.length, k).toBe({ home: 2, notes: 3, review: 1 }[k]);
+      expect(Math.max(...r.buttons.map((b) => b[1])), k).toBeLessThanOrEqual(r.w);
+      if (k !== 'review') {
+        expect(Math.abs(r.tab.y + r.tab.height / 2 - r.buttons[0][2]), `${k}: same line`).toBeLessThan(3);
+        expect(r.strip, `${k}: the tabs end where the buttons start`).toBeLessThanOrEqual(Math.min(...r.buttons.map((b) => b[0])) + 2);
+      }
+    }
+    // inside a folder its name is there
+    await page.locator('#pb [data-pb=notes]').tap();
+    await page.locator('#lp [data-bk=Work]').tap();
+    await expect(page.locator('#lp h1')).toHaveText('Work');
+    expect((await page.locator('#lp h1').boundingBox()).height).toBeGreaterThan(20);
+  }
+});
