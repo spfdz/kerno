@@ -128,7 +128,7 @@ test('a row opens as its own note and the note leads back', async ({ page }) => 
 
 for (const lang of ['en', 'es'])
   test(`all of them open, look finished and create a note (${lang})`, async ({ page, browser }) => {
-    test.setTimeout(120000);
+    test.setTimeout(60000);
     let pg = page, names = NAMES;
     if (lang === 'es') {
       pg = await newWindow(browser, { locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1200, height: 800 } });
@@ -145,18 +145,23 @@ for (const lang of ['en', 'es'])
     expect(names).toHaveLength(32);
     // each one with its own time: if something hangs, it says which one
     for (const name of names.slice(0, 2)) await test.step(name, async () => {
-      const cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable');
-      const M = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-      const fs = await pg.evaluate(() => { window.__f = 0; const f = () => { window.__f++; requestAnimationFrame(f); }; f(); return 1; });
-      const a = await M(), t0 = Date.now();
-      const lap = []; const T = (k) => lap.push(k + ':' + (Date.now() - t0));
-      await sidebar(pg, true); T('barra');
-      await pg.click('#sb [data-nav=tpl]'); T('tienda');
-      await pg.locator('.tpl', { has: pg.locator(`.tg-bd > b:text-is("${name}")`) }).first().click(); T('tarjeta');
-      const b = await M(), ms = Date.now() - t0, fr = await pg.evaluate(() => window.__f);
-      const line = `${lang} ${name} ${lap.join(' ')} fotogramas:${fr} ` + ['TaskDuration', 'ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'LayoutCount', 'RecalcStyleCount', 'Nodes'].map((k) => k + '=' + (b[k] - a[k]).toFixed(2)).join(' ');
-      (await import('node:fs')).appendFileSync('t.log', ms + ' ' + line + '\n');
-      await pg.click('#tguse');
+      const fsm = await import('node:fs'), V = process.env.V || '';
+      await pg.evaluate(() => { if (window.__f == null) { window.__f = 0; const f = () => { window.__f++; requestAnimationFrame(f); }; f(); } });
+      let at = 'barra';
+      try {
+        await sidebar(pg, true); at = 'tienda';
+        await pg.click('#sb [data-nav=tpl]', { timeout: 6000 }); at = 'tarjeta';
+        await pg.locator('.tpl', { has: pg.locator(`.tg-bd > b:text-is("${name}")`) }).first().click({ timeout: 6000 }); at = 'usar';
+        await pg.click('#tguse', { timeout: 6000 }); at = 'fin';
+        fsm.appendFileSync('t.log', V + ' ok\n');
+      } catch (e) {
+        const lim = (p) => Promise.race([p.catch((x) => 'E' + x.message), new Promise((r) => setTimeout(() => r('SIN RESPUESTA'), 3000))]);
+        const g = () => pg.evaluate(() => [window.__f, document.visibilityState, document.hidden, document.getAnimations().filter((a) => a.playState === 'running' && a.currentTime != null).map((a) => (a.animationName || a.transitionProperty) + '@' + Math.round(a.currentTime)).slice(0, 6).join(',')].join(' '));
+        const a = await lim(g()); await new Promise((r) => setTimeout(r, 1000)); const b = await lim(g());
+        await lim(pg.screenshot()); await new Promise((r) => setTimeout(r, 500)); const c = await lim(g());
+        const log = e.message.replace(/\x1b\[\d+m/g, '').split('\n').filter((x) => x.trim()).slice(0, 12).map((x) => x.trim().slice(0, 90)).join(' / ');
+        fsm.appendFileSync('t.log', `${V} MAL ${lang} ${name} en ${at} ANTES ${a} 1s ${b} FOTO ${c} ${log}\n`); throw e;
+      }
       // the form fits in the window, buttons included
       if (await pg.locator('#taf').count()) {
         const gap = await pg.evaluate(() => { const r = document.querySelector('#mdl .mdl').getBoundingClientRect(); return Math.min(r.top, innerHeight - r.bottom); });

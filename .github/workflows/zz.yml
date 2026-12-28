@@ -18,6 +18,7 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/templates.spec.mjs -g "all of them" --repeat-each=12 --workers=2 --retries=0 --reporter=line
+      - run: |
+          for V in base singpu nuevo base singpu nuevo; do V=$V npx playwright test tests/templates.spec.mjs -g "all of them" --repeat-each=10 --workers=2 --retries=0 --reporter=line || true; done
       - if: always()
         run: node scripts/zz.mjs
