@@ -3,6 +3,8 @@ let mdlT;function modal(html,onMount){$('#tipB')?.remove();const o=$('#mdl');if(
 // stay = true: lo que viene después ya pone el cursor donde toca
 function closeModal(stay){const o=$('#mdl');if(o.hidden||o.classList.contains('closing'))return;o.classList.add('closing');clearTimeout(mdlT);mdlT=setTimeout(()=>{o.hidden=true;o.innerHTML='';o.classList.remove('closing');if(stay!==true&&$('#pal').hidden&&$('#onb').hidden){if(prevFocus&&prevFocus.isConnected&&prevFocus!==document.body&&!prevFocus.matches('#blocks textarea'))try{prevFocus.focus({preventScroll:true})}catch(e){}else if(!editing)backToEditor()}prevFocus=null},170)}
 $('#mdl').addEventListener('mousedown',e=>{if(e.target.id==='mdl')closeModal()});
+// recién abierta, el foco aún está en lo que la abrió (la barra lateral, una lista): Escape es para la ventana, no para eso
+addEventListener('keydown',e=>{const o=$('#mdl');if(e.key!=='Escape'||e.defaultPrevented||o.hidden||o.contains(e.target)||!$('#pop').hidden||!$('#lock').hidden)return;e.preventDefault();e.stopPropagation();closeModal()},true);
 $('#mdl').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModal()});
 /* id: una nota, o varias en una lista */
 /* elegir una carpeta, con las de dentro debajo de la suya */

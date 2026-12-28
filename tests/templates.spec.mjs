@@ -126,6 +126,14 @@ test('a row opens as its own note and the note leads back', async ({ page }) => 
   await expect(page.locator('#blocks .tbl')).toBeVisible();
 });
 
+test('Escape closes the store even when it has only just opened', async ({ page }) => {
+  await sidebar(page, true);
+  // before the focus has gone from the sidebar to the store: what only a very fast computer does
+  await page.evaluate(() => { const r = document.querySelector('#sb [data-nav=tpl]'); r.focus(); r.click(); r.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); });
+  await expect(page.locator('#mdl')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/sb-open/);
+});
+
 for (const lang of ['en', 'es'])
   test(`all of them open, look finished and create a note (${lang})`, async ({ page, browser }) => {
     test.setTimeout(300000);
