@@ -315,7 +315,7 @@ addEventListener('pointermove', e => {
     const loop = () => { if (IMD !== d) return; const m = $('#main'), y = d.py; if (y < 90) m.scrollTop -= Math.ceil((90 - y) / 6); else if (y > innerHeight - 90) m.scrollTop += Math.ceil((y - innerHeight + 90) / 6); if (y < 90 || y > innerHeight - 90) imAim(d); requestAnimationFrame(loop); };
     d.py = e.clientY;
     requestAnimationFrame(loop);
-    navigator.vibrate?.(8);
+    buzz('hold');
   }
   d.px = e.clientX; d.py = e.clientY;
   d.g.style.transform = `translate(${e.clientX - d.gw / 2}px,${e.clientY - d.gh / 2}px)`;

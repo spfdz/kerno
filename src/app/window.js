@@ -11,13 +11,13 @@ function demoQR(){const N=25,c=11;let seed=7;const rnd=()=>(seed=(seed*110351524
 
 document.addEventListener('click',e=>{if(e.target===document.body&&document.body.classList.contains('sb-open')&&innerWidth<=700){closeList&&document.body.classList.contains('lp-open')?closeList():null;toggleSidebar(false)}});
 {let lt=null,lx=0,ly=0,fired=false;const lpEl=$('#lp');
- lpEl.addEventListener('touchstart',e=>{const li=e.target.closest('.li[data-id]');if(!li||SEL.on||e.touches.length>1)return;fired=false;const t=e.touches[0];lx=t.clientX;ly=t.clientY;clearTimeout(lt);lt=setTimeout(()=>{fired=true;navigator.vibrate?.(8);noteMenu({x:lx,y:ly},li.dataset.id)},480)},{passive:true});
+ lpEl.addEventListener('touchstart',e=>{const li=e.target.closest('.li[data-id]');if(!li||SEL.on||e.touches.length>1)return;fired=false;const t=e.touches[0];lx=t.clientX;ly=t.clientY;clearTimeout(lt);lt=setTimeout(()=>{fired=true;buzz('hold');noteMenu({x:lx,y:ly},li.dataset.id)},480)},{passive:true});
  lpEl.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.hypot(t.clientX-lx,t.clientY-ly)>10)clearTimeout(lt)},{passive:true});
  lpEl.addEventListener('touchend',e=>{clearTimeout(lt);if(fired){e.preventDefault();fired=false}});
  lpEl.addEventListener('contextmenu',e=>{if(fired||matchMedia('(pointer:coarse)').matches&&e.target.closest('.li[data-id]')){e.preventDefault();e.stopImmediatePropagation()}},true)}
 {let lt=null,sx=0,sy=0;const B=$('#blocks');const fire=(t,x,y)=>window.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerType:'touch'}));
  B.addEventListener('touchstart',e=>{if(e.touches.length>1||mode!=='write')return;const blk=e.target.closest('.blk');if(!blk||blk.querySelector('textarea,input')||e.target.closest('button,a,.cz,.tbl,.bdw,input,textarea,.aud,.fil'))return;const n=S.notes[cur];if(!n||n.blocks[0].id===blk.dataset.id)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;clearTimeout(lt);
-  lt=setTimeout(()=>{lt=null;if(editing)commitEdit();DR={id:blk.dataset.id,x:sx,y:sy-20,on:false,h:blk,touch:true};const b2=blockEl(blk.dataset.id);b2&&b2.classList.add('lift');navigator.vibrate?.(10);fire('pointermove',sx,sy)},380)},{passive:true});
+  lt=setTimeout(()=>{lt=null;if(editing)commitEdit();DR={id:blk.dataset.id,x:sx,y:sy-20,on:false,h:blk,touch:true};const b2=blockEl(blk.dataset.id);b2&&b2.classList.add('lift');buzz('hold');fire('pointermove',sx,sy)},380)},{passive:true});
  B.addEventListener('touchmove',e=>{const t=e.touches[0];if(lt&&Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(lt);lt=null}if(DR&&DR.touch){e.preventDefault();fire('pointermove',t.clientX,t.clientY)}},{passive:false});
  const end=e=>{clearTimeout(lt);lt=null;if(DR&&DR.touch){e.preventDefault();const t=e.changedTouches[0];fire('pointerup',t.clientX,t.clientY)}};B.addEventListener('touchend',end,{passive:false});B.addEventListener('touchcancel',end,{passive:false})}
 /* ---------- control total con el teclado ---------- */

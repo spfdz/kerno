@@ -418,6 +418,7 @@ vwEl.addEventListener('contextmenu', e => {
   const x = e.target.closest('.vi,.ce[data-n]');
   if (!x) return;
   e.preventDefault();
+  buzz('hold');
   itemMenu(x, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null);
 });
 vwEl.addEventListener('submit', e => { e.preventDefault(); addNow(e.target); });

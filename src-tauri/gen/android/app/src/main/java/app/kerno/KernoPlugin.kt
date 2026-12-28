@@ -13,6 +13,7 @@ import android.os.Build
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
+import android.view.HapticFeedbackConstants as Haptic
 import android.view.WindowManager
 import android.webkit.MimeTypeMap
 import android.webkit.WebView
@@ -95,6 +96,21 @@ class KernoPlugin(private val activity: Activity) : Plugin(activity) {
       activity.window.decorView.setBackgroundColor(activity.getColor(if (dark) R.color.page_dark else R.color.page_light))
     }
     invoke.resolve()
+  }
+
+  /** A small vibration, the one Android uses for each thing: it needs no permission and follows what the person chose for
+   *  the touch of the phone. src/app/buzz.js says when. */
+  @Command
+  fun buzz(invoke: Invoke) {
+    val new = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    val k = when (invoke.getArgs().optString("k")) {
+      "hold" -> Haptic.LONG_PRESS
+      "ok" -> if (new) Haptic.CONFIRM else Haptic.VIRTUAL_KEY
+      "no" -> if (new) Haptic.REJECT else Haptic.LONG_PRESS
+      "tick" -> Haptic.CLOCK_TICK
+      else -> Haptic.VIRTUAL_KEY
+    }
+    activity.runOnUiThread { invoke.resolve(ok(activity.window.decorView.performHapticFeedback(k))) }
   }
 
   @Command

@@ -131,7 +131,7 @@ function stTick() {
   if (s.k0 !== 'brk') { ST.s += d; sttAdd(ST.f, d); }
   const done = s.k0 === 'rev' ? mode === 'review' && !RV.px && RV.i >= RV.cards.length : s.k0 === 'exam' ? !!PX?.done : false, hot = done || ST.left <= 0;
   if (s.k0 === 'exam' && PX?.done && !s.m) { s.m = [PX.Q.filter(q => q.ok).length, PX.Q.length]; }
-  if (hot && !ST.hot) { ST.hot = 1; if (!done) navigator.vibrate?.(20); return stDraw(); }
+  if (hot && !ST.hot) { ST.hot = 1; if (!done) buzz('hold'); return stDraw(); }
   const t = stEl.querySelector('.st-c');
   if (t) t.textContent = stClock();
   stEl.style.setProperty('--p', Math.min(1, 1 - ST.left / (s.min * 60)));

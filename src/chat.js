@@ -409,7 +409,7 @@ function chatSend(q) {
   return chatRun(c, q);
 }
 async function chatRun(c, q, to) {
-  const m = { r: 'a', x: '', st: 'run' }, R = CH.run = { c, m, stop: false };
+  const m = { r: 'a', x: '', st: 'run' }, R = CH.run = { c, m, stop: false }, t0 = Date.now();
   c.msgs.push(m);
   if (CH.id === c.id && CH.el) { CH.el.querySelector('.cx-i').insertAdjacentHTML('beforeend', chatMsg(c, m, c.msgs.length - 1)); chatEl(c, m).classList.add('in'); chatLava(); chatEnd(true); chatBar(); }
   R.say = t => { m.sx = t; if (!m.x) chatSay(c, m); };
@@ -423,6 +423,7 @@ async function chatRun(c, q, to) {
   CH.run = null;
   if (chats().includes(c)) chatSave(c);
   chatBar();
+  if (!R.stop && Date.now() - t0 > 5000) buzz('ok'); // ha tardado: se nota que ya está, aunque se mire a otro lado
   if (!c.by && m.x && !m.er && !R.stop) setTimeout(() => clAuto(c), 400);
   // termina de salir lo que falte, también lo que se contesta de golpe; si se ha parado, se queda como está
   if (m.x && !m.er && !R.stop && !RM() && chatEl(c, m)) { const V = revOn(c, m); V.done = true; return new Promise(ok => { V.ok = ok; }); }

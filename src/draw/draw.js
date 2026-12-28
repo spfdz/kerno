@@ -476,7 +476,7 @@ function dwHold(x, y) {
   const c = DW.cur;
   c.hx = x; c.hy = y;
   clearTimeout(c.ho);
-  c.ho = setTimeout(() => { if (DW?.cur !== c || c.form) return; const f = dwShape(c.p); if (!f) return; c.form = f; c.line = f.line; navigator.vibrate?.(8); dwLive(); }, 520);
+  c.ho = setTimeout(() => { if (DW?.cur !== c || c.form) return; const f = dwShape(c.p); if (!f) return; c.form = f; c.line = f.line; buzz('tick'); dwLive(); }, 520);
 }
 function dwAdd(e) {
   const D = DW, c = D.cur, [x, y] = dwXY(e);

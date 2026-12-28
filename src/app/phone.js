@@ -31,7 +31,8 @@ const PI = {
   sel: '<circle cx="6" cy="7" r="2.6"/><path d="m4.8 7 .9.9L7.4 6M12 7h8"/><circle cx="6" cy="17" r="2.6"/><path d="M12 17h8"/>',
   bin: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/>',
   tpl: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M10 9.5V20"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  upd: '<path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M5 19.5h14"/>',
+  gear: GEAR,
   moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
   help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6M12 16.8h.01"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
@@ -230,7 +231,7 @@ function phSpring(to, kick = 0) {
   };
   PBS.raf = requestAnimationFrame(step);
 }
-pbEl.addEventListener('pointerdown', e => { if (e.target.closest('.pb-n')) phSpring(5); });
+pbEl.addEventListener('pointerdown', e => { if (e.target.closest('.pb-n')) { phSpring(5); buzz('tap'); } });
 for (const k of ['pointerup', 'pointercancel', 'pointerleave']) pbEl.addEventListener(k, () => { if (PBS.to) phSpring(0); });
 pbEl.addEventListener('click', e => { const b = e.target.closest('[data-pb]'); if (b && !PH.long) phGo(b.dataset.pb); PH.long = 0; });
 // en la tableta un menú sale junto a lo que se acaba de tocar; en el móvil sube desde abajo y da igual
@@ -240,8 +241,10 @@ ptEl.addEventListener('click', e => { const b = e.target.closest('[data-pt]'); i
 // mantener pulsado el + : otras formas de empezar
 {
   let t = 0;
-  pbEl.addEventListener('touchstart', e => { if (!e.target.closest('.pb-n')) return; t = setTimeout(() => { PH.long = 1; navigator.vibrate?.(8); newSheet(); }, 420); }, { passive: true });
+  pbEl.addEventListener('touchstart', e => { PH.long = 0; if (!e.target.closest('.pb-n')) return; t = setTimeout(() => { PH.long = 1; buzz('hold'); newSheet(); }, 420); }, { passive: true });
   for (const k of ['touchend', 'touchcancel', 'touchmove']) pbEl.addEventListener(k, () => clearTimeout(t), { passive: true });
+  // soltar justo al notar la vibración no es una pulsación: cerraría el menú recién abierto
+  pbEl.addEventListener('touchend', e => { if (PH.long) e.preventDefault(); }, { passive: false });
   pbEl.addEventListener('contextmenu', e => e.preventDefault());
 }
 function newSheet() {
@@ -667,6 +670,7 @@ function moreSheet() {
   const w = phWhere(), F = w === 'notes' && filt.kind === 'folder' ? filt.val : '';
   const sim = simOn(), dark = effDark(), so = S.settings.sort;
   popMenu(phAt(), [
+    ...(EXT.upOne?.() || []).map(x => ({ ...x, ic: PI.upd })),
     ...(F ? [{ label: LX(`Carpeta «${folderName(F)}»`, `Folder “${folderName(F)}”`), ic: BKI, fn: () => folderMenu({ dataset: { fmenu: F }, getBoundingClientRect: () => ptEl.getBoundingClientRect() }) }] : []),
     ...(w === 'notes' || (PH.tab && document.body.classList.contains('lp-open')) ? [{ label: LX('Seleccionar notas', 'Select notes'), ic: PI.sel, fn: () => selStart() }] : []),
     ...(w === 'notes' && sim ? [{ label: LX('Nueva carpeta', 'New folder'), ic: BKI, fn: () => folderDialog('') }] : w === 'notes' ? [{ label: tr('Ordenar'), ic: PI.sort, fn: () => popMenu(phAt(), [['updated', 'Última edición'], ['created', 'Fecha de creación'], ['name', 'Nombre (A–Z)']].map(([v, l]) => ({ label: tr(l), ck: so === v, fn: () => setSetting('sort', v) }))) }, { label: LX('Nueva carpeta', 'New folder'), ic: BKI, fn: () => folderDialog('') }] : []),
@@ -826,7 +830,7 @@ function swList(lp, D) {
     g.dx = raw > 0 ? (g.x0 ? 0 : ease(raw, 104)) : -ease(-raw, g.R);
     swSet(g.w, g.dx);
     const hit = g.dx >= 72;
-    if (hit !== !!g.hit) { g.hit = hit; g.w.classList.toggle('hit', hit); if (hit) navigator.vibrate?.(8); }
+    if (hit !== !!g.hit) { g.hit = hit; g.w.classList.toggle('hit', hit); if (hit) buzz('tick'); }
   }, { passive: false });
   const end = e => {
     const s = g;

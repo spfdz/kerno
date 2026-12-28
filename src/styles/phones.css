@@ -18,7 +18,12 @@
  html #setp .srow>span.act:last-child{display:flex;width:100%;max-width:none!important;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:flex-start;padding:0;max-width:none;text-align:left}
  html #setp .srow>span.act .btn{flex:1;padding:8px 12px}
  html .srow>span{min-width:0;text-align:left}
- html #setp .srow>.btn,html #setp .srow>span:last-child:not(:first-child){flex:none;max-width:45%;text-align:right}
+ html #setp .srow>.btn,html #setp .srow>span:last-child:not(:first-child){flex:none;max-width:55%;text-align:right}
+ /* con la letra grande, un botón parte en dos líneas antes que salirse */
+ html #setp .btn{white-space:normal;height:auto;min-height:36px;text-align:center;overflow-wrap:anywhere}
+ html #setp .srow>span:first-child{flex:1 1 0;overflow-wrap:break-word}
+ html #setp .kbrow>kbd{flex:none;height:auto;white-space:nowrap}
+ html #setp .sg{flex-wrap:wrap}html #setp .sg button{flex:1 1 auto;height:auto;min-height:32px;min-width:min-content;padding-inline:8px}
  html .mdl .srow .seg,html .srow .sg{width:100%;display:flex}
  html .srow .seg button,html .srow .sg button{flex:1 1 0}
  html .srow .seg button{padding:9px 6px}

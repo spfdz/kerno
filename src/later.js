@@ -44,7 +44,7 @@ vwEl.addEventListener('click', e => { const b = e.target.closest('[data-later]')
     g.dx = free ? Math.sign(raw) * ease(Math.abs(raw)) : raw * .12; // hacia donde no hay nada, casi no se mueve
     swSet(g.w, g.dx);
     const hit = free && Math.abs(g.dx) >= 72;
-    if (hit !== !!g.hit) { g.hit = hit; g.w.classList.toggle('hit', hit); if (hit) navigator.vibrate?.(8); }
+    if (hit !== !!g.hit) { g.hit = hit; g.w.classList.toggle('hit', hit); if (hit) buzz('tick'); }
   }, { passive: false });
   const end = e => {
     const s = g;

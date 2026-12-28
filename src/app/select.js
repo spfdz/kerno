@@ -117,7 +117,7 @@ selEl.addEventListener('click', e => { if (e.target.closest('[data-selx]')) retu
   // arrastrar por las casillas: marca o desmarca todas las que se van pasando, y la lista se mueve sola en los bordes
   let g = null;
   const at = y => { const r = lp.getBoundingClientRect(), e = document.elementFromPoint(r.left + 40, Math.max(r.top + 4, Math.min(y, innerHeight - (selEl.offsetHeight || 0) - 6))); return e?.closest?.('#lp .li[data-id]')?.dataset.id; };
-  const run = () => { const id = at(g.y); if (!id || id === g.last) return; g.last = id; const R = new Set(selRange(g.id, id)); SEL.ids = new Set(g.was); for (const x of R) g.on ? SEL.ids.add(x) : SEL.ids.delete(x); navigator.vibrate?.(4); selPaint(); };
+  const run = () => { const id = at(g.y); if (!id || id === g.last) return; g.last = id; const R = new Set(selRange(g.id, id)); SEL.ids = new Set(g.was); for (const x of R) g.on ? SEL.ids.add(x) : SEL.ids.delete(x); buzz('tick'); selPaint(); };
   lp.addEventListener('touchstart', e => {
     g = null;
     const li = e.target.closest('.li[data-id]'), t = e.touches[0];

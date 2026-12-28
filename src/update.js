@@ -29,7 +29,7 @@ function upDraw() {
 
 /* preguntar: sola, sin molestar si no hay internet; desde Ajustes, diciendo lo que pasa */
 async function upCheck(auto) {
-  if (auto && (!S || S.settings.upd === false || Date.now() - (upKeep().at || 0) < UPT)) return;
+  if (auto && (!S || S.settings.upd === false || Date.now() - (upKeep().at || 0) < auto)) return;
   try {
     const r = await inv('update_check') || {};
     UP.live = 1;
@@ -50,10 +50,10 @@ const upErr = e => ({
   allow: L('Android ha abierto sus ajustes: deja que Kerno instale apps, vuelve aquí y pulsa Reintentar.', 'Android has opened its settings: let Kerno install apps, come back and press Try again.'),
 }[String(e).trim()] || L('No se ha podido actualizar.', 'It could not be updated.'));
 const upList = n => { const a = n?.[LANG === 'en' ? 'en' : 'es']; return a?.length ? `<ul class="up-n">${a.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
-function upDialog() {
+function upDialog(auto) {
   const v = UP.v;
   if (!v) return;
-  const d = modal(`<div class="up"><svg viewBox="0 0 236 236" width="44" height="44" aria-hidden="true"><use href="#logoc"/></svg><h2>Kerno ${esc(v)}</h2>${upList(UP.news)}<div id="upS" aria-live="polite"></div><div class="act"></div></div>`);
+  const d = modal(`<div class="up"><svg viewBox="0 0 236 236" width="44" height="44" aria-hidden="true"><use href="#logoc"/></svg><h2>${auto ? L(`Ya está aquí Kerno ${esc(v)}`, `Kerno ${esc(v)} is here`) : `Kerno ${esc(v)}`}</h2>${upList(UP.news)}<div id="upS" aria-live="polite"></div><div class="act"></div></div>`);
   const st = d.querySelector('#upS'), act = d.querySelector('.act'), alive = () => d.isConnected && !!d.querySelector('#upS');
   const ask = err => {
     st.innerHTML = err ? `<p class="up-e">${err}</p>` : `<p class="small">${UP.can ? DROID ? L(`${upMB(UP.size)}. Kerno guarda todo y Android la instala. Tus notas se quedan como están.`, `${upMB(UP.size)}. Kerno saves everything and Android installs it. Your notes stay as they are.`) : L(`${upMB(UP.size)}. Kerno guarda todo, se actualiza y se vuelve a abrir en la misma nota.`, `${upMB(UP.size)}. Kerno saves everything, updates and opens again on the same note.`) : L('Descárgala desde la web de Kerno.', 'Download it from the Kerno website.')}</p>`;
@@ -79,6 +79,25 @@ function upDialog() {
   const o = new MutationObserver(() => { if (!alive()) { o.disconnect(); if (UP.run) inv('update_cancel'); } });
   o.observe($('#mdl'), { childList: true, subtree: true });
 }
+/* al entrar: si hay una versión nueva se dice con la ventana, que el botón de la barra se puede pasar por alto y en el teléfono
+   no se ve. Nunca encima de otra cosa ni de quien ya está escribiendo, y con «Ahora no» calla tres días. */
+const UPW = 3 * 864e5;
+function upHello() {
+  const k = upKeep();
+  if (!UP.v || !S || S.settings.upd === false || UP.busy || UP.run || document.hidden) return;
+  if (k.seen === UP.v && Date.now() - (k.seenAt || 0) < UPW) return;
+  if (document.querySelector('#mdl:not([hidden]),#pop:not([hidden]),#lock:not([hidden]),#onb:not([hidden]),#setp:not([hidden])') || DIC.on) return;
+  upSave({ seen: UP.v, seenAt: Date.now() });
+  upDialog(true);
+}
+const upEnter = () => {
+  UP.busy = false;
+  clearTimeout(UP.h);
+  UP.h = setTimeout(async () => { upHello(); await upCheck(4 * 3600e3); upHello(); }, 1500);
+};
+for (const t of ['input', 'keydown']) document.addEventListener(t, () => { UP.busy = true; }, true);
+// en el teléfono Kerno casi nunca se cierra: volver a él después de un buen rato también es entrar
+if (DROID) document.addEventListener('visibilitychange', () => { if (document.hidden) UP.left = Date.now(); else if (S && Date.now() - (UP.left || Date.now()) > 18e5) upEnter(); });
 on('update-progress', p => {
   const b = $('#upS .up-b'), pc = p.total ? Math.min(100, Math.round(p.done / p.total * 100)) : 0;
   if (!b) return;
@@ -111,9 +130,9 @@ EXT.upStart = () => {
     }
   }
   if (k.v) upSet(k.v, k.size, k.news);
-  setTimeout(() => upCheck(true), 20e3);
+  if (!k.from) upEnter();
   clearInterval(UP.t);
-  UP.t = setInterval(() => upCheck(true), 3600e3);
+  UP.t = setInterval(() => upCheck(UPT), 3600e3);
 };
 
 /* ---------- en Ajustes › Acerca de Kerno ---------- */

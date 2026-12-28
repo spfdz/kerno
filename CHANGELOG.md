@@ -4,7 +4,16 @@ All notable changes to Kerno are documented in this file.
 
 ## [Unreleased]
 
+### New
+- The phone vibrates, a little and only when it says something: touching the +, a menu that has opened because you held, a task that is done, something picked up or moved, dictation that starts to listen, a long answer that has arrived, a password that is not right. It follows the touch vibration of the phone and can be turned off in Settings › General.
+- When there is a new version, Kerno tells you as you come in, with a window that says what is new and updates with one button. It does not interrupt you if you are writing, and "Not now" keeps it quiet for three days.
+
+### Improved
+- Settings has a cog on the phone, the same one as on the computer: it looked like a sun.
+
 ### Fixed
+- Letting go of the + as soon as its menu opened closed it again.
+- The address of the website came out of its button in About Kerno. With very large letters, no words come out of their box in Settings any more.
 - Escape closes a window that has only just opened.
 
 ## [0.6.1] - 2026-12-28

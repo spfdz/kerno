@@ -129,6 +129,7 @@ body:is(.o-pal,#_._) #bsbar{opacity:0}
 
 .setb h3{margin:4px 0 6px;font:600 17px var(--disp);color:var(--ink-h)}
 .srow,.mdl label.sw,#setp label.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+a.btn{text-decoration:none}
 .srow>.btn,.srow>label.btn,.srow>a.btn,.srow>.act{flex:none}
 .srow b,.sw b{display:block;font-weight:500;font-size:14px;color:var(--ink-h)}
 .srow small,.sw small{display:block;font-size:13px;color:var(--ink2);margin-top:2px;font-weight:400}
