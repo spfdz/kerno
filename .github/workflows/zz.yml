@@ -19,6 +19,5 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: |
-          for V in base singpu nuevo base singpu nuevo; do V=$V npx playwright test tests/templates.spec.mjs -g "all of them" --repeat-each=10 --workers=2 --retries=0 --reporter=line || true; done
-      - if: always()
-        run: node scripts/zz.mjs
+          M=$(lscpu | grep "Model name" | cut -d: -f2 | xargs)
+          if npx playwright test tests/templates.spec.mjs -g "\(es\)" --repeat-each=8 --workers=4 --retries=0 --reporter=line; then echo "::error title=$M::BIEN"; else echo "::error title=$M::MAL"; fi

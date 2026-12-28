@@ -2,6 +2,11 @@
 
 All notable changes to Kerno are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Escape closes a window that has only just opened.
+
 ## [0.6.1] - 2026-12-28
 
 ### New
