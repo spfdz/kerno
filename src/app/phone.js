@@ -748,7 +748,39 @@ $('#lp').addEventListener('click', e => {
   if (e.target.closest('[data-ptpl]')) return templateDialog();
   if (e.target.closest('[data-tags]')) { const T = new Map(); notesList().forEach(n => tagsOf(n).forEach(t => T.set(t, (T.get(t) || 0) + 1))); popMenu(phAt(), [...T].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t, k]) => ({ label: `#${t}`, n: k, fn: () => showList({ kind: 'tag', val: t }) }))); }
 });
-function phChips() { document.querySelectorAll('.pcs,.vtabs').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
+/* la píldora de Inicio y de Notas: todas las pestañas en una, y lo elegido se desliza de una a otra. La pantalla se vuelve a
+   dibujar al cambiar, así que se guarda dónde estaba para salir desde ahí */
+const PL = {}, PLO = new ResizeObserver(() => { phPill('home', false); phPill('notes', false); });
+function phPill(k, anim = true) {
+  const p = document.querySelector(k === 'home' ? '#vw .hd0>.vbar .vtabs' : '#lp .hd0+.pcw>.pcs'), on = p?.querySelector('[aria-selected=true]');
+  if (!on) { delete PL[k]; return; }
+  if (PL[k]?.el !== p) { PLO.disconnect(); PLO.observe(p); }
+  if (!on.offsetWidth) return; // aún no se ve: el observador avisa cuando lo haga
+  // tienen que verse todas: si no caben, primero se van los números, luego se juntan y luego la letra baja un poco
+  const wide = () => p.scrollWidth > p.clientWidth + 1;
+  p.classList.add('pl');
+  p.classList.remove('f1', 'f2');
+  // en Notas, la misma letra que en Inicio, que es donde hay más
+  let f = k === 'notes' && PL.f || 14;
+  p.style.setProperty('--plf', f + 'px');
+  for (const c of ['f1', 'f2']) if (wide()) p.classList.add(c);
+  while (f > 11 && wide()) p.style.setProperty('--plf', (f -= .5) + 'px');
+  if (k === 'home') PL.f = f;
+  const t = p.querySelector('.pl-t') || p.insertBefore(document.createElement('i'), p.firstChild), id = on.dataset.vt || on.dataset.pf + on.textContent, was = PL[k], to = { x: on.offsetLeft, w: on.offsetWidth };
+  t.className = 'pl-t';
+  t.style.cssText = `width:${to.w}px;transform:translateX(${to.x}px)`;
+  const s = Math.max(0, Math.min(p.scrollWidth - p.clientWidth, to.x - (p.clientWidth - to.w) / 2));
+  p.scrollLeft = was ? was.s : s;
+  PL[k] = { ...to, id, s, el: p };
+  if (!was || was.id === id || !anim || RM()) { p.scrollLeft = s; return; }
+  const o = { duration: 340, easing: 'cubic-bezier(.3,1.25,.45,1)' }, c = { duration: 200, easing: 'ease-out' }, old = [...p.querySelectorAll('[role=tab]')].find(b => (b.dataset.vt || b.dataset.pf + b.textContent) === was.id);
+  t.animate([{ width: was.w + 'px', transform: `translateX(${was.x}px)` }, { width: to.w + 'px', transform: `translateX(${to.x}px)` }], o);
+  const C = b => getComputedStyle(b).color, a = C(on), z = old && C(old);
+  if (z) { on.animate([{ color: z }, { color: a }], c); old.animate([{ color: a }, { color: z }], c); }
+  if (s !== was.s) p.scrollTo({ left: s, behavior: 'smooth' });
+  buzz('tick');
+}
+function phChips() { document.querySelectorAll('.pcs:not(.pl),.vtabs:not(.pl)').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
 // deslizar a un lado: la pestaña o el mes de al lado
 function phSwipe(el, fn) {
   let x = 0, y = 0, on = false;

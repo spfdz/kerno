@@ -92,7 +92,7 @@ test('it can be turned off, on the web it is the browser that vibrates, and a co
   await page.waitForTimeout(700);
   await felt();
   await page.locator('#pb .pb-n').tap();
-  expect(await felt()).toEqual([10]);
+  expect(await felt()).toEqual([14]);
   await open(browser, { viewport: { width: 1280, height: 800 }, locale: 'en-GB' });
   await page.evaluate(() => { const b = document.createElement('i'); b.setAttribute('role', 'checkbox'); document.body.append(b); b.click(); __kerno.settingsDialog('general'); });
   expect(await felt()).toEqual([]);

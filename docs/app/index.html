@@ -1746,13 +1746,16 @@ body.ph :is(.vwrap.hd0>h1,.ph-h.hd0,.hd0>.rvh-top){position:absolute;z-index:3;t
 body.ph :is(.ph-h.hd0,.hd0>.rvh-top) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.ph #lp .ph-h.hd0{top:calc(6px + var(--sat));padding:0}
 body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc(6px + var(--sat))}
-body.ph:not(.tab) .hd0>.vbar{position:static;padding:4px 0 10px}
-body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(4px + var(--sat));padding-bottom:6px}
-/* la elegida, rellena; las demás, solo su nombre: caben las cuatro. Con la letra grande se deslizan y se apagan en el borde */
-body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{margin-right:98px;padding-left:20px;padding-right:6px;gap:1px;scroll-padding:20px;mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 14px),transparent)}
-body.ph #lp .hd0.h3b+.pcw>.pcs{margin-right:142px}
-body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{height:36px;padding:0 7px;background:none;color:var(--ink2)}
-body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{padding:0 13px;margin-right:3px;background:var(--ink-h);color:var(--bg)}
+body.ph:not(.tab) .hd0>.vbar{position:static;padding:2px 0 10px}
+body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(2px + var(--sat));padding-bottom:6px}
+/* todas en una píldora, y lo elegido se desliza dentro (phPill, en app/phone.js) */
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 114px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
+body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 158px)}
+body.ph #lp .hd0+.pcw>.pcs{margin-bottom:8px}
+body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{position:relative;z-index:1;height:34px;padding:0 12px;background:none;color:var(--ink2);font-size:var(--plf,14px);transition:none}
+body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{background:none;color:var(--ink-h)}
+.pl-t{position:absolute;z-index:0;left:0;top:3px;height:34px;border-radius:var(--rf);background:light-dark(#fff,#545458);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none}
+.pl.f1 button span{display:none}body.ph .pl.f2 button{padding:0 9px!important}
 body.ph #lp .hd0~.lpl{padding-top:0}
 /* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */
 body.ph:not(.tab) .rvw.rvhome.hd0{padding-top:calc(14px + var(--sat))}
@@ -2867,8 +2870,9 @@ async function saveFile(name,data,textFallback){
    tick  un paso: el dedo pasa por encima de algo que cuenta
    ok    hecho: una tarea marcada, el dictado que empieza a escuchar
    no    eso no era: una contraseña que no es
-   En la app la da el propio Android, con la fuerza de su teclado, y se calla si en el teléfono está quitada. */
-const BUZZ = { tap: 10, hold: 22, tick: 6, ok: [9, 45, 16], no: [16, 60, 16, 60, 16] };
+   En la app la da el motor del teléfono con sus propios golpes (KernoPlugin.kt), aunque en Android esté quitada la vibración
+   al tocar: quien no la quiera la quita aquí, en Ajustes › General. */
+const BUZZ = { tap: 14, hold: 30, tick: 10, ok: [12, 50, 22], no: [20, 60, 20, 60, 20] };
 let bzT = 0;
 function buzz(k) {
   if (!S ? k !== 'no' : S.settings.buzz === false) return;
@@ -5111,7 +5115,7 @@ function moreList(){const l=$('#lp .lpl');if(!l||filt.kind==='trash')return;if(s
 $('#lp').addEventListener('scroll',moreList,true);
 function renderList(){keepFocus($('#lp'),renderList0);selPaint()}
 function renderList0(){
- if(onPhone()&&filt.kind!=='trash'){const {r}=listNotes(),el=$('#lp'),k=filt.kind+filt.val,y=el._k===k?el.scrollTop:k==='allundefined'?PH.ly||0:0;if(el._k==='allundefined'&&el._k!==k)PH.ly=el.scrollTop;LR=r;if(el._k!==k)SIMC=90;el._k=k;el.innerHTML=phListHTML(r);el.scrollTop=y;phChips();return}
+ if(onPhone()&&filt.kind!=='trash'){const {r}=listNotes(),el=$('#lp'),k=filt.kind+filt.val,y=el._k===k?el.scrollTop:k==='allundefined'?PH.ly||0:0;if(el._k==='allundefined'&&el._k!==k)PH.ly=el.scrollTop;LR=r;if(el._k!==k)SIMC=90;el._k=k;el.innerHTML=phListHTML(r);el.scrollTop=y;phPill('notes');phChips();return}
  if(filt.kind==='trash'){const tr=S.trash;$('#lp').innerHTML=`<div class="lph"><span>Papelera</span><span class="ct">${tr.length}</span><span class="sp"></span>${tr.length?'<button class="lnk2" id="lpEmpty">Vaciar</button>':''}<button class="ib" id="lpX" aria-label="Cerrar lista" title="Cerrar">${onPhone()?sv('<path d="M15 5l-7 7 7 7"/>',22):IC.x}</button></div><div class="lpl">${tr.length?tr.map((x)=>{const left=Math.max(1,30-Math.floor((Date.now()-x.t)/DAY));return `<div class="li tr" style="--i:${S.trash.indexOf(x)}"><b>${esc(titleOf(x.note))}</b><small>Borrada ${fmtDate(x.t).toLowerCase()} · se elimina en ${left} ${left===1?'día':'días'}</small><div class="tra"><button data-res="${x.note.id}">Restaurar</button><button data-kill="${x.note.id}">Eliminar</button></div></div>`}).join(''):'<div class="empty" style="padding:12px">La papelera está vacía. Las notas que borres se guardan aquí 30 días.</div>'}</div>`;return}
  const {r,label}=listNotes();
  const sim=simOn()&&!SEL.on;if(sim)LR=r;$('#lp').innerHTML=`${SEL.on?`<div class="lph"><span id="selT"></span><span class="sp"></span><button class="lnk2" id="selA"></button><button class="ib" id="selX" aria-label="${LX('Dejar de seleccionar','Stop selecting')}" title="${LX('Dejar de seleccionar','Stop selecting')}">${IC.x}</button></div>`:sim?'':`<div class="lph"><span${/^(folder|tag)$/.test(filt.kind)?' translate="no"':''}>${esc(label)}</span><span class="ct">${r.length}</span><span class="sp"></span><button class="ib" id="lpSort" aria-label="Ordenar" title="Ordenar">${IC.sort}</button><button class="ib" id="lpNew" aria-label="Nueva nota aquí" title="Nueva nota">${IC.plus}</button><button class="ib" id="lpX" aria-label="Cerrar lista" title="Cerrar">${IC.x}</button></div>`}${sim?simHead():''}
@@ -11230,6 +11234,7 @@ function renderView(anim) {
   if (VW.f && !S.folders.includes(VW.f)) VW.f = '';
   const bk = VW.tab === 'books', own = VW.tab === 'study' && VW.f, body = { books: bkPage, study: () => (own ? sbPage(own) : studyHTML()), today: todayHTML, cal: calHTML, tasks: tasksHTML, ideas: ideasHTML }[VW.tab](items);
   vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${own || bk || !uses('home') ? '' : hd0()}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
+  phPill('home');
   const g = vwEl.querySelector('.qa-f');
   if (g && was) { g.value = was; addSeen(g.form); }
   if (g && onF) g.focus({ preventScroll: true });
@@ -12289,7 +12294,39 @@ $('#lp').addEventListener('click', e => {
   if (e.target.closest('[data-ptpl]')) return templateDialog();
   if (e.target.closest('[data-tags]')) { const T = new Map(); notesList().forEach(n => tagsOf(n).forEach(t => T.set(t, (T.get(t) || 0) + 1))); popMenu(phAt(), [...T].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t, k]) => ({ label: `#${t}`, n: k, fn: () => showList({ kind: 'tag', val: t }) }))); }
 });
-function phChips() { document.querySelectorAll('.pcs,.vtabs').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
+/* la píldora de Inicio y de Notas: todas las pestañas en una, y lo elegido se desliza de una a otra. La pantalla se vuelve a
+   dibujar al cambiar, así que se guarda dónde estaba para salir desde ahí */
+const PL = {}, PLO = new ResizeObserver(() => { phPill('home', false); phPill('notes', false); });
+function phPill(k, anim = true) {
+  const p = document.querySelector(k === 'home' ? '#vw .hd0>.vbar .vtabs' : '#lp .hd0+.pcw>.pcs'), on = p?.querySelector('[aria-selected=true]');
+  if (!on) { delete PL[k]; return; }
+  if (PL[k]?.el !== p) { PLO.disconnect(); PLO.observe(p); }
+  if (!on.offsetWidth) return; // aún no se ve: el observador avisa cuando lo haga
+  // tienen que verse todas: si no caben, primero se van los números, luego se juntan y luego la letra baja un poco
+  const wide = () => p.scrollWidth > p.clientWidth + 1;
+  p.classList.add('pl');
+  p.classList.remove('f1', 'f2');
+  // en Notas, la misma letra que en Inicio, que es donde hay más
+  let f = k === 'notes' && PL.f || 14;
+  p.style.setProperty('--plf', f + 'px');
+  for (const c of ['f1', 'f2']) if (wide()) p.classList.add(c);
+  while (f > 11 && wide()) p.style.setProperty('--plf', (f -= .5) + 'px');
+  if (k === 'home') PL.f = f;
+  const t = p.querySelector('.pl-t') || p.insertBefore(document.createElement('i'), p.firstChild), id = on.dataset.vt || on.dataset.pf + on.textContent, was = PL[k], to = { x: on.offsetLeft, w: on.offsetWidth };
+  t.className = 'pl-t';
+  t.style.cssText = `width:${to.w}px;transform:translateX(${to.x}px)`;
+  const s = Math.max(0, Math.min(p.scrollWidth - p.clientWidth, to.x - (p.clientWidth - to.w) / 2));
+  p.scrollLeft = was ? was.s : s;
+  PL[k] = { ...to, id, s, el: p };
+  if (!was || was.id === id || !anim || RM()) { p.scrollLeft = s; return; }
+  const o = { duration: 340, easing: 'cubic-bezier(.3,1.25,.45,1)' }, c = { duration: 200, easing: 'ease-out' }, old = [...p.querySelectorAll('[role=tab]')].find(b => (b.dataset.vt || b.dataset.pf + b.textContent) === was.id);
+  t.animate([{ width: was.w + 'px', transform: `translateX(${was.x}px)` }, { width: to.w + 'px', transform: `translateX(${to.x}px)` }], o);
+  const C = b => getComputedStyle(b).color, a = C(on), z = old && C(old);
+  if (z) { on.animate([{ color: z }, { color: a }], c); old.animate([{ color: a }, { color: z }], c); }
+  if (s !== was.s) p.scrollTo({ left: s, behavior: 'smooth' });
+  buzz('tick');
+}
+function phChips() { document.querySelectorAll('.pcs:not(.pl),.vtabs:not(.pl)').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
 // deslizar a un lado: la pestaña o el mes de al lado
 function phSwipe(el, fn) {
   let x = 0, y = 0, on = false;
