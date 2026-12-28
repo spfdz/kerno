@@ -409,20 +409,21 @@ function chatSend(q) {
   return chatRun(c, q);
 }
 async function chatRun(c, q, to) {
-  const m = { r: 'a', x: '', st: 'run' }, R = CH.run = { c, m, stop: false };
+  const m = { r: 'a', x: '', st: 'run' }, R = CH.run = { c, m, stop: false }, t0 = Date.now();
   c.msgs.push(m);
   if (CH.id === c.id && CH.el) { CH.el.querySelector('.cx-i').insertAdjacentHTML('beforeend', chatMsg(c, m, c.msgs.length - 1)); chatEl(c, m).classList.add('in'); chatLava(); chatEnd(true); chatBar(); }
   R.say = t => { m.sx = t; if (!m.x) chatSay(c, m); };
   R.put = t => { m.x = aiClean(t); if (!m.x) return; if (RM()) chatDraw(c, m); else revOn(c, m); };
   try { await chatDo(c, m, q, R, to && S.notes[to]); if (R.stop && !m.x && !m.ed && !m.mk) m.x = L('Detenido.', 'Stopped.'); } catch (e) {
     if (R.stop) m.x = m.x || L('Detenido.', 'Stopped.');
-    else if (String(e.message || e) === 'no-model') { closeModal(true); m.x = L('Para contestar necesito KernoAI, que se descarga una sola vez.', 'To answer I need KernoAI, which is downloaded only once.'); m.go = 'ia'; } else m.er = kerr(String(e.message || e)).slice(0, 300);
+    else if (String(e.message || e) === 'no-model') { if (EXT.aiOffSay?.()) m.x = L('KernoAI está apagada en este teléfono.', 'KernoAI is off on this phone.'); else { closeModal(true); m.x = L('Para contestar necesito KernoAI, que se descarga una sola vez.', 'To answer I need KernoAI, which is downloaded only once.'); } m.go = 'ia'; } else m.er = kerr(String(e.message || e)).slice(0, 300);
   }
   delete m.st;
   delete m.sx;
   CH.run = null;
   if (chats().includes(c)) chatSave(c);
   chatBar();
+  if (!R.stop && Date.now() - t0 > 5000) buzz('ok'); // ha tardado: se nota que ya está, aunque se mire a otro lado
   if (!c.by && m.x && !m.er && !R.stop) setTimeout(() => clAuto(c), 400);
   // termina de salir lo que falte, también lo que se contesta de golpe; si se ha parado, se queda como está
   if (m.x && !m.er && !R.stop && !RM() && chatEl(c, m)) { const V = revOn(c, m); V.done = true; return new Promise(ok => { V.ok = ok; }); }

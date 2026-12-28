@@ -4,7 +4,20 @@ All notable changes to Kerno are documented in this file.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-28
+
+### New
+- KernoAI looks after your phone. If it runs out of memory, goes far too slowly or the phone closes Kerno because of it, KernoAI is turned off and a window explains why. With the Precise model it offers the Fast one: it is downloaded and then the other is deleted. You can try again in Settings › KernoAI. If the phone gets too hot, KernoAI only pauses until it cools down.
+- The phone vibrates, a little and only when it says something: touching the +, a menu that has opened because you held, a task that is done, something picked up or moved, dictation that starts to listen, a long answer that has arrived, a password that is not right. It follows the touch vibration of the phone and can be turned off in Settings › General.
+- When there is a new version, Kerno tells you as you come in, with a window that says what is new and updates with one button. It does not interrupt you if you are writing, and "Not now" keeps it quiet for three days.
+
+### Improved
+- On the phone, Home, Notes and Review have no title at the top: the bar at the bottom already says where you are, and there is one more line for your things.
+- Settings has a cog on the phone, the same one as on the computer: it looked like a sun.
+
 ### Fixed
+- Letting go of the + as soon as its menu opened closed it again.
+- The address of the website came out of its button in About Kerno. With very large letters, no words come out of their box in Settings any more.
 - Escape closes a window that has only just opened.
 
 ## [0.6.1] - 2026-12-28

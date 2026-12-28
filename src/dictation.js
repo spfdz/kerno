@@ -121,7 +121,7 @@ async function startDictation(){if(DIC.busy)return;if(DIC.on)return stopDictatio
   try{d.mic=await DIC.mic((pcm,lv)=>feed(d,pcm,lv))}catch(e){return toast(micError(e))}
   DIC.on=d;const b=spot.before().slice(-400);
   try{await inv('dictate_start',{id:d.id,lang:S.settings.dicLang||'auto',usual:S.settings.dicLast||LANG,before:b,beforeLang:(b.trim().length>12&&detLang(b))||''})}catch(e){d.mic.stop();DIC.on=null;return toast(kerr(e))}
-  d.open=true;drawDic(d);micBtns();dicSay(L('Te escucho','Listening'));dicWave(d);send(d);
+  d.open=true;drawDic(d);micBtns();dicSay(L('Te escucho','Listening'));buzz('ok');dicWave(d);send(d);
   d.tick=setInterval(()=>{const s=(Date.now()-d.t0)/1000;const t=dp.querySelector('time');if(t)t.textContent=fmtDur(s);
    // a microphone that gives nothing, or somebody who left it on
    if(s>4&&!d.loud)dicSay(L('No oigo nada. Revisa el micrófono','I can’t hear anything. Check the microphone'));
@@ -144,7 +144,7 @@ on('dictation',p=>{const d=DIC.on||DIC.last;if(!d||p.id!==d.id||d.gone)return;if
  if(p.join)T.join();
  const parts=orders(p.text);parts.forEach((x,i)=>{if(x.k==='back'){T.len&&T.write('');T.back()}else if(x.k)T.line(x.k==='line'?null:x.k);if(x.t||!i)T.write(x.t,fresh&&!i);T.done()});
  d.text[p.n]=p.text;T.words+=p.text.split(/\s+/).length});
-async function stopDictation(idle){const d=DIC.on;if(!d||d.ending)return;d.ending=true;clearInterval(d.tick);removeEventListener('keydown',dicKeys,true);dp.classList.add('end');dicSay(L('Terminando…','Finishing…'));DIC.last=d;
+async function stopDictation(idle){const d=DIC.on;if(!d||d.ending)return;d.ending=true;buzz('tick');clearInterval(d.tick);removeEventListener('keydown',dicKeys,true);dp.classList.add('end');dicSay(L('Terminando…','Finishing…'));DIC.last=d;
  let blob=null,err=null;try{blob=await d.mic.stop()}catch(e){}
  try{await send(d);await d.sending;const all=await inv('dictate_stop',{id:d.id});await new Promise(r=>setTimeout(r,30));d.all=all}catch(e){err=d.error||String(e)}
  endDictation(d);if(err)return keepAudio(d,blob,err);d.spot.add?.();

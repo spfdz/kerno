@@ -370,5 +370,6 @@ document.addEventListener('contextmenu', e => {
   e.preventDefault();
   e.stopPropagation();
   if (FD) return; // se está arrastrando o a punto
+  buzz('hold');
   n ? noteMenu({ x: e.clientX, y: e.clientY }, n.dataset.id) : folderMenu({ dataset: { fmenu: b.dataset.bk }, x: e.clientX, y: e.clientY });
 }, true);

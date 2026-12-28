@@ -1,5 +1,5 @@
 /* ---------- modelo ---------- */
-const blank=()=>({notes:{},folders:[],srs:{},recent:[],trash:[],versions:{},templates:[],log:[],assets:{},settings:{theme:'system',tagsOpen:false,open:{},fs:'m',width:'m',sort:'updated',newPerDay:20,autoLock:0,spell:true,paste:true,focus:false}});
+const blank=()=>({notes:{},folders:[],srs:{},recent:[],trash:[],versions:{},templates:[],log:[],assets:{},settings:{theme:'system',tagsOpen:false,open:{},fs:'m',width:'m',sort:'updated',newPerDay:20,autoLock:0,spell:true,paste:true,buzz:true,focus:false}});
 function mkNote(blocks,o={}){const t=Date.now();const n={id:uid(),blocks:blocks.map(b=>typeof b==='string'?{id:uid(),text:b,indent:0}:{id:uid(),indent:0,...b}),folder:o.folder||'',pinned:!!o.pinned,created:o.t||t,updated:o.t||t};S.notes[n.id]=n;return n}
 /* La fecha de un cambio va siempre por delante de la anterior: con dos ordenadores, vale lo último que se hizo
    aunque uno de los dos tenga el reloj mal puesto. */

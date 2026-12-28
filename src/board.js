@@ -395,7 +395,7 @@ function bdStart() {
   document.body.classList.add('bd-drag');
   getSelection()?.removeAllRanges();
   $('#tipB')?.remove();
-  if (d.touch) navigator.vibrate?.(12);
+  if (d.touch) buzz('hold');
   bdAt();
   const loop = () => {
     if (BD !== d) return;
@@ -426,7 +426,7 @@ function bdAt() {
   const mv = [...new Set([d.s.parentNode, l])].flatMap(q => [...q.querySelectorAll('.bd-k:not(.bd-away)')]).slice(0, 80), was = mv.map(x => x.getBoundingClientRect().top);
   ref ? l.insertBefore(d.s, ref) : l.append(d.s);
   if (!RM()) mv.forEach((x, i) => { const y = was[i] - x.getBoundingClientRect().top; if (Math.abs(y) > 1) x.animate([{ transform: `translateY(${y / d.z}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
-  if (d.sec !== sec) { d.sec.classList.remove('to'); if (d.touch) navigator.vibrate?.(5); }
+  if (d.sec !== sec) { d.sec.classList.remove('to'); if (d.touch) buzz('tick'); }
   d.sec = sec;
   sec.classList.toggle('to', sec !== d.from);
 }

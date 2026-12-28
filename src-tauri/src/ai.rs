@@ -3,6 +3,7 @@
 //! 127.0.0.1 with a random key and stops after a few idle minutes to give
 //! the memory back. No note ever leaves the device.
 
+use crate::guard;
 use futures_util::StreamExt;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -156,6 +157,12 @@ pub struct Ai {
     start_lock: tokio::sync::Mutex<()>,
     level: std::sync::atomic::AtomicU8,
     gpu: std::sync::OnceLock<Option<Gpu>>,
+    mark: guard::Mark,
+    fell: Mutex<Option<String>>,
+    /// The last engine that closed by itself was closed by the system.
+    killed: AtomicBool,
+    /// Only on a phone: watch over how it goes.
+    guarded: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -238,9 +245,48 @@ pub fn recommended(ram: u64, _vram_mb: u64) -> &'static str {
     }
 }
 
+/// A phone, where the AI shares its memory with everything else and nobody can add more.
+const PHONE: bool = cfg!(target_os = "android");
+
+/// How an answer is coming along, for `trouble`.
+struct Beat(Mutex<Beating>);
+
+struct Beating {
+    asked: Instant,
+    first: Option<Instant>,
+    words: u32,
+}
+
+impl Beat {
+    fn new() -> Self {
+        Beat(Mutex::new(Beating { asked: Instant::now(), first: None, words: 0 }))
+    }
+
+    fn word(&self) {
+        let mut b = self.0.lock().unwrap();
+        b.first.get_or_insert_with(Instant::now);
+        b.words += 1;
+    }
+}
+
+/// The system closed it: on Android, because it needs its memory.
+fn killed(st: &std::process::ExitStatus) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        st.signal() == Some(9)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = st;
+        false
+    }
+}
+
 impl Ai {
     pub fn new(models_dir: PathBuf, server_bin: PathBuf) -> Arc<Self> {
         let _ = std::fs::create_dir_all(&models_dir);
+        let mark = guard::Mark::new(&models_dir, PHONE);
         let ai = Arc::new(Ai {
             models_dir,
             server_bin,
@@ -252,6 +298,10 @@ impl Ai {
             start_lock: tokio::sync::Mutex::new(()),
             level: std::sync::atomic::AtomicU8::new(0),
             gpu: std::sync::OnceLock::new(),
+            killed: AtomicBool::new(false),
+            fell: Mutex::new(mark.left()),
+            mark,
+            guarded: AtomicBool::new(PHONE),
         });
         ai.reap_orphan();
         let _ = std::fs::remove_file(ai.models_dir.join(OLD_VOICE));
@@ -587,13 +637,53 @@ impl Ai {
                 Err((m, false)) => return Err(m),
             }
         }
-        Err(last)
+        // on a phone there is no other version of the engine to try: it cannot with it
+        Err(if self.guarded() { guard::CRASH.into() } else { last })
+    }
+
+    fn guarded(&self) -> bool {
+        self.guarded.load(Ordering::Relaxed)
+    }
+
+    /// The model that was working when Kerno was closed the last time, if it was. It is said once.
+    pub fn fell(&self) -> Option<String> {
+        self.fell.lock().unwrap().take()
+    }
+
+    /// Resolves only when the AI is going badly on this phone. On a computer, never.
+    async fn trouble(&self, beat: &Beat) -> &'static str {
+        if !self.guarded() {
+            return std::future::pending().await;
+        }
+        let mut dips = guard::Dips::default();
+        loop {
+            tokio::time::sleep(guard::EVERY).await;
+            let short = std::fs::read_to_string("/proc/meminfo").ok().and_then(|m| guard::memory(&m)).is_some_and(|(free, all)| guard::short_of_memory(free, all));
+            if dips.look(short) {
+                return guard::MEMORY;
+            }
+            let slow = {
+                let mut b = beat.0.lock().unwrap();
+                if b.words == 0 && !self.mark.alone() {
+                    b.asked = Instant::now(); // waiting for its turn
+                }
+                guard::too_slow(b.asked.elapsed().as_secs_f32(), b.first.map(|t| t.elapsed().as_secs_f32()), b.words)
+            };
+            if slow {
+                return guard::SLOW;
+            }
+        }
     }
 
     /// Starts the engine in the background, so the first request does not
     /// wait for the model to load.
     pub async fn warm(&self, id: &str) {
-        let _ = self.ensure(id).await;
+        let _work = self.mark.work(id);
+        let beat = Beat::new();
+        tokio::select! {
+            _ = self.ensure(id) => {}
+            _ = self.trouble(&beat) => self.stop(),
+        }
         *self.last_used.lock().unwrap() = Instant::now();
     }
 
@@ -681,6 +771,10 @@ impl Ai {
                     Some(Ok(None)) => {}
                     other => {
                         let code = match other {
+                            Some(Ok(Some(st))) if self.guarded() && killed(&st) => {
+                                g.take();
+                                return Err((guard::MEMORY.into(), false));
+                            }
                             Some(Ok(Some(st))) => st.code().map(|c| format!(" (código 0x{:08X})", c as u32)).unwrap_or_default(),
                             _ => String::new(),
                         };
@@ -712,6 +806,9 @@ impl Ai {
             }
             if t0.elapsed() > Duration::from_secs(180) {
                 self.stop();
+                if self.guarded() {
+                    return Err((guard::SLOW.into(), false));
+                }
                 return Err((format!("La IA tardó demasiado en arrancar.{}", self.log_tail()), false));
             }
         }
@@ -756,7 +853,16 @@ impl Ai {
         schema: Option<Value>,
         think: bool,
     ) -> Result<String, String> {
-        let r = self.chat_retry(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think).await;
+        let _work = self.mark.work(id);
+        let beat = Beat::new();
+        let r = tokio::select! {
+            biased;
+            r = self.chat_retry(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think, &beat) => r,
+            why = self.trouble(&beat) => {
+                self.stop();
+                Err(why.to_string())
+            }
+        };
         self.stops.lock().unwrap().remove(req);
         r
     }
@@ -773,15 +879,22 @@ impl Ai {
         json_mode: bool,
         schema: Option<Value>,
         think: bool,
+        beat: &Beat,
     ) -> Result<String, String> {
-        match self.chat_once(emit, id, req, messages.clone(), max_tokens, temperature, json_mode, schema.clone(), think).await {
+        match self.chat_once(emit, id, req, messages.clone(), max_tokens, temperature, json_mode, schema.clone(), think, beat).await {
             Err(e) if self.engine_died() && !self.stops.lock().unwrap().contains(req) => {
+                if self.guarded() && self.killed.swap(false, Ordering::SeqCst) {
+                    return Err(guard::MEMORY.into());
+                }
                 // The engine fell over in the middle of an answer (usually a
                 // graphics driver): continue on the processor and try again.
                 let lv = self.level.load(Ordering::Relaxed);
                 self.level.store(if lv < 2 { 2 } else { (lv + 1).min(6) }, Ordering::Relaxed);
                 let _ = e;
-                self.chat_once(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think).await
+                match self.chat_once(emit, id, req, messages, max_tokens, temperature, json_mode, schema, think, beat).await {
+                    Err(_) if self.guarded() && self.engine_died() => Err(guard::CRASH.into()),
+                    r => r,
+                }
             }
             r => r,
         }
@@ -789,9 +902,13 @@ impl Ai {
 
     fn engine_died(&self) -> bool {
         let mut g = self.server.lock().unwrap();
-        let dead = match g.as_mut() {
-            Some(s) => !matches!(s.child.try_wait(), Ok(None)),
-            None => false,
+        let dead = match g.as_mut().map(|s| s.child.try_wait()) {
+            Some(Ok(None)) | None => false,
+            Some(Ok(Some(st))) => {
+                self.killed.store(killed(&st), Ordering::SeqCst);
+                true
+            }
+            Some(Err(_)) => true,
         };
         if dead {
             g.take();
@@ -811,6 +928,7 @@ impl Ai {
         json_mode: bool,
         schema: Option<Value>,
         think: bool,
+        beat: &Beat,
     ) -> Result<String, String> {
         let (port, key) = tokio::select! {
             biased;
@@ -879,6 +997,7 @@ impl Ai {
                     if let Some(t) = v["choices"][0]["delta"]["content"].as_str() {
                         if !t.is_empty() {
                             out.push_str(t);
+                            beat.word();
                             emit("ai-token", json!({"req": req, "t": t}));
                         }
                     }
@@ -1137,6 +1256,29 @@ mod tests {
         assert_eq!(ai.chat(&quiet, "ligero", "r2", json!([]), 50, 0.1, false, None, false).await.unwrap(), "canción");
         ai.stop();
         let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// On a phone, the system closing the engine in the middle of an answer is the end of it: it is not tried again.
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn on_a_phone_an_engine_closed_by_the_system_is_not_started_again() {
+        for (guarded, says) in [(true, guard::MEMORY), (false, "El modelo no está descargado")] {
+            let (ai, d) = lab(if guarded { "killed" } else { "killed-pc" });
+            ai.guarded.store(guarded, Ordering::SeqCst);
+            let child = sleeper();
+            let pid = child.id();
+            let url = serve(None, move |_, _, s| {
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 90000\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"uno\"}}]}\n\n");
+                let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+                std::thread::sleep(Duration::from_millis(200));
+            });
+            let port = url.split(':').nth(2).unwrap().split('/').next().unwrap().parse().unwrap();
+            *ai.server.lock().unwrap() = Some(Server { child, port, key: "k".into(), model: "ligero".into(), ready: true });
+            let e = ai.chat(&quiet, "ligero", "r1", json!([]), 50, 0.1, false, None, false).await.unwrap_err();
+            assert_eq!(e, says);
+            assert!(!d.join("engine.busy").exists());
+            let _ = std::fs::remove_dir_all(d);
+        }
     }
 
     #[test]

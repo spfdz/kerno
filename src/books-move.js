@@ -266,7 +266,7 @@ document.addEventListener('touchstart', e => {
   const el = S && onPhone() && e.touches.length === 1 && !SEL.on && fdFrom(e.target);
   if (!el) return;
   const t = e.touches[0], d = FD = { f: fdPath(el), el, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, on: false, touch: true };
-  d.t = setTimeout(() => { if (FD !== d) return; if (!el.isConnected) return fdStop(); navigator.vibrate?.(8); fdLift(); fdRoll(); }, FDT.hold);
+  d.t = setTimeout(() => { if (FD !== d) return; if (!el.isConnected) return fdStop(); buzz('hold'); fdLift(); fdRoll(); }, FDT.hold);
 }, { passive: true });
 addEventListener('touchmove', e => {
   const d = FD, t = e.touches[0];

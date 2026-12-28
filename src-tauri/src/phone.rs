@@ -21,8 +21,8 @@ pub fn call(app: &AppHandle, what: &str, args: Value) -> Result<Value, String> {
 }
 
 /// What the page can ask Android for.
-const OPEN: [&str; 12] =
-    ["about", "bars", "plan", "notices", "share", "taken", "bioReady", "bioSave", "bioOpen", "bioClear", "copy", "awake"];
+const OPEN: [&str; 14] =
+    ["buzz", "health", "about", "bars", "plan", "notices", "share", "taken", "bioReady", "bioSave", "bioOpen", "bioClear", "copy", "awake"];
 
 #[tauri::command]
 pub async fn phone(app: AppHandle, what: String, args: Option<Value>) -> Result<Value, String> {

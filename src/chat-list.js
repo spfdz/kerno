@@ -221,7 +221,7 @@ function clPick(id) {
 }
 function clWire(el) {
   el.addEventListener('input', e => { if (e.target.closest('.cxl-q')) { CL.q = e.target.value; clBox().querySelector('.cxl-l').scrollTop = 0; clDraw(); } });
-  el.addEventListener('contextmenu', e => { const r = e.target.closest('.cxl-r'); if (!r) return; e.preventDefault(); e.stopPropagation(); clMenu({ x: e.clientX, y: e.clientY }, chatOf(r.dataset.cl), r); });
+  el.addEventListener('contextmenu', e => { const r = e.target.closest('.cxl-r'); if (!r) return; e.preventDefault(); e.stopPropagation(); buzz('hold'); clMenu({ x: e.clientX, y: e.clientY }, chatOf(r.dataset.cl), r); });
   // con el dedo encima ya se ve cuál es, antes de que salga su menú
   let hold = 0, at = null;
   const free = () => { clearTimeout(hold); if (at && $('#pop').hidden) at.classList.remove('held'); at = null; };

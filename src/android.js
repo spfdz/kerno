@@ -4,6 +4,7 @@
    Al otro lado está KernoPlugin.kt (src-tauri/gen/android). */
 const droid = (what, args = {}) => inv('phone', { what, args });
 const FGI = '<path d="M5 11.500a7 7 0 0 1 13.200-3.200M19 12c0 2.500-.300 4.500-1 6.500M8 13a4 4 0 0 1 8-1c0 3.500-.500 6-1.700 8.500M12 12.500c0 3.500-.800 6-2.300 8.200M7.800 16.500c-.200 1-.600 2-1.100 2.800"/>';
+if (DROID) EXT.buzz = k => { droid('buzz', { k }).catch(() => {}); }; // la da Android, no la página
 const AND = { wait: [], back: 0 };
 
 /* ---------- el QR que enlaza el ordenador con el teléfono: el código de siempre y dónde está ---------- */
@@ -68,6 +69,7 @@ if (DROID) {
   window.__phone = (what, x) => {
     if (what === 'room') room(x);
     else if (what === 'news') news();
+    else if (what === 'heat') gdHeat(x.s);
     else if (what === 'install') { if ($('#upS')) { closeModal(); if (x.why !== 'cancelled') toast(L('Android no ha podido instalar la versión nueva', 'Android could not install the new version')); } }
     else if (what === 'front') { AND.back = 0; if (S && DK.sync?.enabled) setTimeout(() => { for (const p of DK.sync?.peers || []) syncWith(p.id, false); }, 700); plan(); }
     // Android puede cerrar Kerno en cualquier momento a partir de aquí: todo guardado, y sin KernoAI ocupando memoria

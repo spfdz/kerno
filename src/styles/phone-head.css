@@ -1,0 +1,16 @@
+/* Inicio, Notas y Repaso en el teléfono: sin título, las pastillas y los botones comparten la primera línea (hd0, en app/phone.js) */
+body.ph :is(.vwrap.hd0>h1,.ph-h.hd0,.hd0>.rvh-top){position:absolute;z-index:3;top:calc(6px + var(--sat));right:10px;margin:0;padding:0;min-height:44px;font-size:0;background:none}
+body.ph :is(.ph-h.hd0,.hd0>.rvh-top) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.ph #lp .ph-h.hd0{top:calc(6px + var(--sat));padding:0}
+body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc(6px + var(--sat))}
+body.ph:not(.tab) .hd0>.vbar{position:static;padding:4px 0 10px}
+body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(4px + var(--sat));padding-bottom:6px}
+/* la elegida, rellena; las demás, solo su nombre: caben las cuatro. Con la letra grande se deslizan y se apagan en el borde */
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{margin-right:98px;padding-left:20px;padding-right:6px;gap:1px;scroll-padding:20px;mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 14px),transparent)}
+body.ph #lp .hd0.h3b+.pcw>.pcs{margin-right:142px}
+body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{height:36px;padding:0 7px;background:none;color:var(--ink2)}
+body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{padding:0 13px;margin-right:3px;background:var(--ink-h);color:var(--bg)}
+body.ph #lp .hd0~.lpl{padding-top:0}
+/* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */
+body.ph:not(.tab) .rvw.rvhome.hd0{padding-top:calc(14px + var(--sat))}
+body.ph .rvhome.hd0>.rvh-top{top:calc(22px + var(--sat));right:24px}body.ph .hd0 .rvhome-hero h2{padding-right:44px}

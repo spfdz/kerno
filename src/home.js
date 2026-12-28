@@ -211,7 +211,7 @@ function renderView(anim) {
   const tabs = VT.filter(([k]) => (k === 'study' ? modeOf() === 'study' : uses('home') && (k !== 'ideas' || uses('ideas')))).map(([k, l]) => `<button role="tab" data-vt="${k}" aria-selected="${VW.tab === k}" tabindex="${VW.tab === k ? 0 : -1}">${tr(l)}${n[k] ? `<span>${n[k]}</span>` : ''}</button>`).join('');
   if (VW.f && !S.folders.includes(VW.f)) VW.f = '';
   const bk = VW.tab === 'books', own = VW.tab === 'study' && VW.f, body = { books: bkPage, study: () => (own ? sbPage(own) : studyHTML()), today: todayHTML, cal: calHTML, tasks: tasksHTML, ideas: ideasHTML }[VW.tab](items);
-  vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
+  vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${own || bk || !uses('home') ? '' : hd0()}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
   const g = vwEl.querySelector('.qa-f');
   if (g && was) { g.value = was; addSeen(g.form); }
   if (g && onF) g.focus({ preventScroll: true });
@@ -418,6 +418,7 @@ vwEl.addEventListener('contextmenu', e => {
   const x = e.target.closest('.vi,.ce[data-n]');
   if (!x) return;
   e.preventDefault();
+  buzz('hold');
   itemMenu(x, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null);
 });
 vwEl.addEventListener('submit', e => { e.preventDefault(); addNow(e.target); });
