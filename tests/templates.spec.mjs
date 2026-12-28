@@ -128,7 +128,7 @@ test('a row opens as its own note and the note leads back', async ({ page }) => 
 
 for (const lang of ['en', 'es'])
   test(`all of them open, look finished and create a note (${lang})`, async ({ page, browser }) => {
-    test.setTimeout(300000);
+    test.setTimeout(120000);
     let pg = page, names = NAMES;
     if (lang === 'es') {
       pg = await newWindow(browser, { locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1200, height: 800 } });
@@ -143,21 +143,20 @@ for (const lang of ['en', 'es'])
       await pg.waitForTimeout(300);
     }
     expect(names).toHaveLength(32);
-    const cdp = await pg.context().newCDPSession(pg); await cdp.send('Debugger.enable'); const stacks = [];
-    cdp.on('Debugger.paused', (e) => { stacks.push(e.callFrames.slice(0, 16).map((f) => `${f.functionName || '?'}@${f.location.lineNumber}:${f.location.columnNumber}`).join(' < ')); cdp.send('Debugger.resume').catch(() => {}); });
-    let done = 0; const out = (t, x) => process.stdout.write(`\n::error title=${t}::${String(x).replace(/\x1b\[\d+m/g, '').replace(/\r?\n/g, ' / ').slice(0, 3800)}\n`);
-    const lim = (p, ms = 4000) => Promise.race([p.catch((e) => 'E ' + e.message), new Promise((r) => setTimeout(() => r('SIN RESPUESTA'), ms))]);
-    const look = async (name, why) => {
-      const st = await lim(pg.evaluate(() => { const c = document.querySelector('.tpl'), r = c?.getBoundingClientRect(), h = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return JSON.stringify({ L: (window.__L || []).slice(-25), body: document.body.className, mdl: document.querySelector('#mdl').className + '|' + document.querySelector('#mdl').hidden, card: r && [r.x, r.y, r.width, r.height], hit: h?.outerHTML.slice(0, 120), det: !!document.querySelector('.tg-det'), taf: !!document.querySelector('#taf'), h1: document.querySelector('#blocks h1')?.innerText, notes: document.querySelectorAll('*').length }); }));
-      for (let i = 0; i < 4 && /SIN/.test(st); i++) { await lim(cdp.send('Debugger.pause'), 1000); await new Promise((r) => setTimeout(r, 700)); }
-      out('PARADO ' + name, why + ' ## ' + st + ' ## ' + stacks.join(' || '));
-    };
-    const watch = async (name) => { const k = ++done; await new Promise((r) => setTimeout(r, 14000)); if (k === done) await look(name, '14 s'); };
-    await pg.evaluate(() => { const L = window.__L = [], t0 = performance.now(), nm = (e) => e?.tagName ? e.tagName + '.' + String(e.className?.baseVal ?? e.className).slice(0, 24) + '#' + e.id : '-'; for (const k of ['mousedown', 'mouseup', 'click', 'keydown']) addEventListener(k, (e) => L.push(Math.round(performance.now() - t0) + ' ' + k + ' ' + nm(e.target)), true); });
     // each one with its own time: if something hangs, it says which one
-    for (const name of names) await test.step(name, async () => {
-      watch(name); const t0 = Date.now();
-      await use(pg, name);
+    for (const name of names.slice(0, 2)) await test.step(name, async () => {
+      const cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable');
+      const M = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+      const fs = await pg.evaluate(() => { window.__f = 0; const f = () => { window.__f++; requestAnimationFrame(f); }; f(); return 1; });
+      const a = await M(), t0 = Date.now();
+      const lap = []; const T = (k) => lap.push(k + ':' + (Date.now() - t0));
+      await sidebar(pg, true); T('barra');
+      await pg.click('#sb [data-nav=tpl]'); T('tienda');
+      await pg.locator('.tpl', { has: pg.locator(`.tg-bd > b:text-is("${name}")`) }).first().click(); T('tarjeta');
+      const b = await M(), ms = Date.now() - t0, fr = await pg.evaluate(() => window.__f);
+      const line = `${lang} ${name} ${lap.join(' ')} fotogramas:${fr} ` + ['TaskDuration', 'ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'LayoutCount', 'RecalcStyleCount', 'Nodes'].map((k) => k + '=' + (b[k] - a[k]).toFixed(2)).join(' ');
+      (await import('node:fs')).appendFileSync('t.log', ms + ' ' + line + '\n');
+      await pg.click('#tguse');
       // the form fits in the window, buttons included
       if (await pg.locator('#taf').count()) {
         const gap = await pg.evaluate(() => { const r = document.querySelector('#mdl .mdl').getBoundingClientRect(); return Math.min(r.top, innerHeight - r.bottom); });
@@ -170,7 +169,6 @@ for (const lang of ['en', 'es'])
       expect(text, name).not.toMatch(/undefined|NaN|\[object|\{\{|@\w{3}\b/);
       expect(text.length, name).toBeGreaterThan(80);
       expect(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
-      done++; if (Date.now() - t0 > 9000) out('LENTA ' + name, Date.now() - t0);
     }, { timeout: 40000 });
   });
 

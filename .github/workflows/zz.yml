@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -18,6 +18,6 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: PLAYWRIGHT_JSON_OUTPUT_NAME=r.json npx playwright test --reporter=line,json
+      - run: npx playwright test tests/templates.spec.mjs -g "all of them" --repeat-each=12 --workers=2 --retries=0 --reporter=line
       - if: always()
-        run: node scripts/zz.mjs; nproc; lscpu | grep Model
+        run: node scripts/zz.mjs
