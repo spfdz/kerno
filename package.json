@@ -1,6 +1,6 @@
 {
   "name": "kerno",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "You write. Kerno sorts it out. Free, private notes that put every task, date and idea where it belongs.",
   "private": true,
   "type": "module",

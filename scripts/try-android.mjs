@@ -142,6 +142,16 @@ await check('what was written is still there after closing it', async () => {
   picture('6-again');
   return `${t.length} notes`;
 });
+await check('it vibrates, also with the touch vibration of the phone off', async () => {
+  sh('settings put system haptic_feedback_enabled 0');
+  const mine = () => sh('dumpsys vibrator_manager 2>/dev/null || dumpsys vibrator').split('\n').filter((l) => l.includes(APP));
+  const said = [];
+  for (const k of ['tap', 'hold', 'tick', 'ok', 'no']) { said.push([k, (await phone('buzz', { k })).ok]); await new Promise((r) => setTimeout(r, 400)); }
+  if (said.every((x) => !x[1])) return 'this phone has no motor';
+  const l = await until(() => { const m = mine(); return m.length ? m : null; }, 'Android has not vibrated');
+  if (l.every((x) => /ignored/i.test(x))) throw new Error(l.slice(-3).join(' | ').slice(0, 600));
+  return l.slice(-2).join(' | ').slice(0, 400);
+});
 await check('nothing has failed in the background', async () => { const l = adb('logcat', '-d', '-b', 'crash'); if (l.includes(APP)) throw new Error(l.split('\n').filter((x) => /Exception|Error|at app\.kerno/.test(x)).slice(0, 4).join(' | ')); });
 
 console.log(bad.length ? `\n${bad.length} did not work: ${bad.join('; ')}` : '\nEverything works');

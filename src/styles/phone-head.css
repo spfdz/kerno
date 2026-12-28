@@ -3,13 +3,19 @@ body.ph :is(.vwrap.hd0>h1,.ph-h.hd0,.hd0>.rvh-top){position:absolute;z-index:3;t
 body.ph :is(.ph-h.hd0,.hd0>.rvh-top) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.ph #lp .ph-h.hd0{top:calc(6px + var(--sat));padding:0}
 body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc(6px + var(--sat))}
-body.ph:not(.tab) .hd0>.vbar{position:static;padding:4px 0 10px}
-body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(4px + var(--sat));padding-bottom:6px}
-/* la elegida, rellena; las demás, solo su nombre: caben las cuatro. Con la letra grande se deslizan y se apagan en el borde */
-body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{margin-right:98px;padding-left:20px;padding-right:6px;gap:1px;scroll-padding:20px;mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 14px),transparent)}
-body.ph #lp .hd0.h3b+.pcw>.pcs{margin-right:142px}
-body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{height:36px;padding:0 7px;background:none;color:var(--ink2)}
-body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{padding:0 13px;margin-right:3px;background:var(--ink-h);color:var(--bg)}
+body.ph:not(.tab) .hd0>.vbar{position:static;padding:2px 0 10px}
+body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(2px + var(--sat));padding-bottom:6px}
+/* todas en una píldora, y lo elegido se desliza dentro (phPill, en app/phone.js) */
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 118px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
+body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 162px)}
+body.ph #lp .hd0+.pcw>.pcs{margin-bottom:8px}
+body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{position:relative;z-index:1;height:34px;padding:0 12px;background:none;color:var(--ink2);font-size:var(--plf,14px);transition:none}
+body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{background:none;color:var(--ink-h)}
+.pl-t{position:absolute;z-index:0;left:0;top:3px;height:34px;border-radius:var(--rf);background:light-dark(#fff,#545458);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none}
+/* cogida con el dedo */
+.pl-t::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transition:opacity var(--t2)}.pl.held .pl-t::before{opacity:1}
+body.ph .pl.held button[role=tab]{color:var(--ink2)!important;transition:color var(--t1)}body.ph .pl.held button.near{color:var(--ink-h)!important}
+.pl.f1 button span{display:none}body.ph .pl.f2 button{padding:0 9px!important}
 body.ph #lp .hd0~.lpl{padding-top:0}
 /* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */
 body.ph:not(.tab) .rvw.rvhome.hd0{padding-top:calc(14px + var(--sat))}

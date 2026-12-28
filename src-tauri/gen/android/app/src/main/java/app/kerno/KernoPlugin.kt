@@ -8,14 +8,18 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
-import android.view.HapticFeedbackConstants as Haptic
 import android.view.WindowManager
 import android.webkit.MimeTypeMap
 import android.webkit.WebView
@@ -104,19 +108,41 @@ class KernoPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve()
   }
 
-  /** A small vibration, the one Android uses for each thing: it needs no permission and follows what the person chose for
-   *  the touch of the phone. src/app/buzz.js says when. */
+  /** A small vibration, with the touches that the motor of each phone knows how to make. src/app/buzz.js says when. It goes as
+   *  what an app plays, not as the touch of the system, which many people have off without knowing: Kerno has its own setting. */
   @Command
   fun buzz(invoke: Invoke) {
-    val new = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-    val k = when (invoke.getArgs().optString("k")) {
-      "hold" -> Haptic.LONG_PRESS
-      "ok" -> if (new) Haptic.CONFIRM else Haptic.VIRTUAL_KEY
-      "no" -> if (new) Haptic.REJECT else Haptic.LONG_PRESS
-      "tick" -> Haptic.CLOCK_TICK
-      else -> Haptic.VIRTUAL_KEY
+    val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) (activity.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    else @Suppress("DEPRECATION") (activity.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+    if (!v.hasVibrator()) return invoke.resolve(ok(false))
+    val e = touch(v, invoke.getArgs().optString("k"))
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) v.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
+    else @Suppress("DEPRECATION") v.vibrate(e, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+    invoke.resolve(ok(true))
+  }
+
+  private fun touch(v: Vibrator, k: String): VibrationEffect {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && k == "ok") {
+      val up = VibrationEffect.Composition.PRIMITIVE_TICK
+      val end = VibrationEffect.Composition.PRIMITIVE_CLICK
+      if (v.areAllPrimitivesSupported(up, end)) return VibrationEffect.startComposition().addPrimitive(up, 0.6f).addPrimitive(end, 1f, 70).compose()
     }
-    activity.runOnUiThread { invoke.resolve(ok(activity.window.decorView.performHapticFeedback(k))) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      val id = when (k) {
+        "hold" -> VibrationEffect.EFFECT_HEAVY_CLICK
+        "no" -> VibrationEffect.EFFECT_DOUBLE_CLICK
+        "tick" -> VibrationEffect.EFFECT_TICK
+        else -> VibrationEffect.EFFECT_CLICK
+      }
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || v.areEffectsSupported(id)[0] != Vibrator.VIBRATION_EFFECT_SUPPORT_NO) return VibrationEffect.createPredefined(id)
+    }
+    return when (k) {
+      "hold" -> VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE)
+      "no" -> VibrationEffect.createWaveform(longArrayOf(0, 20, 60, 20), -1)
+      "ok" -> VibrationEffect.createWaveform(longArrayOf(0, 12, 50, 22), -1)
+      "tick" -> VibrationEffect.createOneShot(10, VibrationEffect.DEFAULT_AMPLITUDE)
+      else -> VibrationEffect.createOneShot(15, VibrationEffect.DEFAULT_AMPLITUDE)
+    }
   }
 
   private fun power() = activity.getSystemService(Context.POWER_SERVICE) as PowerManager

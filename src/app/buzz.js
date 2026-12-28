@@ -5,8 +5,9 @@
    tick  un paso: el dedo pasa por encima de algo que cuenta
    ok    hecho: una tarea marcada, el dictado que empieza a escuchar
    no    eso no era: una contraseña que no es
-   En la app la da el propio Android, con la fuerza de su teclado, y se calla si en el teléfono está quitada. */
-const BUZZ = { tap: 10, hold: 22, tick: 6, ok: [9, 45, 16], no: [16, 60, 16, 60, 16] };
+   En la app la da el motor del teléfono con sus propios golpes (KernoPlugin.kt), aunque en Android esté quitada la vibración
+   al tocar: quien no la quiera la quita aquí, en Ajustes › General. */
+const BUZZ = { tap: 14, hold: 30, tick: 10, ok: [12, 50, 22], no: [20, 60, 20, 60, 20] };
 let bzT = 0;
 function buzz(k) {
   if (!S ? k !== 'no' : S.settings.buzz === false) return;

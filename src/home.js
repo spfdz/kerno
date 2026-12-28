@@ -39,7 +39,8 @@ function openView(tab = homeTab(), o = {}) {
   renderSidebar();
   markStep('home');
   if (tab === 'books') setTimeout(bkTip, 900);
-  setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
+  // con el dedo no hace falta: solo dejaría un borde azul en la pestaña
+  if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
 }
 /* lo que se está mirando se pone al día cuando algo cambia desde la lista de notas */
 function refreshView() { if (VW.open) renderView(); else if (mode === 'review') renderReview(); }
@@ -212,6 +213,7 @@ function renderView(anim) {
   if (VW.f && !S.folders.includes(VW.f)) VW.f = '';
   const bk = VW.tab === 'books', own = VW.tab === 'study' && VW.f, body = { books: bkPage, study: () => (own ? sbPage(own) : studyHTML()), today: todayHTML, cal: calHTML, tasks: tasksHTML, ideas: ideasHTML }[VW.tab](items);
   vwEl.innerHTML = `<div class="vwrap v-${VW.tab}${own || bk || !uses('home') ? '' : hd0()}${anim ? ' vin' : ''}" data-tab="${VW.tab}">${own ? sbHead() : bk ? '' : `<h1>${simBack()}${modeOf() === 'study' ? LX('Estudio', 'Study') : simOn() ? LX('Agenda', 'Agenda') : tr('Inicio')}${onPhone() ? (simOn() ? '' : phFind() + phMore()) : ''}</h1>`}<div class="vbar"${own || bk || !uses('home') ? ' hidden' : ''}><div class="vtabs" role="tablist" aria-label="${tr('Inicio')}">${tabs}</div></div><div class="vbody">${body}</div></div>`;
+  phPill('home');
   const g = vwEl.querySelector('.qa-f');
   if (g && was) { g.value = was; addSeen(g.form); }
   if (g && onF) g.focus({ preventScroll: true });

@@ -4,6 +4,14 @@ All notable changes to Kerno are documented in this file.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-28
+
+### Improved
+- On the phone, the tabs of Home and Notes are one pill, and what is chosen slides from one to another. You can also drag it: it follows your finger and stays on the nearest one. With large letters they all still fit.
+
+### Fixed
+- The vibration was not felt on phones with the touch vibration of Android turned off. Now Kerno makes it itself, and Settings › General still turns it off.
+
 ## [0.6.2] - 2026-12-28
 
 ### New
