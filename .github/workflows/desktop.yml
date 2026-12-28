@@ -11,8 +11,7 @@ on:
       - 'src/**'
       - 'src-tauri/**'
       - 'ocr/**'
-      - 'scripts/build.mjs'
-      - 'scripts/engines.sh'
+      - 'scripts/**'
       - 'package.json'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
@@ -241,7 +240,7 @@ jobs:
       - name: Build the installer
         run: npx tauri build --bundles nsis
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: windows
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
@@ -268,8 +267,8 @@ jobs:
 
       - name: Install what the system needs
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file rpm xdg-utils libfuse2 \
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file rpm xdg-utils libfuse2 \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-alsa gstreamer1.0-tools \
             xvfb xdotool imagemagick dbus-x11 openbox
 
@@ -305,13 +304,13 @@ jobs:
           chmod +x out/*.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 bash scripts/try-linux.sh "$(ls "$PWD"/out/*.AppImage)" appimage.png
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: linux-pictures
           path: '*.png'
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux
           path: out/*
@@ -397,7 +396,7 @@ jobs:
           "$BT/zipalign" -c -P 16 -v 4 "out/$N" | tail -1
           echo "::notice::$N, $(du -h "out/$N" | cut -f1)"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: android
           path: out/*
@@ -426,7 +425,7 @@ jobs:
           disable-animations: true
           script: bash scripts/try-android.sh emulator.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: android-pictures
@@ -442,7 +441,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v7
         with:
           path: files
 
@@ -451,16 +454,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          # what people have already downloaded is never replaced: a change needs a version of its own
+          if [ "$(gh release view "v$V" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::notice::Kerno $V was already published: nothing changes there"; exit 0
+          fi
           node scripts/build.mjs
           mkdir out
           cp dist/index.html out/   # the whole app in one file, for any browser
           find files/windows files/linux files/android -type f ! -name '*_test.apk' -exec cp {} out/ \;
           ls -la out
           sed "s/VERSION/$V/g" docs/release.md > notes.md
-          if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" out/* --clobber
-          else
-            # as a draft until everything is up, so that nobody is told about a version that is still incomplete
-            gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "Kerno $V" --notes-file notes.md
-            gh release edit "v$V" --draft=false --latest
-          fi
+          # as a draft until everything is up, so that nobody is told about a version that is still incomplete. If this
+          # was cut short before, it goes on from there
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --draft --target "$GITHUB_SHA" --title "Kerno $V" --notes-file notes.md
+          for T in 1 2 3; do gh release upload "v$V" out/* --clobber && break; [ $T = 3 ] && exit 1; sleep 20; done
+          gh release edit "v$V" --draft=false --latest
