@@ -1,4 +1,14 @@
 {
+  "0.6.3": {
+    "es": [
+      "En el móvil, las pestañas de Inicio y de Notas van en una píldora: tócala o arrástrala.",
+      "La vibración del móvil funciona aunque Android tenga quitada la de tocar. Se quita en Ajustes › General."
+    ],
+    "en": [
+      "On the phone, the tabs of Home and Notes are one pill: tap it or drag it.",
+      "The phone vibrates even if Android has touch vibration off. You can turn it off in Settings › General."
+    ]
+  },
   "0.6.2": {
     "es": [
       "En el móvil, si KernoAI es demasiado para tu teléfono, se apaga sola, te lo explica y te ofrece el modelo Rápido.",

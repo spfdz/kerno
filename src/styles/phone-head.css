@@ -6,12 +6,15 @@ body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc
 body.ph:not(.tab) .hd0>.vbar{position:static;padding:2px 0 10px}
 body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(2px + var(--sat));padding-bottom:6px}
 /* todas en una píldora, y lo elegido se desliza dentro (phPill, en app/phone.js) */
-body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 114px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
-body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 158px)}
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 118px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
+body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 162px)}
 body.ph #lp .hd0+.pcw>.pcs{margin-bottom:8px}
 body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{position:relative;z-index:1;height:34px;padding:0 12px;background:none;color:var(--ink2);font-size:var(--plf,14px);transition:none}
 body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{background:none;color:var(--ink-h)}
 .pl-t{position:absolute;z-index:0;left:0;top:3px;height:34px;border-radius:var(--rf);background:light-dark(#fff,#545458);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none}
+/* cogida con el dedo */
+.pl-t::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transition:opacity var(--t2)}.pl.held .pl-t::before{opacity:1}
+body.ph .pl.held button[role=tab]{color:var(--ink2)!important;transition:color var(--t1)}body.ph .pl.held button.near{color:var(--ink-h)!important}
 .pl.f1 button span{display:none}body.ph .pl.f2 button{padding:0 9px!important}
 body.ph #lp .hd0~.lpl{padding-top:0}
 /* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */

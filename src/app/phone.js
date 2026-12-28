@@ -778,7 +778,59 @@ function phPill(k, anim = true) {
   const C = b => getComputedStyle(b).color, a = C(on), z = old && C(old);
   if (z) { on.animate([{ color: z }, { color: a }], c); old.animate([{ color: a }, { color: z }], c); }
   if (s !== was.s) p.scrollTo({ left: s, behavior: 'smooth' });
-  buzz('tick');
+  if (!was.held) buzz('tick');
+}
+/* y se arrastra: lo elegido va con el dedo, cambia de ancho al pasar por cada nombre y al soltar encaja en el más cercano */
+{
+  let d = null;
+  const put = c => {
+    const { B, t } = d;
+    c = Math.max(B[0].c, Math.min(B.at(-1).c, c));
+    let i = 0;
+    while (i < B.length - 2 && c > B[i + 1].c) i++;
+    const a = B[i], z = B[i + 1], f = (c - a.c) / (z.c - a.c), w = a.w + (z.w - a.w) * f, n = f < .5 ? a : z;
+    d.x = c - w / 2;
+    d.w = w;
+    t.style.width = w + 'px';
+    t.style.transform = `translateX(${d.x}px)`;
+    if (n !== d.n) { d.n?.b.classList.remove('near'); n.b.classList.add('near'); if (d.n) buzz('tick'); d.n = n; }
+  };
+  document.addEventListener('touchstart', e => {
+    d = null;
+    const p = e.touches.length === 1 && e.target.closest?.('.pl'), on = p && p.querySelector('[role=tab][aria-selected=true]'), b = [...(p?.querySelectorAll('[role=tab]') || [])];
+    if (!on || b.length < 2) return;
+    // si no caben todas, el dedo desliza la fila, salvo que se coja lo elegido
+    if (p.scrollWidth > p.clientWidth + 1 && !on.contains(e.target)) return;
+    const u = e.touches[0];
+    d = { p, on, t: p.querySelector('.pl-t'), k: p.closest('#vw') ? 'home' : 'notes', B: b.map(b => ({ b, w: b.offsetWidth, c: b.offsetLeft + b.offsetWidth / 2 })), x0: u.clientX, y0: u.clientY, go: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!d) return;
+    const u = e.touches[0], dx = u.clientX - d.x0, dy = u.clientY - d.y0;
+    if (!d.go) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+      if (Math.abs(dx) < 6) return;
+      d.go = true;
+      d.x0 = u.clientX;
+      d.c0 = d.on.offsetLeft + d.on.offsetWidth / 2;
+      d.t.getAnimations().forEach(a => a.cancel());
+      d.p.classList.add('held');
+    }
+    e.preventDefault();
+    put(d.c0 + u.clientX - d.x0);
+  }, { passive: false });
+  const end = e => {
+    const D = d;
+    d = null;
+    if (!D?.go) return;
+    if (e.cancelable) e.preventDefault(); // no es una pulsación en lo que haya debajo del dedo
+    D.p.classList.remove('held');
+    D.n?.b.classList.remove('near');
+    PL[D.k] = { ...PL[D.k], x: D.x, w: D.w, id: '', held: 1 }; // sale desde donde se ha soltado
+    if (e.type === 'touchend' && D.n && D.n.b !== D.on) D.n.b.click(); else phPill(D.k);
+  };
+  document.addEventListener('touchend', end, { passive: false });
+  document.addEventListener('touchcancel', end);
 }
 function phChips() { document.querySelectorAll('.pcs:not(.pl),.vtabs:not(.pl)').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
 // deslizar a un lado: la pestaña o el mes de al lado

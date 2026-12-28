@@ -365,3 +365,83 @@ test('Home, Notes and Review have no title in sight: tabs and buttons share the 
     expect((await page.locator('#lp h1').boundingBox()).height).toBeGreaterThan(20);
   }
 });
+
+test('the tabs of Home and Notes are one pill: what is chosen slides, and with large letters they all still fit', async ({ browser }) => {
+  for (const [lang, z] of [['es-ES', 1], ['es-ES', 1.3], ['en-GB', 1.3]]) {
+    const page = await newWindow(browser, { viewport: { width: 384, height: 800 }, isMobile: true, hasTouch: true, locale: lang });
+    await page.addInitScript(engine);
+    await page.goto(DESK);
+    await page.click('[data-ob=skip]');
+    await page.evaluate(() => { __kerno.S().settings.tips = false; });
+    if (z > 1) await page.addStyleTag({ content: `body.ph .hd0 .vtabs button,body.ph #lp .hd0+.pcw .pch{font-size:calc(var(--plf,14px)*${z})!important}` });
+    await page.tap('#pt [data-pt=back]');
+    await page.waitForTimeout(500);
+    const look = (s) => page.evaluate((s) => {
+      const p = document.querySelector(s), B = (e) => e.getBoundingClientRect(), on = p.querySelector('[aria-selected=true]'), t = p.querySelector('.pl-t');
+      return { fits: p.scrollWidth <= p.clientWidth + 1, moving: t.getAnimations().length, off: Math.abs(B(t).left - B(on).left) + Math.abs(B(t).width - B(on).width), size: parseFloat(getComputedStyle(on).fontSize) };
+    }, s);
+    const home = await look('#vw .vtabs');
+    expect(home).toMatchObject({ fits: true, moving: 0 });
+    expect(home.off).toBeLessThan(1);
+    expect(home.size).toBeGreaterThanOrEqual(13);
+    // it leaves from where it was
+    const x = await page.evaluate(() => { const L = (s) => document.querySelector(s).getBoundingClientRect().left, was = L('.pl-t'); document.querySelector('[data-vt=tasks]').click(); const t = document.querySelector('#vw .pl-t'), a = t.getAnimations(); return { was, now: L('#vw .pl-t'), n: a.length }; });
+    expect(x.n).toBe(1);
+    expect(Math.abs(x.now - x.was)).toBeLessThan(8);
+    await expect.poll(async () => (await look('#vw .vtabs')).moving).toBe(0);
+    expect((await look('#vw .vtabs')).off).toBeLessThan(1);
+    // drawn again without changing tab, it does not move
+    expect(await page.evaluate(() => { __kerno.save(); __kerno.openView?.('tasks'); return document.querySelector('#vw .pl-t').getAnimations().length; })).toBe(0);
+    await page.locator('#pb [data-pb=notes]').tap();
+    await page.waitForTimeout(400);
+    const notes = await look('#lp .pcs');
+    expect(notes).toMatchObject({ fits: true, moving: 0 });
+    expect(notes.size).toBe(home.size);
+  }
+});
+
+test('the pill is dragged too: it follows the finger, says each step, and stays on the nearest one', async ({ browser }) => {
+  const page = await newWindow(browser, { viewport: { width: 384, height: 800 }, isMobile: true, hasTouch: true, locale: 'en-GB' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(engine);
+  await page.goto(DESK);
+  await page.click('[data-ob=skip]');
+  await page.evaluate(() => { __kerno.S().settings.tips = false; window.__v = 0; Navigator.prototype.vibrate = () => { window.__v++; return true; }; });
+  await page.tap('#pt [data-pt=back]');
+  await page.waitForTimeout(500);
+  const cd = await page.context().newCDPSession(page), send = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const mid = async (s) => { const b = await page.locator(s).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
+  const drag = async (from, to, n = 12) => { await send('touchStart', from[0], from[1]); for (let k = 1; k <= n; k++) await send('touchMove', from[0] + (to[0] - from[0]) * k / n, from[1]); };
+  const tab = () => page.evaluate(() => document.querySelector('#vw [data-vt][aria-selected=true]').dataset.vt);
+  const today = await mid('[data-vt=today]'), tasks = await mid('[data-vt=tasks]'), ideas = await mid('[data-vt=ideas]');
+  await page.evaluate(() => { __v = 0; });
+  await drag(today, [tasks[0] + 8]);
+  expect(await tab()).toBe('today'); // nothing changes until it is let go
+  const held = await mid('#vw .pl-t');
+  expect(Math.abs(held[0] - tasks[0])).toBeLessThan(18);
+  await expect(page.locator('#vw .near')).toHaveAttribute('data-vt', 'tasks');
+  expect(await page.evaluate(() => __v)).toBe(2); // Calendar and Tasks
+  await send('touchEnd');
+  await expect.poll(tab).toBe('tasks');
+  await expect.poll(async () => Math.abs((await mid('#vw .pl-t'))[0] - (await mid('[data-vt=tasks]'))[0])).toBeLessThan(1);
+  // further than the end, it stays inside
+  await drag(tasks, [380]);
+  expect(Math.abs((await mid('#vw .pl-t'))[0] - ideas[0])).toBeLessThan(1);
+  await send('touchEnd');
+  await expect.poll(tab).toBe('ideas');
+  // a little and back: it stays where it was
+  await drag(ideas, [ideas[0] - 14], 4);
+  await send('touchEnd');
+  await page.waitForTimeout(450);
+  expect(await tab()).toBe('ideas');
+  expect(Math.abs((await mid('#vw .pl-t'))[0] - ideas[0])).toBeLessThan(1);
+  await expect(page.locator('#vw .held, #vw .near')).toHaveCount(0);
+  // and in Notes
+  await page.locator('#pb [data-pb=notes]').tap();
+  await page.waitForTimeout(500);
+  await drag(await mid('#lp .pch >> nth=0'), await mid('#lp .pch >> nth=2'));
+  await send('touchEnd');
+  await expect(page.locator('#lp .pch >> nth=2')).toHaveAttribute('aria-selected', 'true');
+  expect(errors).toEqual([]);
+});

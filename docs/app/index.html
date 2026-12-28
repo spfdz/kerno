@@ -1749,12 +1749,15 @@ body.ph:not(.tab) :is(.vwrap,.rvw.rvhome).hd0{position:relative;padding-top:calc
 body.ph:not(.tab) .hd0>.vbar{position:static;padding:2px 0 10px}
 body.ph #lp .hd0+.pcw>.pcs{margin-top:calc(2px + var(--sat));padding-bottom:6px}
 /* todas en una píldora, y lo elegido se desliza dentro (phPill, en app/phone.js) */
-body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 114px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
-body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 158px)}
+body.ph .hd0>.vbar .vtabs,body.ph #lp .hd0+.pcw>.pcs{position:relative;width:fit-content;max-width:calc(100% - 118px);margin-left:20px;margin-right:0;padding:3px;gap:0;border-radius:var(--rf);background:light-dark(#eeeef1,#2c2c2e);scroll-padding:3px;overscroll-behavior:contain}
+body.ph #lp .hd0.h3b+.pcw>.pcs{max-width:calc(100% - 162px)}
 body.ph #lp .hd0+.pcw>.pcs{margin-bottom:8px}
 body.ph .hd0>.vbar .vtabs button,body.ph #lp .hd0+.pcw .pch{position:relative;z-index:1;height:34px;padding:0 12px;background:none;color:var(--ink2);font-size:var(--plf,14px);transition:none}
 body.ph .hd0>.vbar .vtabs button[aria-selected=true],body.ph #lp .hd0+.pcw .pch[aria-selected=true]{background:none;color:var(--ink-h)}
 .pl-t{position:absolute;z-index:0;left:0;top:3px;height:34px;border-radius:var(--rf);background:light-dark(#fff,#545458);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none}
+/* cogida con el dedo */
+.pl-t::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transition:opacity var(--t2)}.pl.held .pl-t::before{opacity:1}
+body.ph .pl.held button[role=tab]{color:var(--ink2)!important;transition:color var(--t1)}body.ph .pl.held button.near{color:var(--ink-h)!important}
 .pl.f1 button span{display:none}body.ph .pl.f2 button{padding:0 9px!important}
 body.ph #lp .hd0~.lpl{padding-top:0}
 /* Repaso no tiene pastillas: su botón va dentro de la primera tarjeta */
@@ -11061,7 +11064,8 @@ function openView(tab = homeTab(), o = {}) {
   renderSidebar();
   markStep('home');
   if (tab === 'books') setTimeout(bkTip, 900);
-  setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
+  // con el dedo no hace falta: solo dejaría un borde azul en la pestaña
+  if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => vwEl.querySelector('.vtabs [aria-selected=true]')?.focus({ preventScroll: true }), was ? 0 : 60);
 }
 /* lo que se está mirando se pone al día cuando algo cambia desde la lista de notas */
 function refreshView() { if (VW.open) renderView(); else if (mode === 'review') renderReview(); }
@@ -12324,7 +12328,59 @@ function phPill(k, anim = true) {
   const C = b => getComputedStyle(b).color, a = C(on), z = old && C(old);
   if (z) { on.animate([{ color: z }, { color: a }], c); old.animate([{ color: a }, { color: z }], c); }
   if (s !== was.s) p.scrollTo({ left: s, behavior: 'smooth' });
-  buzz('tick');
+  if (!was.held) buzz('tick');
+}
+/* y se arrastra: lo elegido va con el dedo, cambia de ancho al pasar por cada nombre y al soltar encaja en el más cercano */
+{
+  let d = null;
+  const put = c => {
+    const { B, t } = d;
+    c = Math.max(B[0].c, Math.min(B.at(-1).c, c));
+    let i = 0;
+    while (i < B.length - 2 && c > B[i + 1].c) i++;
+    const a = B[i], z = B[i + 1], f = (c - a.c) / (z.c - a.c), w = a.w + (z.w - a.w) * f, n = f < .5 ? a : z;
+    d.x = c - w / 2;
+    d.w = w;
+    t.style.width = w + 'px';
+    t.style.transform = `translateX(${d.x}px)`;
+    if (n !== d.n) { d.n?.b.classList.remove('near'); n.b.classList.add('near'); if (d.n) buzz('tick'); d.n = n; }
+  };
+  document.addEventListener('touchstart', e => {
+    d = null;
+    const p = e.touches.length === 1 && e.target.closest?.('.pl'), on = p && p.querySelector('[role=tab][aria-selected=true]'), b = [...(p?.querySelectorAll('[role=tab]') || [])];
+    if (!on || b.length < 2) return;
+    // si no caben todas, el dedo desliza la fila, salvo que se coja lo elegido
+    if (p.scrollWidth > p.clientWidth + 1 && !on.contains(e.target)) return;
+    const u = e.touches[0];
+    d = { p, on, t: p.querySelector('.pl-t'), k: p.closest('#vw') ? 'home' : 'notes', B: b.map(b => ({ b, w: b.offsetWidth, c: b.offsetLeft + b.offsetWidth / 2 })), x0: u.clientX, y0: u.clientY, go: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!d) return;
+    const u = e.touches[0], dx = u.clientX - d.x0, dy = u.clientY - d.y0;
+    if (!d.go) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+      if (Math.abs(dx) < 6) return;
+      d.go = true;
+      d.x0 = u.clientX;
+      d.c0 = d.on.offsetLeft + d.on.offsetWidth / 2;
+      d.t.getAnimations().forEach(a => a.cancel());
+      d.p.classList.add('held');
+    }
+    e.preventDefault();
+    put(d.c0 + u.clientX - d.x0);
+  }, { passive: false });
+  const end = e => {
+    const D = d;
+    d = null;
+    if (!D?.go) return;
+    if (e.cancelable) e.preventDefault(); // no es una pulsación en lo que haya debajo del dedo
+    D.p.classList.remove('held');
+    D.n?.b.classList.remove('near');
+    PL[D.k] = { ...PL[D.k], x: D.x, w: D.w, id: '', held: 1 }; // sale desde donde se ha soltado
+    if (e.type === 'touchend' && D.n && D.n.b !== D.on) D.n.b.click(); else phPill(D.k);
+  };
+  document.addEventListener('touchend', end, { passive: false });
+  document.addEventListener('touchcancel', end);
 }
 function phChips() { document.querySelectorAll('.pcs:not(.pl),.vtabs:not(.pl)').forEach(p => { const on = p.querySelector('[aria-selected=true]'); if (on) p.scrollLeft = on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; }); }
 // deslizar a un lado: la pestaña o el mes de al lado

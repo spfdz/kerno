@@ -25,7 +25,6 @@ concurrency:
 
 jobs:
   windows:
-    if: false
     name: Windows
     runs-on: windows-latest
     timeout-minutes: 90
@@ -248,7 +247,6 @@ jobs:
           if-no-files-found: error
 
   linux:
-    if: false
     name: Linux
     # the oldest one with what Kerno needs: what is built here works on it and on everything newer
     runs-on: ubuntu-22.04
