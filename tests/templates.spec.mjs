@@ -128,7 +128,7 @@ test('a row opens as its own note and the note leads back', async ({ page }) => 
 
 for (const lang of ['en', 'es'])
   test(`all of them open, look finished and create a note (${lang})`, async ({ page, browser }) => {
-    test.setTimeout(60000);
+    test.setTimeout(300000);
     let pg = page, names = NAMES;
     if (lang === 'es') {
       pg = await newWindow(browser, { locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1200, height: 800 } });
@@ -144,7 +144,7 @@ for (const lang of ['en', 'es'])
     }
     expect(names).toHaveLength(32);
     // each one with its own time: if something hangs, it says which one
-    for (const name of names.slice(0, 1)) await test.step(name, async () => {
+    for (const name of names) await test.step(name, async () => {
       await pg.evaluate(() => { const L = window.__L = [], t0 = performance.now(), nm = (e) => e?.tagName ? e.tagName + '.' + String(e.className?.baseVal ?? e.className).slice(0, 30) + '#' + e.id : '-'; for (const k of ['pointerdown', 'mousedown', 'mouseup', 'click', 'keydown', 'focusin']) addEventListener(k, (e) => L.push(Math.round(performance.now() - t0) + ' ' + k + ' ' + nm(e.target) + ' ' + (e.clientX ?? '') + ',' + (e.clientY ?? '')), true); new MutationObserver((M) => { for (const m of M) if (m.target.id === 'tgm') L.push(Math.round(performance.now() - t0) + ' PINTA ' + (m.target.firstChild?.className || '')); }).observe(document.querySelector('#mdl'), { childList: true, subtree: true }); });
       try { await use(pg, name); } catch (e) {
         const st = await pg.evaluate(() => { const c = document.querySelector('.tpl'), r = c?.getBoundingClientRect(), h = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return JSON.stringify({ L: window.__L, card: r && [r.x, r.y, r.width, r.height], hit: h?.outerHTML.slice(0, 160), sc: document.querySelector('.tg-scroll')?.scrollTop, det: !!document.querySelector('.tg-det') }); });
